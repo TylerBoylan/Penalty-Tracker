@@ -40,7 +40,7 @@
    "role": "Spotter & Video (SAV)",
    "gameNumber": null,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -52,7 +52,7 @@
    "role": "Event Analyst",
    "gameNumber": null,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -64,7 +64,7 @@
    "role": "Central Scorer - Event Analyst",
    "gameNumber": 310,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -76,7 +76,7 @@
    "role": "Event Analyst",
    "gameNumber": 337,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -88,7 +88,7 @@
    "role": "Central Scorer - Shot Attempts - Visitor",
    "gameNumber": 363,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -100,7 +100,7 @@
    "role": "Central Scorer - Shot Attempts - Home",
    "gameNumber": 375,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -112,7 +112,7 @@
    "role": "Central Scorer - Shot Attempts - Visitor",
    "gameNumber": 388,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -124,7 +124,7 @@
    "role": "Central Scorer - Shot Attempts - Visitor",
    "gameNumber": 404,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -136,7 +136,7 @@
    "role": "Event Analyst",
    "gameNumber": 423,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -148,7 +148,7 @@
    "role": "Central Scorer - Event Analyst",
    "gameNumber": 438,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -160,7 +160,7 @@
    "role": "Event Analyst",
    "gameNumber": 452,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -172,7 +172,7 @@
    "role": "Central Scorer - Shot Attempts - Visitor",
    "gameNumber": 477,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -184,7 +184,7 @@
    "role": "Event Analyst",
    "gameNumber": 511,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -196,7 +196,7 @@
    "role": "Central Scorer - Shot Attempts - Visitor",
    "gameNumber": 516,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -208,7 +208,7 @@
    "role": "Event Analyst",
    "gameNumber": 547,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -220,7 +220,7 @@
    "role": "Central Scorer - Shot Attempts - Home",
    "gameNumber": 569,
    "remote": true,
-   "estHours": 3,
+   "estHours": 4,
    "needsConfirm": true
   }
  ]
