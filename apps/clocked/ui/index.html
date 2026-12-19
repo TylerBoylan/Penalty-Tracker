@@ -115,6 +115,14 @@ nav button.dot::after{content:"";position:absolute;top:4px;left:50%;margin-left:
 .callgrid button.up{background:#163528;color:#d8ffe8}
 .callgrid button.x{background:#3a1212;color:#ffd0d0}
 .callgrid button.yes,.callgrid button.no{background:#2a1848;color:#efe6ff}
+.callsec{margin-top:12px}
+.callsec-h,.callgroup h3{font-size:11px;color:var(--mut);margin:0 2px 6px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.calltypes{display:grid;grid-template-columns:1fr;gap:8px}
+.calltypes.dual{grid-template-columns:1fr 1fr}
+.callkind{display:inline-block;font-size:10px;color:var(--mut);margin-left:6px;letter-spacing:.02em}
+.callgroup{margin-top:10px}
+.callarrow{color:var(--mut);padding:0 2px}
+@media (max-width:360px){.calltypes.dual{grid-template-columns:1fr}}
 .banner{font-size:13px;line-height:1.4;color:#eee;background:#1a1030;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .aback{background:transparent;min-height:36px;padding:0 4px;color:#fff}
 .audit-card.mine{box-shadow:inset 4px 0 0 #c42a24}
@@ -384,11 +392,23 @@ function chartSVG(mode){
 let statsOpen=false,auditKey=null,auditIndex=null,auditDiffs={};
 let auditSeen=JSON.parse(localStorage.getItem("gt_audit_seen")||"{}");
 let scheduleGames=[],rolePatterns=null;
-let talkRec=null,talkOn=false,talkHeard="",talkHeardCall="";
+let talkRec=null,talkOn=false,talkHeard="",talkHeardCall="",pendingCall="";
 let calls=JSON.parse(localStorage.getItem("gt_calls")||"{}");
 const saveCalls=()=>localStorage.setItem("gt_calls",JSON.stringify(calls));
 const CALL_LABEL={up:"Thumbs up",x:"Red X",yes:"50/50 yes",no:"50/50 no"};
 const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-on-goal","Shot on goal"],["missed-shot","Missed shot"],["blocked-shot","Blocked shot"],["hit","Hit"],["faceoff","Faceoff"],["giveaway","Giveaway"],["takeaway","Takeaway"],["stoppage","Stoppage"]];
+function auditorVerdict(call){return call==="up"||call==="x"}
+function callMineType(c){return (c&&(c.type||c.myCall))||""}
+function callRequestedType(c){if(!c)return "";if(c.auditorType!=null)return c.auditorType||"";if(c.requestedType)return c.requestedType;return ""}
+function callTypeText(c){
+  const mine=callMineType(c);
+  const req=auditorVerdict(c&&c.call)?callRequestedType(c):"";
+  if(mine&&req&&mine!==req)return Audit.typeLabel(mine)+" → "+Audit.typeLabel(req);
+  const one=mine||req;
+  return one&&window.Audit?Audit.typeLabel(one):one;
+}
+function callKindLabel(c){return auditorVerdict(c&&c.call)?"Auditor request":"My 50/50"}
+function callTypeOptions(){return CALL_TYPES.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}
 function normClock(t){return Audit.normClock(t)}
 function callKeys(g){return [g&&g.gameId!=null?String(g.gameId):null,g&&g.scheduleId].filter(Boolean)}
 function readCalls(g){const map=new Map();callKeys(g).forEach(k=>(calls[k]||[]).forEach(c=>map.set(c.id,c)));return [...map.values()].sort((a,b)=>String(a.period).localeCompare(String(b.period))||String(a.time).localeCompare(String(b.time)))}
@@ -689,10 +709,14 @@ function renderAudit(){
   }).join("");
   const samplePen=g.sample&&changes.find(c=>c.kind==="removed"&&c.type==="penalty");
   const showSampleHint=samplePen&&!Audit.matchCalls(samplePen,mine).length;
-  const callHtml=mine.map(c=>{
+  const callRow=c=>{
     const matched=changes.some(ch=>Audit.matchCalls(ch,[c]).length);
-    return `<div class="srow"><div><div><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> ${esc(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)} ${esc(c.time)}${c.type?" · "+esc(Audit.typeLabel(c.type)):""}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
-  }).join("")||'<div class="sub">None yet. Log a thumbs up, a red X, or a 50/50 while the game is fresh.</div>';
+    const types=callTypeText(c);
+    return `<div class="srow"><div><div><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span class="callkind">${esc(callKindLabel(c))}</span> ${esc(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)} ${esc(c.time)}${types?" · "+esc(types):""}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
+  };
+  const fiftyCalls=mine.filter(c=>!auditorVerdict(c.call));
+  const auditorCalls=mine.filter(c=>auditorVerdict(c.call));
+  const callHtml=mine.length?`${fiftyCalls.length?`<div class="callgroup"><h3>My 50/50 calls</h3>${fiftyCalls.map(callRow).join("")}</div>`:""}${auditorCalls.length?`<div class="callgroup"><h3>Auditor requests</h3>${auditorCalls.map(callRow).join("")}</div>`:""}`:'<div class="sub">None yet. Log a 50/50 or an auditor request while the game is fresh.</div>';
   const mineLine=auditMineLine(g);
   const tone=auditIsMine(g)?(auditInPerson(g)?" mine fly":" mine"):"";
   const nhlId=auditNhlId(g);
@@ -710,22 +734,19 @@ function renderAudit(){
   <div class="micline" id="a-mic-line"></div>
   <div class="sub" id="a-mic-hint"></div>
   <div class="row"><div><label>Period</label><select id="a-period" name="clocked-period" autocomplete="off" autocorrect="off" autocapitalize="off"><option>1</option><option>2</option><option>3</option><option>OT</option><option>SO</option></select></div><div><label>Time</label><input id="a-time" name="clocked-time" inputmode="numeric" placeholder="11:06" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div></div>
-  <label>Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${CALL_TYPES.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>
+  <div class="calltypes" id="a-type-row"><div><label id="a-type-label">Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div><div id="a-auditor-wrap" class="hide"><label>Auditor requested</label><select id="a-auditor-type" name="clocked-auditor-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div></div>
   <label>Note (optional)</label><input id="a-note" name="clocked-note" placeholder="What you saw" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-  <div class="callgrid" style="margin-top:12px"><button type="button" class="up" data-acall="up">Thumbs up</button><button type="button" class="x" data-acall="x">Red X</button><button type="button" class="yes" data-acall="yes">50/50 yes</button><button type="button" class="no" data-acall="no">50/50 no</button></div>
+  <div class="callsec"><div class="callsec-h">My 50/50 calls</div><div class="callgrid"><button type="button" class="yes" data-acall="yes" aria-pressed="false">50/50 yes</button><button type="button" class="no" data-acall="no" aria-pressed="false">50/50 no</button></div></div>
+  <div class="callsec"><div class="callsec-h">Auditor requests</div><div class="callgrid"><button type="button" class="up" data-acall="up" aria-pressed="false">Thumbs up</button><button type="button" class="x" data-acall="x" aria-pressed="false">Red X</button></div></div>
   <button type="button" class="pri" id="a-save" style="width:100%;margin-top:10px" disabled>Save this call</button>
   <div class="sub" id="a-heard" style="margin-top:8px"></div>
   <div style="margin-top:12px">${callHtml}</div></div>`;
   $("#a-back").onclick=()=>{auditKey=null;show("audit")};
   const runBtn=$("#a-run");
   if(runBtn)runBtn.onclick=()=>runWorkflow(nhlId);
-  $$("#v-audit [data-acall]").forEach(b=>b.onclick=()=>{
-    const time=normClock($("#a-time").value);
-    if(!time){alert("Enter a period time like 11:06");return}
-    const list=readCalls(g);
-    list.push({id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:b.dataset.acall,note:$("#a-note").value.trim()});
-    writeCallList(g,list);render();
-  });
+  pendingCall="";
+  paintCallPick();
+  $$("#v-audit [data-acall]").forEach(b=>b.onclick=()=>selectCall(b.dataset.acall));
   $$("#v-audit [data-adel]").forEach(b=>b.onclick=()=>{
     writeCallList(g,readCalls(g).filter(c=>c.id!==b.dataset.adel));render();
   });
@@ -752,6 +773,36 @@ function paintTalk(){
   btn.setAttribute("aria-pressed",talkOn?"true":"false");
   if(label)label.textContent=talkOn?"Listening… tap to stop":"Tap to talk";
 }
+function paintCallPick(){
+  const dual=auditorVerdict(pendingCall);
+  $$("#v-audit [data-acall]").forEach(b=>{
+    const on=!!pendingCall&&b.dataset.acall===pendingCall;
+    b.classList.toggle("heard",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  const label=$("#a-type-label"),wrap=$("#a-auditor-wrap"),row=$("#a-type-row");
+  if(label)label.textContent=dual?"My call":"Event type";
+  if(wrap)wrap.classList.toggle("hide",!dual);
+  if(row)row.classList.toggle("dual",dual);
+  const save=$("#a-save"),heard=$("#a-heard");
+  if(save)save.disabled=!pendingCall;
+  if(heard)heard.textContent=pendingCall?"Tap Save this call.":"";
+}
+function selectCall(call){
+  pendingCall=call||"";
+  talkHeardCall=pendingCall;
+  paintCallPick();
+}
+function buildCallRecord(call){
+  const time=normClock($("#a-time").value);
+  if(!time){alert("Enter a period time like 11:06");return null}
+  const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:call,note:$("#a-note").value.trim()};
+  if(auditorVerdict(call)){
+    const requested=$("#a-auditor-type");
+    rec.auditorType=requested?requested.value:"";
+  }
+  return rec;
+}
 function applyTalk(text){
   if(!window.CallSpeech)return;
   const p=CallSpeech.parseCallTranscript(text);
@@ -761,18 +812,17 @@ function applyTalk(text){
   if(type&&p.type)type.value=p.type;
   if(note&&p.note)note.value=p.note;
   talkHeardCall=p.call||"";
-  $$("#v-audit [data-acall]").forEach(b=>b.classList.toggle("heard",!!talkHeardCall&&b.dataset.acall===talkHeardCall));
-  const save=$("#a-save"),heard=$("#a-heard");
-  if(save)save.disabled=!talkHeardCall;
-  if(heard)heard.textContent=talkHeardCall?"Tap the highlighted call to save, or use Save this call.":"";
+  pendingCall=talkHeardCall;
+  paintCallPick();
 }
 function saveHeardCall(g){
-  if(!talkHeardCall){alert("Say a call, or tap Thumbs up, Red X, or a 50/50.");return}
-  const time=normClock($("#a-time").value);
-  if(!time){alert("Enter a period time like 11:06");return}
+  const call=pendingCall||talkHeardCall;
+  if(!call){alert("Say a call, or tap Thumbs up, Red X, or a 50/50.");return}
+  const rec=buildCallRecord(call);
+  if(!rec)return;
   const list=readCalls(g);
-  list.push({id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:talkHeardCall,note:$("#a-note").value.trim()});
-  talkHeardCall="";talkHeard="";
+  list.push(rec);
+  pendingCall="";talkHeardCall="";talkHeard="";
   writeCallList(g,list);render();
 }
 function stopTalk(){try{if(talkRec)talkRec.stop()}catch(e){}}
