@@ -142,6 +142,46 @@ test("calls match period and time, and red X sorts first", () => {
   assert.ok(Audit.viewRank(change, calls) > change.importance);
 });
 
+test("auditor request calls match either the original or requested type", () => {
+  const flipped = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "missed-shot", importance: 200, before: { type: "shot-on-goal", time: "07:30" }, after: { type: "missed-shot", time: "07:30" } };
+  const missed = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "missed-shot", before: { type: "missed-shot", time: "07:30" }, after: null };
+  const shot = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "shot-on-goal", before: { type: "shot-on-goal", time: "07:30" }, after: null };
+  const hit = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "hit", before: { type: "hit", time: "07:30" }, after: null };
+  const auditor = { id: "aud", period: "2", time: "07:30", type: "shot-on-goal", auditorType: "missed-shot", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(flipped, [auditor]).map(c => c.id), ["aud"]);
+  assert.deepStrictEqual(Audit.matchCalls(missed, [auditor]).map(c => c.id), ["aud"]);
+  assert.deepStrictEqual(Audit.matchCalls(shot, [auditor]).map(c => c.id), ["aud"]);
+  assert.deepStrictEqual(Audit.matchCalls(hit, [auditor]).map(c => c.id), []);
+  const anyMine = { id: "any-mine", period: "2", time: "07:30", type: "", auditorType: "missed-shot", call: "up" };
+  const anyReq = { id: "any-req", period: "2", time: "07:30", type: "shot-on-goal", auditorType: "", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(hit, [anyMine]).map(c => c.id), ["any-mine"]);
+  assert.deepStrictEqual(Audit.matchCalls(hit, [anyReq]).map(c => c.id), ["any-req"]);
+  const alias = { id: "alias", period: "2", time: "07:30", myCall: "shot-on-goal", requestedType: "missed-shot", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(missed, [alias]).map(c => c.id), ["alias"]);
+  const legacy = { id: "legacy", period: "2", time: "07:30", type: "shot-on-goal", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [legacy]).map(c => c.id), ["legacy"]);
+  assert.deepStrictEqual(Audit.matchCalls(missed, [legacy]).map(c => c.id), []);
+  const fifty = { id: "fifty", period: "2", time: "07:30", type: "blocked-shot", call: "no" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [fifty]).map(c => c.id), []);
+  const legacyAny = { id: "legacy-any", period: "2", time: "07:30", type: "", call: "up" };
+  assert.deepStrictEqual(Audit.matchCalls(hit, [legacyAny]).map(c => c.id), ["legacy-any"]);
+});
+
+test("Overnight call forms separate 50/50 calls from auditor requests", () => {
+  for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.ok(html.includes("My 50/50 calls"), file);
+    assert.ok(html.includes("Auditor requests"), file);
+    assert.ok(html.includes("Auditor requested"), file);
+    assert.ok(html.includes('id="a-auditor-type"'), file);
+    assert.ok(html.includes("My call"), file);
+    assert.ok(html.includes("auditorType"), file);
+    assert.ok(html.includes('id="a-type"'), file);
+    assert.ok(html.includes("paintCallPick"), file);
+    assert.ok(!html.includes('class="callgrid" style="margin-top:12px"'), file);
+  }
+});
+
 test("sample morning edits a real-shaped event list", () => {
   const events = [
     ev({ eventId: 10, type: "penalty", time: "11:06", shotType: null, penalty: { desc: "hooking", duration: 2, severity: "MIN" }, players: [{ role: "took", id: 97, name: "McDavid", number: 97, team: "EDM" }] }),
@@ -671,8 +711,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v22"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v8"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v23"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v9"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));

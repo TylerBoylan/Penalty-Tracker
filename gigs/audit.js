@@ -599,6 +599,24 @@
     }
     return value;
   }
+  function own(obj, key) {
+    return !!(obj && Object.prototype.hasOwnProperty.call(obj, key));
+  }
+  function auditorCall(c) {
+    return !!(c && (c.call === "up" || c.call === "x"));
+  }
+  function callMineType(c) {
+    return (c && (c.type || c.myCall)) || "";
+  }
+  function callRequestedType(c) {
+    if (!c) return "";
+    if (own(c, "auditorType")) return c.auditorType || "";
+    if (own(c, "requestedType")) return c.requestedType || "";
+    return "";
+  }
+  function callHasAuditorTypes(c) {
+    return auditorCall(c) && (own(c, "auditorType") || own(c, "requestedType") || own(c, "myCall"));
+  }
   function matchCalls(change, calls, toleranceSec) {
     const tol = toleranceSec == null ? CALL_TOLERANCE_SEC : toleranceSec;
     const keys = {};
@@ -615,7 +633,14 @@
       if (!keys[periodKey(c.period)]) return false;
       const cs = clockSeconds(c.time);
       if (cs == null || !times.length || !times.some(t => Math.abs(t - cs) <= tol)) return false;
-      if (c.type && !types[c.type]) return false;
+      if (callHasAuditorTypes(c)) {
+        const mine = callMineType(c);
+        const req = callRequestedType(c);
+        if (!mine || !req) return true;
+        return !!(types[mine] || types[req]);
+      }
+      const t = callMineType(c);
+      if (t && !types[t]) return false;
       return true;
     });
   }
