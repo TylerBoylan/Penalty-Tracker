@@ -179,6 +179,51 @@ test("Overnight call forms separate 50/50 calls from auditor requests", () => {
     assert.ok(html.includes('id="a-type"'), file);
     assert.ok(html.includes("paintCallPick"), file);
     assert.ok(!html.includes('class="callgrid" style="margin-top:12px"'), file);
+    assert.ok(!html.includes("function callKindLabel"), file);
+    assert.ok(!html.includes('class="callkind"'), file);
+    assert.ok(!html.includes("function callTypeText"), file);
+    assert.ok(html.includes("My call:"), file);
+    assert.ok(html.includes("Auditor requested:"), file);
+  }
+});
+
+test("saved auditor rows label my call and the auditor request", () => {
+  for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    const src = html.slice(html.indexOf("const CALL_LABEL="), html.indexOf("function callTypeOptions"));
+    const context = {
+      window: { Audit },
+      Audit,
+      esc: v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
+    };
+    vm.createContext(context);
+    vm.runInContext(src + "\nthis.callAuditorMeta = callAuditorMeta;\nthis.callMatchHtml = callMatchHtml;", context);
+    const dual = context.callAuditorMeta({ call: "x", type: "shot-on-goal", auditorType: "missed-shot" });
+    assert.ok(dual.includes("My call:"), file);
+    assert.ok(dual.includes("Shot on goal"), file);
+    assert.ok(dual.includes("Auditor requested:"), file);
+    assert.ok(dual.includes("Missed shot"), file);
+    assert.ok(!dual.includes("→"), file);
+    assert.ok(!dual.includes(">Auditor request<"), file);
+    const legacy = context.callAuditorMeta({ call: "x", type: "shot-on-goal" });
+    assert.ok(legacy.includes("My call:"), file);
+    assert.ok(legacy.includes("Shot on goal"), file);
+    assert.ok(!legacy.includes("Auditor requested:"), file);
+    const requestedOnly = context.callAuditorMeta({ call: "up", type: "", auditorType: "missed-shot" });
+    assert.ok(!requestedOnly.includes("My call:"), file);
+    assert.ok(requestedOnly.includes("Auditor requested:"), file);
+    assert.ok(requestedOnly.includes("Missed shot"), file);
+    assert.strictEqual(context.callAuditorMeta({ call: "x", type: "", auditorType: "" }), "", file);
+    const match = context.callMatchHtml({ call: "x", type: "shot-on-goal", auditorType: "missed-shot" });
+    assert.ok(match.includes("Red X"), file);
+    assert.ok(match.includes("My call:"), file);
+    assert.ok(match.includes("Auditor requested:"), file);
+    assert.ok(!match.includes(">Auditor request<"), file);
+    assert.ok(!match.includes("→"), file);
+    const fifty = context.callMatchHtml({ call: "yes", type: "penalty" });
+    assert.ok(fifty.includes("50/50 yes"), file);
+    assert.ok(fifty.includes("Penalty"), file);
+    assert.ok(!fifty.includes("My 50/50"), file);
   }
 });
 
@@ -711,8 +756,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v23"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v9"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v24"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v10"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));

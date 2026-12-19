@@ -119,9 +119,13 @@ nav button.dot::after{content:"";position:absolute;top:4px;left:50%;margin-left:
 .callsec-h,.callgroup h3{font-size:11px;color:var(--mut);margin:0 2px 6px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
 .calltypes{display:grid;grid-template-columns:1fr;gap:8px}
 .calltypes.dual{grid-template-columns:1fr 1fr}
-.callkind{display:inline-block;font-size:10px;color:var(--mut);margin-left:6px;letter-spacing:.02em}
 .callgroup{margin-top:10px}
-.callarrow{color:var(--mut);padding:0 2px}
+.calltop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.callmeta{margin-top:3px;font-size:12px;line-height:1.35}
+.calllab{color:var(--mut);font-weight:600}
+.callval{color:var(--tx);font-weight:600}
+.callhit{margin-top:6px}
+.callhit:first-child{margin-top:0}
 @media (max-width:360px){.calltypes.dual{grid-template-columns:1fr}}
 .banner{font-size:13px;line-height:1.4;color:#eee;background:#1a1030;border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .aback{background:transparent;min-height:36px;padding:0 4px;color:#fff}
@@ -400,14 +404,19 @@ const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-o
 function auditorVerdict(call){return call==="up"||call==="x"}
 function callMineType(c){return (c&&(c.type||c.myCall))||""}
 function callRequestedType(c){if(!c)return "";if(c.auditorType!=null)return c.auditorType||"";if(c.requestedType)return c.requestedType;return ""}
-function callTypeText(c){
-  const mine=callMineType(c);
-  const req=auditorVerdict(c&&c.call)?callRequestedType(c):"";
-  if(mine&&req&&mine!==req)return Audit.typeLabel(mine)+" → "+Audit.typeLabel(req);
-  const one=mine||req;
-  return one&&window.Audit?Audit.typeLabel(one):one;
+function callTypeName(type){if(!type)return "";return window.Audit?Audit.typeLabel(type):type}
+function callLabeledType(label,type){
+  const name=callTypeName(type);
+  if(!name)return "";
+  return `<div class="callmeta"><span class="calllab">${esc(label)}</span> <span class="callval">${esc(name)}</span></div>`;
 }
-function callKindLabel(c){return auditorVerdict(c&&c.call)?"Auditor request":"My 50/50"}
+function callAuditorMeta(c){return callLabeledType("My call:",callMineType(c))+callLabeledType("Auditor requested:",callRequestedType(c))}
+function callMatchHtml(h){
+  const badge=`<span class="pill ${esc(h.call)}">${esc(CALL_LABEL[h.call]||h.call)}</span>`;
+  if(auditorVerdict(h&&h.call))return `<div class="callhit">${badge}${callAuditorMeta(h)}</div>`;
+  const name=callTypeName(callMineType(h));
+  return `<div class="callhit">${badge}${name?` <span class="callval">${esc(name)}</span>`:""}</div>`;
+}
 function callTypeOptions(){return CALL_TYPES.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}
 function normClock(t){return Audit.normClock(t)}
 function callKeys(g){return [g&&g.gameId!=null?String(g.gameId):null,g&&g.scheduleId].filter(Boolean)}
@@ -704,15 +713,17 @@ function renderAudit(){
     const type=ch.fields&&ch.fields.some(f=>f.field==="type");
     const rows=(ch.fields||[]).filter(f=>f.field!=="event").map(f=>`<div class="sub">${esc(f.label)}: ${esc(f.before||"—")} → ${esc(f.after||"—")}</div>`).join("");
     const rolePills=(ch.roles||(window.Audit?Audit.changeRoles(ch,g.away,g.home):[])).map(r=>`<span class="pill role">${esc(r)}</span>`).join(" ");
-    const pills=hits.map(h=>`<span class="pill ${esc(h.call)}">${esc(CALL_LABEL[h.call]||h.call)}</span>`).join(" ");
+    const pills=hits.map(callMatchHtml).join("");
     return `<div class="chg ${esc(ch.kind)}${type?" type":""}${hits.length?" match":""}"><div class="ttl">${rolePills?rolePills+" ":""}${esc(ch.title)}</div><div class="sub" style="margin-top:4px">${esc(ch.detail||"")}</div>${rows}${pills?`<div style="margin-top:6px">${pills}</div>`:""}</div>`;
   }).join("");
   const samplePen=g.sample&&changes.find(c=>c.kind==="removed"&&c.type==="penalty");
   const showSampleHint=samplePen&&!Audit.matchCalls(samplePen,mine).length;
   const callRow=c=>{
     const matched=changes.some(ch=>Audit.matchCalls(ch,[c]).length);
-    const types=callTypeText(c);
-    return `<div class="srow"><div><div><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span class="callkind">${esc(callKindLabel(c))}</span> ${esc(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)} ${esc(c.time)}${types?" · "+esc(types):""}</div>${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
+    const auditor=auditorVerdict(c.call);
+    const fiftyType=auditor?"":callTypeName(callMineType(c));
+    const clock=(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)+" "+c.time;
+    return `<div class="srow callrow"><div><div class="calltop"><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span>${esc(clock)}</span>${fiftyType?` <span class="callval">· ${esc(fiftyType)}</span>`:""}</div>${auditor?callAuditorMeta(c):""}${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
   };
   const fiftyCalls=mine.filter(c=>!auditorVerdict(c.call));
   const auditorCalls=mine.filter(c=>auditorVerdict(c.call));
