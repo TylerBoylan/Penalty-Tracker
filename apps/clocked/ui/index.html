@@ -109,7 +109,7 @@ nav button.dot::after{content:"";position:absolute;top:4px;left:50%;margin-left:
 .chg.removed{border-left-color:#e05a5a}
 .chg.added{border-left-color:#7dcea0}
 .chg.type{border-left-color:#b388ff}
-.chg.match{box-shadow:inset 0 0 0 1px #6a4ca8}
+.chg.matched{box-shadow:inset 0 0 0 1px #6a4ca8}
 .chg .ttl{font-weight:700;font-size:15px;line-height:1.3}
 .callgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .callgrid button.up{background:#163528;color:#d8ffe8}
@@ -120,10 +120,12 @@ nav button.dot::after{content:"";position:absolute;top:4px;left:50%;margin-left:
 .calltypes{display:grid;grid-template-columns:1fr;gap:8px}
 .calltypes.dual{grid-template-columns:1fr 1fr}
 .callgroup{margin-top:10px}
+.srow.callrow{align-items:flex-start}
 .calltop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
 .callmeta{margin-top:3px;font-size:12px;line-height:1.35}
 .calllab{color:var(--mut);font-weight:600}
 .callval{color:var(--tx);font-weight:600}
+.callhits{margin-top:8px}
 .callhit{margin-top:6px}
 .callhit:first-child{margin-top:0}
 @media (max-width:360px){.calltypes.dual{grid-template-columns:1fr}}
@@ -714,7 +716,7 @@ function renderAudit(){
     const rows=(ch.fields||[]).filter(f=>f.field!=="event").map(f=>`<div class="sub">${esc(f.label)}: ${esc(f.before||"—")} → ${esc(f.after||"—")}</div>`).join("");
     const rolePills=(ch.roles||(window.Audit?Audit.changeRoles(ch,g.away,g.home):[])).map(r=>`<span class="pill role">${esc(r)}</span>`).join(" ");
     const pills=hits.map(callMatchHtml).join("");
-    return `<div class="chg ${esc(ch.kind)}${type?" type":""}${hits.length?" match":""}"><div class="ttl">${rolePills?rolePills+" ":""}${esc(ch.title)}</div><div class="sub" style="margin-top:4px">${esc(ch.detail||"")}</div>${rows}${pills?`<div style="margin-top:6px">${pills}</div>`:""}</div>`;
+    return `<div class="chg ${esc(ch.kind)}${type?" type":""}${hits.length?" matched":""}"><div class="ttl">${rolePills?rolePills+" ":""}${esc(ch.title)}</div><div class="sub" style="margin-top:4px">${esc(ch.detail||"")}</div>${rows}${pills?`<div class="callhits">${pills}</div>`:""}</div>`;
   }).join("");
   const samplePen=g.sample&&changes.find(c=>c.kind==="removed"&&c.type==="penalty");
   const showSampleHint=samplePen&&!Audit.matchCalls(samplePen,mine).length;
@@ -723,7 +725,7 @@ function renderAudit(){
     const auditor=auditorVerdict(c.call);
     const fiftyType=auditor?"":callTypeName(callMineType(c));
     const clock=(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)+" "+c.time;
-    return `<div class="srow callrow"><div><div class="calltop"><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span>${esc(clock)}</span>${fiftyType?` <span class="callval">· ${esc(fiftyType)}</span>`:""}</div>${auditor?callAuditorMeta(c):""}${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
+    return `<div class="srow callrow"><div><div class="calltop"><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span>${esc(clock)}${fiftyType?` · ${esc(fiftyType)}`:""}</span></div>${auditor?callAuditorMeta(c):""}${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
   };
   const fiftyCalls=mine.filter(c=>!auditorVerdict(c.call));
   const auditorCalls=mine.filter(c=>auditorVerdict(c.call));

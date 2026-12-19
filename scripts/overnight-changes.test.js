@@ -184,6 +184,9 @@ test("Overnight call forms separate 50/50 calls from auditor requests", () => {
     assert.ok(!html.includes("function callTypeText"), file);
     assert.ok(html.includes("My call:"), file);
     assert.ok(html.includes("Auditor requested:"), file);
+    assert.ok(html.includes('hits.length?" matched":""'), file);
+    assert.ok(!html.includes('hits.length?" match":""'), file);
+    assert.ok(html.includes(".chg.matched{"), file);
   }
 });
 
