@@ -8,18 +8,135 @@
   "sample": false,
   "baselineCapturedAt": "2026-12-19T06:03:29.503Z",
   "baselineCapturedAtET": "Dec 19, 1:03 AM ET",
-  "morningCapturedAt": "2026-12-19T17:09:10.573Z",
-  "morningCapturedAtET": "Dec 19, 12:09 PM ET",
+  "morningCapturedAt": "2026-12-19T18:53:53.250Z",
+  "morningCapturedAtET": "Dec 19, 1:53 PM ET",
   "counts": {
     "added": 0,
     "removed": 0,
-    "changed": 0
+    "changed": 1
   },
   "roles": {
-    "SAH": 0,
+    "SAH": 1,
     "SAV": 0,
-    "EA": 0
+    "EA": 1
   },
-  "headline": "",
-  "changes": []
+  "headline": "Changed · Shot type",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 194,
+      "eventId": 756,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "16:13",
+      "type": "goal",
+      "title": "Changed · Shot type",
+      "detail": "P2 16:13 · #13 Hughes (COL) · from #62 Lehkonen, #71 Schwartz · Deflected · (81, 0) · 5 on 5",
+      "fields": [
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "Cradle",
+          "after": "Deflected"
+        }
+      ],
+      "before": {
+        "eventId": 756,
+        "period": 2,
+        "periodType": "REG",
+        "time": "16:13",
+        "type": "goal",
+        "team": "COL",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8486171,
+            "name": "Hughes",
+            "number": 13,
+            "team": "COL"
+          },
+          {
+            "role": "assist",
+            "id": 8477476,
+            "name": "Lehkonen",
+            "number": 62,
+            "team": "COL"
+          },
+          {
+            "role": "assist",
+            "id": 8475768,
+            "name": "Schwartz",
+            "number": 71,
+            "team": "COL"
+          },
+          {
+            "role": "goalie",
+            "id": 8481611,
+            "name": "Kochetkov",
+            "number": 52,
+            "team": "CAR"
+          }
+        ],
+        "shotType": "cradle",
+        "coords": {
+          "x": 81,
+          "y": 0
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 756,
+        "period": 2,
+        "periodType": "REG",
+        "time": "16:13",
+        "type": "goal",
+        "team": "COL",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8486171,
+            "name": "Hughes",
+            "number": 13,
+            "team": "COL"
+          },
+          {
+            "role": "assist",
+            "id": 8477476,
+            "name": "Lehkonen",
+            "number": 62,
+            "team": "COL"
+          },
+          {
+            "role": "assist",
+            "id": 8475768,
+            "name": "Schwartz",
+            "number": 71,
+            "team": "COL"
+          },
+          {
+            "role": "goalie",
+            "id": 8481611,
+            "name": "Kochetkov",
+            "number": 52,
+            "team": "CAR"
+          }
+        ],
+        "shotType": "deflected",
+        "coords": {
+          "x": 81,
+          "y": 0
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH",
+        "EA"
+      ]
+    }
+  ]
 }

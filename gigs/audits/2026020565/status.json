@@ -8,20 +8,20 @@
   "baselineLate": false,
   "baselineAt": "2026-12-19T06:03:29.503Z",
   "baselineAtET": "Dec 19, 1:03 AM ET",
-  "morningAt": "2026-12-19T17:09:10.573Z",
-  "morningAtET": "Dec 19, 12:09 PM ET",
+  "morningAt": "2026-12-19T18:53:53.250Z",
+  "morningAtET": "Dec 19, 1:53 PM ET",
   "startTimeUTC": "2026-12-19T02:00:00Z",
   "counts": {
     "added": 0,
     "removed": 0,
-    "changed": 0
+    "changed": 1
   },
   "roles": {
-    "SAH": 0,
+    "SAH": 1,
     "SAV": 0,
-    "EA": 0
+    "EA": 1
   },
-  "headline": "",
+  "headline": "Changed · Shot type",
   "message": "",
   "scheduleId": null,
   "role": null,
