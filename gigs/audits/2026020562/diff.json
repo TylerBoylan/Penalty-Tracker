@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020562,
+  "scheduleId": "nhl-2026-12-18-562",
+  "date": "2026-12-18",
+  "away": "DET",
+  "home": "PHI",
+  "role": "Shot Attempts - Visitor",
+  "sample": false,
+  "baselineCapturedAt": "2026-12-19T06:03:29.262Z",
+  "baselineCapturedAtET": "Dec 19, 1:03 AM ET",
+  "morningCapturedAt": "2026-12-19T17:09:10.191Z",
+  "morningCapturedAtET": "Dec 19, 12:09 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}

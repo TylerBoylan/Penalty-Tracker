@@ -1,0 +1,20 @@
+{
+  "gameId": 2026020569,
+  "date": "2026-12-19",
+  "away": "UTA",
+  "home": "EDM",
+  "status": "pending",
+  "sample": false,
+  "baselineLate": false,
+  "startTimeUTC": "2026-12-19T20:30:00Z",
+  "startET": "3:30 PM ET",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Waiting for the final horn",
+  "scheduleId": "nhl-2026-12-19-569",
+  "role": "Central Scorer - Shot Attempts - Home",
+  "position": "SAH",
+  "mine": true,
+  "inPerson": false
+}
