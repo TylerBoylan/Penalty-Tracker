@@ -709,6 +709,52 @@ test("SAH, SAV, and EA counts follow the shooting team", () => {
   assert.deepStrictEqual(Audit.eventRoles(blocked, "PIT", "PHI"), ["SAV"]);
 });
 
+test("automated hits, giveaways, and takeaways hide unless a scored type is involved", () => {
+  const hit = { kind: "changed", type: "hit", before: ev({ type: "hit" }), after: ev({ type: "hit", team: "EDM" }) };
+  const addedGive = { kind: "added", type: "giveaway", before: null, after: ev({ type: "giveaway" }) };
+  const removedTake = { kind: "removed", type: "takeaway", before: ev({ type: "takeaway" }), after: null };
+  const shotToHit = { kind: "changed", type: "hit", before: ev({ type: "shot-on-goal" }), after: ev({ type: "hit" }) };
+  const hitToShot = { kind: "changed", type: "shot-on-goal", before: ev({ type: "hit" }), after: ev({ type: "shot-on-goal" }) };
+  const giveToTake = { kind: "changed", type: "takeaway", before: ev({ type: "giveaway" }), after: ev({ type: "takeaway" }) };
+  const shot = { kind: "changed", type: "shot-on-goal", before: ev({ type: "missed-shot" }), after: ev({ type: "shot-on-goal" }) };
+  const faceoff = { kind: "changed", type: "faceoff", before: ev({ type: "faceoff" }), after: ev({ type: "faceoff", team: "EDM" }) };
+  assert.deepStrictEqual(Audit.AUTOMATED_TYPES, ["hit", "giveaway", "takeaway"]);
+  assert.strictEqual(Audit.isAutomatedType("hit"), true);
+  assert.strictEqual(Audit.isAutomatedType("giveaway"), true);
+  assert.strictEqual(Audit.isAutomatedType("takeaway"), true);
+  assert.strictEqual(Audit.isAutomatedType("shot-on-goal"), false);
+  assert.strictEqual(Audit.isAutomatedChange(hit), true);
+  assert.strictEqual(Audit.isAutomatedChange(addedGive), true);
+  assert.strictEqual(Audit.isAutomatedChange(removedTake), true);
+  assert.strictEqual(Audit.isAutomatedChange(giveToTake), true);
+  assert.strictEqual(Audit.isAutomatedChange(shotToHit), false);
+  assert.strictEqual(Audit.isAutomatedChange(hitToShot), false);
+  assert.strictEqual(Audit.isAutomatedChange(shot), false);
+  assert.strictEqual(Audit.isAutomatedChange(faceoff), false);
+  const automated = [];
+  for (let i = 0; i < 10; i++) automated.push(i % 3 === 0 ? hit : i % 3 === 1 ? addedGive : removedTake);
+  const mixed = [shot, Object.assign({}, shot, { type: "missed-shot" })].concat(automated);
+  assert.strictEqual(mixed.length, 12);
+  assert.strictEqual(Audit.visibleChanges(mixed, false).length, 2);
+  assert.strictEqual(Audit.visibleChanges(mixed, true).length, 12);
+  assert.deepStrictEqual(Audit.countChanges(Audit.visibleChanges(mixed, false)), { added: 0, removed: 0, changed: 2 });
+  assert.strictEqual(Audit.automatedCount(mixed), 10);
+  const onlyAuto = automated.slice();
+  assert.strictEqual(Audit.visibleChanges(onlyAuto, false).length, 0);
+  assert.strictEqual(Audit.visibleChanges(onlyAuto, true).length, 10);
+  const keptFlip = Audit.visibleChanges([shotToHit, hit, hitToShot], false);
+  assert.deepStrictEqual(keptFlip.map(c => c.before.type + "->" + c.after.type), ["shot-on-goal->hit", "hit->shot-on-goal"]);
+  const stored = JSON.parse(fs.readFileSync(path.join(__dirname, "../gigs/audits/2026020554/diff.json"), "utf8"));
+  assert.ok(stored.changes.some(c => Audit.isAutomatedChange(c)), "pipeline diffs still keep automated events");
+  assert.strictEqual(stored.changes.length, 6);
+  assert.strictEqual(Audit.visibleChanges(stored.changes, false).length, 4);
+  assert.strictEqual(Audit.countChanges(Audit.visibleChanges(stored.changes, false)).changed, 3);
+  const onlyHits = JSON.parse(fs.readFileSync(path.join(__dirname, "../gigs/audits/2026020557/diff.json"), "utf8"));
+  assert.strictEqual(onlyHits.changes.length, 3);
+  assert.strictEqual(Audit.visibleChanges(onlyHits.changes, false).length, 1);
+  assert.strictEqual(Audit.headline(Audit.visibleChanges(onlyHits.changes, false)), "Type changed · Missed shot → Blocked shot");
+});
+
 test("a compact baseline diffs clean against the full events", () => {
   const events = [
     ev({ eventId: 1, shotType: "snap", coords: { x: 0, y: -4 }, reason: null, penalty: null, strength: "5 on 5" }),
@@ -795,6 +841,14 @@ test("both Overnight pages and the workflow cover the full slate", () => {
     assert.ok(html.includes('id="a-check-all"'), file);
     assert.ok(html.includes("runAllCheck"), file);
     assert.ok(html.includes("https://clocked-overnight-audits.tylerboylan.workers.dev"), file);
+    assert.ok(html.includes('id="a-auto"'), file);
+    assert.ok(html.includes("gt_audit_auto"), file);
+    assert.ok(html.includes("Hits, giveaways, takeaways hidden"), file);
+    assert.ok(html.includes("Hits, giveaways, takeaways shown"), file);
+    assert.ok(html.includes("Audit.visibleChanges"), file);
+    assert.ok(html.includes("automated event hidden") || html.includes("automated events hidden"), file);
+    assert.ok(html.includes("No scored changes. Hits, giveaways, and takeaways are hidden."), file);
+    assert.ok(html.includes('localStorage.getItem("gt_audit_auto")==="1"'), file);
     assert.ok(html.includes('AUDIT_ORIGIN+"/audits/"+rel'), file);
     assert.ok(html.includes('read("audits/"+rel+q)'), file);
     assert.ok(html.includes('AUDIT_ORIGIN+"/run?mode=auto"+date'), file);
@@ -810,8 +864,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v26"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v12"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v27"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v13"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));

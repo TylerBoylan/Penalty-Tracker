@@ -63,6 +63,8 @@ button.chip{min-height:36px;height:36px;padding:0 10px;font-size:13px;border-rad
 .auditbar .seg{flex:1;min-width:0;margin-bottom:0}
 .auditbar .chk{flex:0 0 auto;min-height:42px;padding:0 12px;border-radius:12px;font-size:13px;white-space:nowrap}
 .auditbar .chk:disabled{opacity:.7}
+.autotog{width:100%;min-height:44px;margin:0 0 12px;border-radius:12px;font-size:14px;background:var(--card);color:var(--mut)}
+.autotog.on{background:#fff;color:#000}
 /* nav */
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);
  background:rgba(10,10,10,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid #333;z-index:10}
@@ -492,6 +494,7 @@ function markAuditSeen(g){if(!hasMorningDiff(g))return;const id=String(g.gameId|
 function paintAuditDot(){const tab=document.querySelector('nav [data-v="audit"]');if(tab)tab.classList.toggle("dot",unseenMorning().length>0)}
 function openAudit(key){const g=findAudit(key);if(g)markAuditSeen(g);auditKey=key;show("audit")}
 let auditFilter=localStorage.getItem("gt_audit_filter")==="mine"?"mine":"all";
+let auditShowAuto=localStorage.getItem("gt_audit_auto")==="1";
 let auditDayOpen={};
 function overnightDay(){
   if(window.__TODAY__)return window.__TODAY__;
@@ -506,9 +509,41 @@ function auditKindLine(g){
   const c=g&&g.counts;if(!c||(!c.added&&!c.removed&&!c.changed))return "";
   return [c.removed?c.removed+" removed":"",c.added?c.added+" added":"",c.changed?c.changed+" changed":""].filter(Boolean).join(" · ");
 }
+function auditDiffFor(g){
+  if(!g||g.gameId==null)return null;
+  return Object.prototype.hasOwnProperty.call(auditDiffs,String(g.gameId))?auditDiffs[String(g.gameId)]:undefined;
+}
+function auditShown(g){
+  const diff=auditDiffFor(g);
+  if(diff&&Array.isArray(diff.changes)&&window.Audit&&Audit.visibleChanges){
+    const all=diff.changes;
+    const changes=Audit.visibleChanges(all,auditShowAuto);
+    return {counts:Audit.countChanges(changes),roles:Audit.roleCounts(changes,g.away,g.home),headline:Audit.headline(changes),hidden:auditShowAuto?0:Audit.automatedCount(all),loading:false};
+  }
+  if(!auditShowAuto&&hasAuditDiff(g)&&(diff===undefined||diff===false)){
+    return {counts:null,roles:null,headline:"",hidden:0,loading:true};
+  }
+  return {counts:g&&g.counts||null,roles:g&&g.roles||null,headline:g&&g.headline||"",hidden:0,loading:false};
+}
+function auditHiddenLine(g){
+  const shown=auditShown(g);
+  if(auditShowAuto||!shown.hidden)return "";
+  return shown.hidden+(shown.hidden===1?" automated event hidden":" automated events hidden");
+}
+function auditAutoToggleHtml(){
+  return `<button type="button" class="autotog${auditShowAuto?" on":""}" id="a-auto" aria-pressed="${auditShowAuto?"true":"false"}">${auditShowAuto?"Hits, giveaways, takeaways shown":"Hits, giveaways, takeaways hidden"}</button>`;
+}
+function bindAuditAutoToggle(){
+  const btn=$("#a-auto");
+  if(!btn)return;
+  btn.onclick=()=>{auditShowAuto=!auditShowAuto;localStorage.setItem("gt_audit_auto",auditShowAuto?"1":"0");render()};
+}
 function shownRoles(g){
-  if(g&&g.roles)return g.roles;
-  if(g&&g.counts&&!g.counts.added&&!g.counts.removed&&!g.counts.changed&&(g.status==="ready"||g.status==="sample"))return {SAH:0,SAV:0,EA:0};
+  const shown=auditShown(g);
+  if(shown.roles)return shown.roles;
+  if(shown.counts&&!shown.counts.added&&!shown.counts.removed&&!shown.counts.changed&&(g.status==="ready"||g.status==="sample"))return {SAH:0,SAV:0,EA:0};
+  if(!shown.loading&&g&&g.roles&&auditShowAuto)return g.roles;
+  if(!shown.loading&&g&&g.counts&&!g.counts.added&&!g.counts.removed&&!g.counts.changed&&(g.status==="ready"||g.status==="sample"))return {SAH:0,SAV:0,EA:0};
   return null;
 }
 function auditRoleLine(g){
@@ -537,15 +572,18 @@ function auditCards(){
 }
 function auditCardHtml(g){
   const id=g.gameId!=null?String(g.gameId):"sched:"+g.scheduleId;
+  const shown=auditShown(g);
   const roles=shownRoles(g);
-  const kind=auditKindLine(g);
+  const kind=auditKindLine(shown);
+  const hidden=auditHiddenLine(g);
   const mine=auditMineLine(g);
   const tone=auditIsMine(g)?(auditInPerson(g)?" mine fly":" mine"):"";
   const pending=g.status==="pending"?(g.date>overnightDay()?"Snapshot after the final horn":"Waiting for the final horn"):(g.status==="baseline"?"Baseline saved · morning check around 7 AM ET":(g.status==="missed-baseline"?"Game-night baseline was missed":""));
   const when=g.sample?"":auditWhen(g);
   const note=g.message&&(g.status==="baseline"||g.status==="missed-baseline")?g.message:"";
   const puck=(g.status==="pending"||g.status==="waiting")&&g.startET?g.startET:"";
-  return `<div class="card ngc audit-card${tone}" data-audit="${esc(id)}" style="cursor:pointer" role="button" tabindex="0"><div class="row" style="align-items:center"><div class="matchup">${matchup(g)}</div>${mine?`<div class="sub" style="text-align:right">${esc(mine)}</div>`:""}</div>${g.sample?'<div class="sub"><span class="pill sample">Sample</span></div>':""}${puck?`<div class="sub">${esc(puck)}</div>`:""}${when?`<div class="sub">${esc(when)}</div>`:""}${g.baselineLate&&g.status==="ready"?'<div class="sub">Saved after the night window</div>':""}${roles?`<div class="roles">${["SAH","SAV","EA"].map(k=>`<span><b>${roles[k]||0}</b> ${k}</span>`).join("")}</div>`:""}${kind?`<div class="sub" style="margin-top:4px">${esc(kind)}</div>`:""}${pending&&!note?`<div class="sub" style="margin-top:4px">${esc(pending)}</div>`:""}${note?`<div class="sub" style="margin-top:4px">${esc(note)}</div>`:""}${g.headline?`<div class="sub" style="margin-top:4px">${esc(g.headline)}</div>`:""}</div>`;
+  const loading=shown.loading?'<div class="sub" style="margin-top:4px">Loading changes…</div>':"";
+  return `<div class="card ngc audit-card${tone}" data-audit="${esc(id)}" style="cursor:pointer" role="button" tabindex="0"><div class="row" style="align-items:center"><div class="matchup">${matchup(g)}</div>${mine?`<div class="sub" style="text-align:right">${esc(mine)}</div>`:""}</div>${g.sample?'<div class="sub"><span class="pill sample">Sample</span></div>':""}${puck?`<div class="sub">${esc(puck)}</div>`:""}${when?`<div class="sub">${esc(when)}</div>`:""}${g.baselineLate&&g.status==="ready"?'<div class="sub">Saved after the night window</div>':""}${roles?`<div class="roles">${["SAH","SAV","EA"].map(k=>`<span><b>${roles[k]||0}</b> ${k}</span>`).join("")}</div>`:""}${kind?`<div class="sub" style="margin-top:4px">${esc(kind)}</div>`:""}${hidden?`<div class="sub" style="margin-top:4px">${esc(hidden)}</div>`:""}${loading}${pending&&!note?`<div class="sub" style="margin-top:4px">${esc(pending)}</div>`:""}${note?`<div class="sub" style="margin-top:4px">${esc(note)}</div>`:""}${shown.headline?`<div class="sub" style="margin-top:4px">${esc(shown.headline)}</div>`:""}</div>`;
 }
 function auditDayIsOpen(date){
   if(Object.prototype.hasOwnProperty.call(auditDayOpen,date))return !!auditDayOpen[date];
@@ -554,9 +592,11 @@ function auditDayIsOpen(date){
 function auditStatusCounts(games){
   let changed=0,ready=0,pending=0;
   (games||[]).forEach(g=>{
-    const c=g&&g.counts;
-    if((c&&(c.added||c.removed||c.changed))||(g&&g.hasDiff))changed++;
-    else if(g&&(g.status==="ready"||g.status==="sample"))ready++;
+    const shown=auditShown(g);
+    const c=shown.counts;
+    if(c&&(c.added||c.removed||c.changed))changed++;
+    else if(shown.loading)ready++;
+    else if(g&&(g.status==="ready"||g.status==="sample"||g.hasDiff))ready++;
     else pending++;
   });
   return {changed,ready,pending};
@@ -571,7 +611,11 @@ function auditNightRank(date,day){
   if(date&&date<day)return 1;
   return 2;
 }
+function prefetchAuditDiffs(){
+  ((auditIndex&&auditIndex.games)||[]).forEach(g=>{if(visibleAudit(g)&&hasAuditDiff(g))ensureDiff(g)});
+}
 function renderAuditList(){
+  prefetchAuditDiffs();
   const cards=auditCards();
   const day=overnightDay();
   const nights=[];
@@ -593,8 +637,9 @@ function renderAuditList(){
   }).join(""):`<div class="card sub">${empty}</div>`;
   const checkLabel=auditChecking?"Checking…":"Check all";
   const seg=`<div class="auditbar"><div class="seg" role="group" aria-label="Which games"><button type="button" data-af="all" class="${auditFilter==="all"?"on":""}">All NHL</button><button type="button" data-af="mine" class="${auditFilter==="mine"?"on":""}">My shifts</button></div><button type="button" class="chk" id="a-check-all"${auditChecking?" disabled":""}>${checkLabel}</button></div>`;
-  $("#v-audit").innerHTML=seg+mineHtml+body+`<div class="sub" style="margin:4px 4px 12px">Every NHL game. Baseline after the final horn. Morning check around 7 AM ET. My shifts highlights games you worked.</div>`;
+  $("#v-audit").innerHTML=seg+auditAutoToggleHtml()+mineHtml+body+`<div class="sub" style="margin:4px 4px 12px">Every NHL game. Baseline after the final horn. Morning check around 7 AM ET. My shifts highlights games you worked. Hits, giveaways, and takeaways stay hidden until you show them.</div>`;
   document.querySelectorAll("#v-audit [data-af]").forEach(b=>b.onclick=()=>{auditFilter=b.dataset.af;localStorage.setItem("gt_audit_filter",auditFilter);render()});
+  bindAuditAutoToggle();
   const checkAll=$("#a-check-all");
   if(checkAll)checkAll.onclick=()=>runAllCheck();
   document.querySelectorAll("#v-audit [data-aday]").forEach(b=>b.onclick=()=>{const d=b.dataset.aday;auditDayOpen[d]=!auditDayIsOpen(d);render()});
@@ -701,17 +746,21 @@ function renderAudit(){
   ensureDiff(g);
   const diff=g.gameId!=null?auditDiffs[String(g.gameId)]:null;
   const mine=readCalls(g);
-  const changes=diff&&diff.changes?diff.changes.slice().sort((a,b)=>Audit.viewRank(b,mine)-Audit.viewRank(a,mine)||(a.period-b.period)||String(a.time).localeCompare(String(b.time))):[];
+  const allChanges=diff&&diff.changes?diff.changes:[];
+  const changes=(window.Audit&&Audit.visibleChanges?Audit.visibleChanges(allChanges,auditShowAuto):allChanges).slice().sort((a,b)=>Audit.viewRank(b,mine)-Audit.viewRank(a,mine)||(a.period-b.period)||String(a.time).localeCompare(String(b.time)));
+  const hiddenCount=!auditShowAuto&&window.Audit&&Audit.automatedCount?Audit.automatedCount(allChanges):0;
   const when=g.sample?(g.baselineAtET?"Public feed captured "+g.baselineAtET:""):auditWhen(g);
-  const roles=g.roles||(diff&&diff.roles)||(diff&&diff.changes&&window.Audit?Audit.roleCounts(diff.changes,g.away,g.home):null);
-  const kind=auditKindLine(g.counts?g:(diff&&diff.counts?{counts:diff.counts}:null));
-  const counts=roles?`<div class="row stats" style="margin-bottom:6px"><div class="stat"><b>${roles.SAH||0}</b><span>SAH</span></div><div class="stat"><b>${roles.SAV||0}</b><span>SAV</span></div><div class="stat"><b>${roles.EA||0}</b><span>EA</span></div></div>${kind?`<div class="sub" style="margin:0 4px 10px">${esc(kind)}</div>`:""}`:"";
+  const roles=diff&&diff.changes&&window.Audit?Audit.roleCounts(changes,g.away,g.home):(g.roles||(diff&&diff.roles)||null);
+  const kind=auditKindLine(diff&&diff.changes?{counts:Audit.countChanges(changes)}:(g.counts?g:(diff&&diff.counts?{counts:diff.counts}:null)));
+  const hiddenLine=hiddenCount?`<div class="sub" style="margin:0 4px 10px">${esc(hiddenCount+(hiddenCount===1?" automated event hidden":" automated events hidden"))}</div>`:"";
+  const counts=roles?`<div class="row stats" style="margin-bottom:6px"><div class="stat"><b>${roles.SAH||0}</b><span>SAH</span></div><div class="stat"><b>${roles.SAV||0}</b><span>SAV</span></div><div class="stat"><b>${roles.EA||0}</b><span>EA</span></div></div>${kind?`<div class="sub" style="margin:0 4px 10px">${esc(kind)}</div>`:""}${hiddenLine}`:hiddenLine;
   let list="";
   if(g.status==="pending")list=`<div class="card sub">${g.date>overnightDay()?"This game hasn’t started.":"Waiting for the game to go final."} The baseline is saved that night. The diff shows up around 7 AM ET.</div>`;
   else if(g.status==="baseline")list=`<div class="card sub">${esc(g.message||"Baseline saved. The morning diff is taken around 7 AM ET.")}</div>`;
   else if(g.status==="missed-baseline")list=`<div class="card sub">${esc(g.message||"The game-night baseline was missed, so overnight changes can’t be compared.")}</div>`;
   else if(diff===false)list=`<div class="card sub">Loading changes…</div>`;
   else if(diff===null)list=`<div class="card sub">Couldn’t load the diff.</div>`;
+  else if(diff&&!changes.length&&hiddenCount)list=`<div class="card sub">No scored changes. Hits, giveaways, and takeaways are hidden.</div>`;
   else if(diff&&!changes.length)list=`<div class="card sub">No differences between the game-night feed and the morning feed.</div>`;
   else list=changes.map(ch=>{
     const hits=Audit.matchCalls(ch,mine);
@@ -738,6 +787,7 @@ function renderAudit(){
   const nhlId=auditNhlId(g);
   const runHtml=`<div class="card runflow"><button type="button" class="pri" id="a-run">Check now</button><div class="sub gid" id="a-gid">${nhlId?"Game ID "+esc(nhlId):"Game ID unavailable"}</div></div>`;
   $("#v-audit").innerHTML=`<button class="aback" id="a-back">‹ Overnight</button>
+  ${auditAutoToggleHtml()}
   <div class="card audit-card${tone}" style="margin-top:8px"><div class="match"><div class="side">${logo(g.away,1)}<span>${esc(g.away||"—")}</span></div><div class="at">@</div><div class="side">${logo(g.home,1)}<span>${esc(g.home||"—")}</span></div></div><div class="sub">${g.date?fmtD(g.date):""}${mineLine?" · "+esc(mineLine):""}${g.sample?' · <span class="pill sample">Sample</span>':""}</div>${when?`<div class="sub" style="margin-top:4px">${esc(when)}</div>`:""}</div>
   ${runHtml}
   ${g.sample?'<div class="banner">Sample diff. The baseline is the live public play-by-play. The morning side is a few edited events so this page has something to show. It is not an NHL overnight review.</div>':""}
@@ -758,6 +808,7 @@ function renderAudit(){
   <div class="sub" id="a-heard" style="margin-top:8px"></div>
   <div style="margin-top:12px">${callHtml}</div></div>`;
   $("#a-back").onclick=()=>{auditKey=null;show("audit")};
+  bindAuditAutoToggle();
   const runBtn=$("#a-run");
   if(runBtn)runBtn.onclick=()=>runWorkflow(nhlId);
   pendingCall="";
@@ -879,7 +930,7 @@ function loadAudits(){
   const paint=()=>{if(view==="dash"||view==="audit")render()};
   const cfg=fetchAudit("config.json").then(c=>{rolePatterns=(c&&c.trackedRolePatterns)||null}).catch(()=>{});
   const sched=fetch("schedule.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{scheduleGames=(d&&d.games)||[]}).catch(()=>{});
-  const idx=fetchAudit("index.json").then(d=>{auditIndex=d}).catch(()=>{if(!auditIndex)auditIndex={games:[]}});
+  const idx=fetchAudit("index.json").then(d=>{auditIndex=d;prefetchAuditDiffs()}).catch(()=>{if(!auditIndex)auditIndex={games:[]}});
   Promise.all([cfg,sched,idx]).then(paint);
 }
 function render(){
