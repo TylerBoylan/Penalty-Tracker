@@ -459,6 +459,57 @@ test("pay periods and location hours are unchanged", () => {
   assert.ok(html.includes(".cal .d.fly{background:#d06800}"));
 });
 
+test("January 2027 roles refresh on unconfirmed schedule sync", () => {
+  const gigs = fs.readFileSync(path.join(__dirname, "../gigs/schedule.json"));
+  const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/schedule.json"));
+  assert.ok(gigs.equals(pub), "schedule.json copies must stay byte-for-byte identical");
+  const schedule = JSON.parse(gigs.toString("utf8"));
+  assert.strictEqual(schedule.updated, "2026-12-20T02:23:00-05:00");
+  const wanted = {
+    "nhl-2027-01-02-656": "Central Scorer - Shot Attempts - Visitor",
+    "nhl-2027-01-09-711": "Central Scorer - Event Analyst",
+    "nhl-2027-01-12-729": "Central Scorer - Shot Attempts - Home",
+    "nhl-2027-01-15-756": "Central Scorer - Shot Attempts - Home",
+    "nhl-2027-01-18-784": "Central Scorer - Shot Attempts - Visitor",
+    "nhl-2027-01-23-818": "Central Scorer - Shot Attempts - Home",
+    "nhl-2027-01-28-850": "Shot Attempts - Visitor",
+    "nhl-2027-01-30-871": "Central Scorer - Shot Attempts - Visitor"
+  };
+  for (const [id, role] of Object.entries(wanted)) {
+    assert.strictEqual(schedule.games.find(g => g.id === id).role, role, id);
+  }
+  const html = fs.readFileSync(path.join(__dirname, "../gigs/index.html"), "utf8");
+  const m = html.match(/\/\*LOGIC-START\*\/([\s\S]*?)\/\*LOGIC-END\*\//);
+  const sandbox = { module: { exports: {} } };
+  sandbox.exports = sandbox.module.exports;
+  vm.runInNewContext(m[1], sandbox);
+  const api = sandbox.module.exports;
+  const jan2 = schedule.games.find(g => g.id === "nhl-2027-01-02-656");
+  const saved = [
+    { id: "nhl-2027-01-02-656", date: "2027-01-02", away: "MTL", home: "FLA", position: "Scorer", mode: "Remote", start: "12:00", end: "", hours: "", status: "upcoming", confirm: true, notes: "", gameTime: "13:00" },
+    { id: "nhl-2027-01-09-711", date: "2027-01-09", away: "NYI", home: "EDM", position: "Scorer", mode: "Remote", start: "14:30", end: "", hours: "4.5", status: "upcoming", confirm: false, notes: "keep hours", gameTime: "15:30" },
+    { id: "nhl-2027-01-12-729", date: "2027-01-12", away: "NJD", home: "BUF", position: "Scorer", mode: "Remote", start: "18:00", end: "22:00", hours: "4", status: "worked", confirm: false, notes: "", gameTime: "19:00" }
+  ];
+  const imported = saved.map(s => s.id);
+  const merged = api.mergeSchedule(saved, imported, schedule.games);
+  const open = merged.shifts.find(s => s.id === "nhl-2027-01-02-656");
+  assert.strictEqual(open.position, api.posFor(jan2.role));
+  assert.strictEqual(open.position, "SAV");
+  assert.strictEqual(open.hours, "");
+  assert.strictEqual(open.status, "upcoming");
+  assert.strictEqual(open.confirm, true);
+  assert.strictEqual(open.start, "12:00");
+  const confirmed = merged.shifts.find(s => s.id === "nhl-2027-01-09-711");
+  assert.strictEqual(confirmed.position, "Scorer");
+  assert.strictEqual(confirmed.hours, "4.5");
+  assert.strictEqual(confirmed.notes, "keep hours");
+  const worked = merged.shifts.find(s => s.id === "nhl-2027-01-12-729");
+  assert.strictEqual(worked.position, "Scorer");
+  assert.strictEqual(worked.status, "worked");
+  assert.strictEqual(worked.hours, "4");
+  assert.strictEqual(merged.added, schedule.games.filter(g => !imported.includes(g.id)).length);
+});
+
 test("export CSV round-trips and merges onto the same game without a duplicate", () => {
   const html = fs.readFileSync(path.join(__dirname, "../gigs/index.html"), "utf8");
   const m = html.match(/\/\*LOGIC-START\*\/([\s\S]*?)\/\*LOGIC-END\*\//);
@@ -759,8 +810,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v25"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v11"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v26"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v12"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));

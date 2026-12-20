@@ -310,10 +310,14 @@ function userNote(notes){
   t=t.replace(/^(?:Event Analyst|Spotter & Video(?: \(SAV\))?|Central Scorer - Event Analyst|Central Scorer - Shot Attempts - (?:Visitor|Home|Away))\b\s*/i,"").trim();
   return t;
 }
-// merge schedule games: skip ids already imported (deleted/edited stay as user left them) and same date+away+home already present
+// merge schedule games: add missing ids; refresh position from schedule role on upcoming unconfirmed shifts; leave confirmed hours/status and deleted ids alone
 function mergeSchedule(shifts,imported,games){shifts=shifts.slice();imported=imported.slice();let added=0;
- for(const g of games||[]){if(!g||!g.id||imported.includes(g.id))continue;imported.push(g.id);
-  if(shifts.some(s=>s.id===g.id||(s.date===g.date&&s.home===g.home&&s.away===g.away)))continue;shifts.push(gameToShift(g));added++}
+ for(const g of games||[]){if(!g||!g.id)continue;
+  let i=-1;for(let n=0;n<shifts.length;n++){const s=shifts[n];if(s&&(s.id===g.id||(s.date===g.date&&s.home===g.home&&s.away===g.away))){i=n;break}}
+  if(i>=0){const s=shifts[i],upcoming=s.status!=="worked",open=s.confirm!==false&&s.confirm!=="false";
+   if(upcoming&&open){const pos=posFor(g.role);if(pos&&canonPos(s.position)!==pos)shifts[i]=Object.assign({},s,{position:pos})}
+   if(!imported.includes(g.id))imported.push(g.id);continue}
+  if(imported.includes(g.id))continue;imported.push(g.id);shifts.push(gameToShift(g));added++}
  return{shifts,imported,added}}
 function taxRate(set){const n=k=>+set[k]||0;if(set.taxMode!=="detailed")return n("stubRate");
  const fica=set.fica===false?0:(set.payType==="1099"?15.3*0.9235:7.65);return n("fedRate")+n("paRate")+n("localRate")+fica}
