@@ -627,9 +627,7 @@ function renderAuditList(){
     if(ra===2)return String(a.date||"").localeCompare(String(b.date||""));
     return String(b.date||"").localeCompare(String(a.date||""));
   });
-  const mineToday=cards.filter(g=>auditIsMine(g)&&g.date===day);
   const empty=auditIndex?(auditFilter==="mine"?"No shifts of yours in the overnight list.":"No NHL games in the overnight list yet."):"Loading…";
-  const mineHtml=mineToday.length?`<h2>My games</h2>`+mineToday.map(auditCardHtml).join(""):"";
   const body=nights.length?nights.map(n=>{
     const open=auditDayIsOpen(n.date);
     const today=n.date===day;
@@ -637,7 +635,7 @@ function renderAuditList(){
   }).join(""):`<div class="card sub">${empty}</div>`;
   const checkLabel=auditChecking?"Checking…":"Check all";
   const seg=`<div class="auditbar"><div class="seg" role="group" aria-label="Which games"><button type="button" data-af="all" class="${auditFilter==="all"?"on":""}">All NHL</button><button type="button" data-af="mine" class="${auditFilter==="mine"?"on":""}">My shifts</button></div><button type="button" class="chk" id="a-check-all"${auditChecking?" disabled":""}>${checkLabel}</button></div>`;
-  $("#v-audit").innerHTML=seg+auditAutoToggleHtml()+mineHtml+body+`<div class="sub" style="margin:4px 4px 12px">Every NHL game. Baseline after the final horn. Morning check around 7 AM ET. My shifts highlights games you worked. Hits, giveaways, and takeaways stay hidden until you show them.</div>`;
+  $("#v-audit").innerHTML=seg+auditAutoToggleHtml()+body+`<div class="sub" style="margin:4px 4px 12px">Every NHL game. Baseline after the final horn. Morning check around 7 AM ET. My shifts highlights games you worked. Hits, giveaways, and takeaways stay hidden until you show them.</div>`;
   document.querySelectorAll("#v-audit [data-af]").forEach(b=>b.onclick=()=>{auditFilter=b.dataset.af;localStorage.setItem("gt_audit_filter",auditFilter);render()});
   bindAuditAutoToggle();
   const checkAll=$("#a-check-all");
