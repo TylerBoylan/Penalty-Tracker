@@ -814,12 +814,85 @@ test("overnightDay stays on the previous ET date until 5 AM", () => {
   }
 });
 
+test("Overnight All NHL pins my games inside each day without a duplicate My games block", () => {
+  const games = [
+    { gameId: 1, date: "2026-12-20", away: "PHI", home: "BOS", startTimeUTC: "2026-12-20T18:00:00Z", startET: "1:00 PM ET", status: "pending", sample: false, mine: false },
+    { gameId: 2, date: "2026-12-20", away: "NYR", home: "NYI", startTimeUTC: "2026-12-21T00:00:00Z", startET: "7:00 PM ET", status: "pending", sample: false, mine: true, role: "Central Scorer - Event Analyst", position: "EA", inPerson: false },
+    { gameId: 3, date: "2026-12-19", away: "OTT", home: "CHI", startTimeUTC: "2026-12-19T23:30:00Z", startET: "6:30 PM ET", status: "baseline", sample: false, mine: true, role: "Central Scorer - Event Analyst", position: "EA", inPerson: false }
+  ];
+  for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    const src = html.slice(html.indexOf("function showSampleAudits"), html.indexOf("function hasAuditDiff"));
+    function renderList(filter) {
+      const view = { innerHTML: "" };
+      const context = {
+        window: { Audit, __TODAY__: "2026-12-20" },
+        Audit,
+        location: { search: "" },
+        URLSearchParams,
+        scheduleGames: [],
+        rolePatterns: Audit.DEFAULT_ROLE_PATTERNS,
+        shifts: [],
+        set: {},
+        auditIndex: { games },
+        auditFilter: filter,
+        auditShowAuto: false,
+        auditDayOpen: {},
+        auditChecking: false,
+        auditDiffs: {},
+        auditSeen: {},
+        localStorage: { setItem() {}, getItem(key) { return key === "gt_audit_filter" ? filter : null; } },
+        document: { querySelectorAll() { return []; } },
+        $: sel => (sel === "#v-audit" ? view : { onclick: null }),
+        esc: v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
+        fmtS: s => s,
+        fmtPay: s => s,
+        periodFor: () => ({ payday: "2027-01-15" }),
+        canonPos: p => (p == null ? "" : String(p)),
+        posFor: () => "EA",
+        isPhiHome: g => String(g && g.home || "").toUpperCase() === "PHI",
+        matchup: g => (g.away || "") + " @ " + (g.home || ""),
+        today: () => "2026-12-20",
+        render() {},
+        runAllCheck() {},
+        hasAuditDiff() { return false; },
+        ensureDiff() {}
+      };
+      vm.createContext(context);
+      vm.runInContext(src + "\nthis.renderAuditList = renderAuditList;", context);
+      context.renderAuditList();
+      return view.innerHTML;
+    }
+    const all = renderList("all");
+    assert.ok(!all.includes("My games"), file + " all");
+    assert.strictEqual((all.match(/NYR @ NYI/g) || []).length, 1, file + " all duplicate");
+    const todayBody = all.slice(all.indexOf('data-aday="2026-12-20"'));
+    const firstToday = todayBody.slice(todayBody.indexOf("abody"), todayBody.indexOf("OTT @ CHI") > 0 ? todayBody.indexOf("OTT @ CHI") : todayBody.length);
+    assert.ok(firstToday.indexOf("NYR @ NYI") >= 0 && firstToday.indexOf("NYR @ NYI") < firstToday.indexOf("PHI @ BOS"), file + " pin");
+    assert.ok(all.includes('audit-card mine"'), file + " accent");
+    assert.ok(all.includes("EA · pays 2027-01-15"), file + " role and pay");
+    assert.ok(all.includes("PHI @ BOS"), file + " slate");
+    const mine = renderList("mine");
+    assert.ok(!mine.includes("My games"), file + " mine heading");
+    assert.ok(mine.includes("NYR @ NYI"), file + " mine today");
+    assert.ok(mine.includes("OTT @ CHI"), file + " mine other day");
+    assert.ok(!mine.includes("PHI @ BOS"), file + " mine filter");
+    assert.strictEqual((mine.match(/NYR @ NYI/g) || []).length, 1, file + " mine duplicate");
+  }
+});
+
 test("both Overnight pages and the workflow cover the full slate", () => {
   for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
     const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
     assert.ok(html.includes("All NHL"), file);
     assert.ok(html.includes("My shifts"), file);
-    assert.ok(html.includes("My games"), file);
+    assert.ok(!html.includes("My games"), file);
+    const list = html.slice(html.indexOf("function renderAuditList"), html.indexOf("function hasAuditDiff"));
+    assert.ok(!list.includes("mineHtml"), file);
+    assert.ok(!list.includes("mineToday"), file);
+    assert.ok(list.includes("((auditIsMine(b)?1:0)-(auditIsMine(a)?1:0))"), file);
+    assert.ok(html.includes('auditFilter==="mine"?cards.filter(auditIsMine):cards'), file);
+    assert.ok(html.includes("No shifts of yours in the overnight list."), file);
     assert.ok(html.includes("matchup(g)"), file);
     assert.ok(html.includes("logo(g.away,1)"), file);
     assert.ok(html.includes("https://assets.nhle.com/logos/nhl/svg/"), file);
@@ -864,8 +937,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v27"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v13"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v28"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v14"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));
