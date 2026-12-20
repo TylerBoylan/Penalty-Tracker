@@ -10,6 +10,8 @@
   const TRACKED_POSITIONS = ["EA", "SA", "SAV", "SAH", "SA-V", "SA-H", "Scorer"];
   const FINAL_STATES = ["OFF", "OFFICIAL"];
   const SKIP_TYPES = new Set(["period-start", "period-end", "game-end"]);
+  // Hits, giveaways, and takeaways are automated. Overnight hides them by default.
+  const AUTOMATED_TYPES = ["hit", "giveaway", "takeaway"];
   const CALL_TOLERANCE_SEC = 15;
   const TYPE_LABEL = {
     goal: "Goal",
@@ -517,6 +519,26 @@
   function headline(changes) {
     return (changes || []).slice(0, 2).map(c => c.title).join(" · ");
   }
+  function isAutomatedType(type) {
+    return AUTOMATED_TYPES.indexOf(String(type || "")) >= 0;
+  }
+  // A changed event stays visible when either side is a scored type. Hide it only
+  // when every known side is hit, giveaway, or takeaway.
+  function isAutomatedChange(change) {
+    if (!change) return false;
+    const beforeType = change.before && change.before.type;
+    const afterType = change.after && change.after.type;
+    if (beforeType && afterType) return isAutomatedType(beforeType) && isAutomatedType(afterType);
+    return isAutomatedType(beforeType || afterType || change.type);
+  }
+  function visibleChanges(changes, showAutomated) {
+    const list = changes || [];
+    if (showAutomated) return list.slice();
+    return list.filter(c => !isAutomatedChange(c));
+  }
+  function automatedCount(changes) {
+    return (changes || []).filter(isAutomatedChange).length;
+  }
   // Same mapping as posFor in the Clocked page. Empty role stays blank.
   function positionForRole(role) {
     const r = String(role || "").toLowerCase();
@@ -698,12 +720,13 @@
   }
 
   return {
-    DEFAULT_ROLE_PATTERNS, TRACKED_POSITIONS, FINAL_STATES, CALL_TOLERANCE_SEC,
+    DEFAULT_ROLE_PATTERNS, TRACKED_POSITIONS, FINAL_STATES, AUTOMATED_TYPES, CALL_TOLERANCE_SEC,
     listedGame, roleTracked, overnightScheduleGames, positionTracked, isFinalState, nhlGameId, addDays, etParts, formatET, phaseFor, decideAction,
     slateDate, beforeFirstSlate, includeSlateGame, positionForRole, inPersonGame, matchScheduleGame,
     typeLabel, periodLabel, periodKey, clockSeconds, normClock, formatClockTyping, labelize,
     normalizePlay, normalizeGame, rosterIndex, teamIndex,
     diffEvents, countChanges, headline, compareEvents, matchCalls, viewRank, buildSampleEvents,
+    isAutomatedType, isAutomatedChange, visibleChanges, automatedCount,
     eventRoles, changeRoles, roleCounts, compactValue,
     eventText, primaryPlayer
   };
