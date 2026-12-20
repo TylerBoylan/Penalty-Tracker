@@ -841,7 +841,7 @@ test("Overnight All NHL pins my games inside each day without a duplicate My gam
         auditChecking: false,
         auditDiffs: {},
         auditSeen: {},
-        localStorage: { setItem() {}, getItem() { return null; } },
+        localStorage: { setItem() {}, getItem(key) { return key === "gt_audit_filter" ? filter : null; } },
         document: { querySelectorAll() { return []; } },
         $: sel => (sel === "#v-audit" ? view : { onclick: null }),
         esc: v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])),
