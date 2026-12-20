@@ -766,7 +766,8 @@ function renderAudit(){
     const rows=(ch.fields||[]).filter(f=>f.field!=="event").map(f=>`<div class="sub">${esc(f.label)}: ${esc(f.before||"—")} → ${esc(f.after||"—")}</div>`).join("");
     const rolePills=(ch.roles||(window.Audit?Audit.changeRoles(ch,g.away,g.home):[])).map(r=>`<span class="pill role">${esc(r)}</span>`).join(" ");
     const pills=hits.map(callMatchHtml).join("");
-    return `<div class="chg ${esc(ch.kind)}${type?" type":""}${hits.length?" matched":""}"><div class="ttl">${rolePills?rolePills+" ":""}${esc(ch.title)}</div><div class="sub" style="margin-top:4px">${esc(ch.detail||"")}</div>${rows}${pills?`<div class="callhits">${pills}</div>`:""}</div>`;
+    const title=(window.Audit&&Audit.displayTitle)?Audit.displayTitle(ch):(ch.title||"");
+    return `<div class="chg ${esc(ch.kind)}${type?" type":""}${hits.length?" matched":""}"><div class="ttl">${rolePills?rolePills+" ":""}${esc(title)}</div><div class="sub" style="margin-top:4px">${esc(ch.detail||"")}</div>${rows}${pills?`<div class="callhits">${pills}</div>`:""}</div>`;
   }).join("");
   const samplePen=g.sample&&changes.find(c=>c.kind==="removed"&&c.type==="penalty");
   const showSampleHint=samplePen&&!Audit.matchCalls(samplePen,mine).length;

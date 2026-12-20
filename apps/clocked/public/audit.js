@@ -449,9 +449,38 @@
     if (kind === "added") return "Added · " + typeLabel(ev.type);
     const typeField = (fields || []).filter(f => f.field === "type")[0];
     if (typeField) return "Type changed · " + typeField.before + " → " + typeField.after;
+    const type = typeLabel(ev && ev.type);
     const labels = [];
-    (fields || []).forEach(f => { if (labels.indexOf(f.label) < 0) labels.push(f.label); });
-    return "Changed · " + (labels.slice(0, 3).join(", ") || typeLabel(ev.type));
+    (fields || []).forEach(f => {
+      if (!f || f.field === "type" || f.label === type) return;
+      if (labels.indexOf(f.label) < 0) labels.push(f.label);
+    });
+    const fieldPart = labels.slice(0, 3).join(", ");
+    return "Changed · " + type + (fieldPart ? " (" + fieldPart + ")" : "");
+  }
+  function changeSubject(change) {
+    if (!change) return {};
+    if (change.kind === "added") return change.after || change;
+    if (change.kind === "removed") return change.before || change;
+    return change.after || change.before || change;
+  }
+  // Saved diffs keep the title string from the night they were written. Rebuild
+  // it from before/after so older files still name the event type.
+  function displayTitle(change) {
+    if (!change) return "";
+    const kind = change.kind || "changed";
+    const fields = Array.isArray(change.fields) ? change.fields.slice() : [];
+    const before = change.before;
+    const after = change.after;
+    if (kind === "changed" && before && after && before.type && after.type && before.type !== after.type) {
+      if (!fields.some(f => f.field === "type")) {
+        fields.unshift({ field: "type", label: "Type", before: typeLabel(before.type), after: typeLabel(after.type) });
+      }
+    }
+    let ev = changeSubject(change);
+    if (ev && !ev.type && change.type) ev = Object.assign({}, ev, { type: change.type });
+    if (kind === "added" || kind === "removed" || kind === "changed") return changeTitle(kind, ev, fields);
+    return change.title || "";
   }
   function changeDetail(ev) {
     const bits = [periodLabel(ev.period, ev.periodType) + " " + ev.time];
@@ -517,7 +546,7 @@
     return counts;
   }
   function headline(changes) {
-    return (changes || []).slice(0, 2).map(c => c.title).join(" · ");
+    return (changes || []).slice(0, 2).map(c => displayTitle(c)).join(" · ");
   }
   function isAutomatedType(type) {
     return AUTOMATED_TYPES.indexOf(String(type || "")) >= 0;
@@ -725,7 +754,7 @@
     slateDate, beforeFirstSlate, includeSlateGame, positionForRole, inPersonGame, matchScheduleGame,
     typeLabel, periodLabel, periodKey, clockSeconds, normClock, formatClockTyping, labelize,
     normalizePlay, normalizeGame, rosterIndex, teamIndex,
-    diffEvents, countChanges, headline, compareEvents, matchCalls, viewRank, buildSampleEvents,
+    diffEvents, countChanges, headline, displayTitle, compareEvents, matchCalls, viewRank, buildSampleEvents,
     isAutomatedType, isAutomatedChange, visibleChanges, automatedCount,
     eventRoles, changeRoles, roleCounts, compactValue,
     eventText, primaryPlayer

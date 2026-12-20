@@ -125,6 +125,101 @@ test("type change at the same time and player pairs without a shared eventId", (
   assert.strictEqual(changes.length, 1);
   assert.strictEqual(changes[0].kind, "changed");
   assert.ok(changes[0].title.indexOf("Type changed") === 0);
+  assert.strictEqual(changes[0].title, "Type changed · Shot on goal → Missed shot");
+  assert.strictEqual(Audit.displayTitle(changes[0]), "Type changed · Shot on goal → Missed shot");
+});
+
+test("changed events name the event type in the title", () => {
+  const faceoffBefore = ev({
+    eventId: 393, type: "faceoff", team: "VAN", time: "17:00", shotType: null,
+    players: [
+      { role: "won", id: 1, name: "Mueller", number: 39, team: "VAN" },
+      { role: "lost", id: 2, name: "Wennberg", number: 21, team: "SJS" }
+    ],
+    coords: { x: 69, y: 22 }, zone: "D", strength: "5 on 4"
+  });
+  const faceoffAfter = ev({
+    eventId: 393, type: "faceoff", team: "VAN", time: "17:00", shotType: null,
+    players: [
+      { role: "won", id: 1, name: "Mueller", number: 39, team: "VAN" },
+      { role: "lost", id: 3, name: "Celebrini", number: 71, team: "SJS" }
+    ],
+    coords: { x: 69, y: 22 }, zone: "D", strength: "5 on 4"
+  });
+  const faceoff = Audit.diffEvents([faceoffBefore], [faceoffAfter]);
+  assert.strictEqual(faceoff.length, 1);
+  assert.strictEqual(faceoff[0].title, "Changed · Faceoff (Lost)");
+  assert.strictEqual(Audit.displayTitle(faceoff[0]), "Changed · Faceoff (Lost)");
+  assert.ok(faceoff[0].title.indexOf("Faceoff") >= 0);
+
+  const shot = Audit.diffEvents(
+    [ev({ eventId: 1, shotType: "snap", coords: { x: 40, y: 10 } })],
+    [ev({ eventId: 1, shotType: "wrist", coords: { x: 55, y: 4 } })]
+  );
+  assert.strictEqual(shot[0].title, "Changed · Shot on goal (Shot type, Coordinates)");
+
+  const added = Audit.diffEvents([], [ev({ eventId: 4, type: "goal", shotType: "wrist" })]);
+  assert.strictEqual(added[0].title, "Added · Goal");
+  const removed = Audit.diffEvents([ev({ eventId: 3, type: "penalty", shotType: null, penalty: { desc: "hooking", duration: 2, severity: "MIN" }, players: [{ role: "took", id: 97, name: "McDavid", number: 97, team: "EDM" }] })], []);
+  assert.strictEqual(removed[0].title, "Removed · Penalty · Hooking");
+});
+
+test("saved diffs rebuild changed titles from before and after", () => {
+  const savedFaceoff = {
+    kind: "changed",
+    type: "faceoff",
+    title: "Changed · Lost",
+    fields: [{ field: "player:lost", label: "Lost", before: "#21 Wennberg (SJS)", after: "#71 Celebrini (SJS)" }],
+    before: { type: "faceoff", players: [{ role: "lost", name: "Wennberg", number: 21, team: "SJS" }] },
+    after: { type: "faceoff", players: [{ role: "lost", name: "Celebrini", number: 71, team: "SJS" }] }
+  };
+  assert.strictEqual(savedFaceoff.title, "Changed · Lost");
+  assert.strictEqual(Audit.displayTitle(savedFaceoff), "Changed · Faceoff (Lost)");
+  assert.strictEqual(Audit.headline([savedFaceoff]), "Changed · Faceoff (Lost)");
+
+  const savedShot = JSON.parse(fs.readFileSync(path.join(__dirname, "../gigs/audits/2026020565/diff.json"), "utf8"));
+  assert.strictEqual(savedShot.changes[0].title, "Changed · Shot type");
+  assert.strictEqual(Audit.displayTitle(savedShot.changes[0]), "Changed · Goal (Shot type)");
+  assert.strictEqual(Audit.headline(savedShot.changes), "Changed · Goal (Shot type)");
+
+  const savedMulti = JSON.parse(fs.readFileSync(path.join(__dirname, "../gigs/audits/2026020556/diff.json"), "utf8"));
+  assert.strictEqual(savedMulti.changes[0].title, "Changed · Shot type, Coordinates, Shooter");
+  assert.strictEqual(Audit.displayTitle(savedMulti.changes[0]), "Changed · Shot on goal (Shot type, Coordinates, Shooter)");
+
+  const savedPenalty = {
+    kind: "changed",
+    type: "penalty",
+    title: "Changed · Penalty",
+    fields: [{ field: "penalty", label: "Penalty", before: "Unsportsmanlike Conduct · 2 min · MIN", after: "Abuse of Officials · 2 min · MIN" }],
+    before: { type: "penalty", penalty: { desc: "unsportsmanlike-conduct", duration: 2, severity: "MIN" } },
+    after: { type: "penalty", penalty: { desc: "abuse-of-officials", duration: 2, severity: "MIN" } }
+  };
+  assert.strictEqual(Audit.displayTitle(savedPenalty), "Changed · Penalty");
+
+  const savedType = JSON.parse(fs.readFileSync(path.join(__dirname, "../gigs/audits/2026020499/diff.json"), "utf8"));
+  const typeChange = savedType.changes.find(c => c.fields && c.fields.some(f => f.field === "type"));
+  assert.ok(typeChange);
+  assert.strictEqual(typeChange.title, "Type changed · Shot on goal → Missed shot");
+  assert.strictEqual(Audit.displayTitle(typeChange), "Type changed · Shot on goal → Missed shot");
+  const added = savedType.changes.find(c => c.kind === "added");
+  const removed = savedType.changes.find(c => c.kind === "removed");
+  assert.strictEqual(Audit.displayTitle(added), added.title);
+  assert.strictEqual(Audit.displayTitle(removed), removed.title);
+  assert.ok(Audit.displayTitle(added).indexOf("Added · ") === 0);
+  assert.ok(/Added · (Goal|Penalty|Shot on goal|Missed shot|Blocked shot|Faceoff)/.test(Audit.displayTitle(added)));
+  assert.ok(Audit.displayTitle(removed).indexOf("Removed · ") === 0);
+
+  const workerFaceoff = {
+    gameId: 2026020575,
+    headline: "Changed · Lost",
+    changes: [savedFaceoff]
+  };
+  assert.strictEqual(Audit.headline(workerFaceoff.changes), "Changed · Faceoff (Lost)");
+  for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    assert.ok(html.includes("Audit.displayTitle"), file);
+    assert.ok(html.includes("Audit.displayTitle(ch)"), file);
+  }
 });
 
 test("calls match period and time, and red X sorts first", () => {
@@ -937,8 +1032,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v28"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v14"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v29"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v15"'));
   const route = fs.readFileSync(path.join(__dirname, "../apps/clocked/src/app/api/audits/[...path]/route.ts"), "utf8");
   assert.ok(route.includes('process.env.CLOCKED_AUDITS_UPSTREAM || "https://clocked-overnight-audits.tylerboylan.workers.dev/audits"'));
   assert.ok(route.includes("upstreamUrl(rel)"));
