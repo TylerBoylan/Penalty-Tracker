@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020574,
+  "scheduleId": null,
+  "date": "2026-12-19",
+  "away": "DAL",
+  "home": "WPG",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-20T06:03:17.769Z",
+  "baselineCapturedAtET": "Dec 20, 1:03 AM ET",
+  "morningCapturedAt": "2026-12-20T17:21:42.914Z",
+  "morningCapturedAtET": "Dec 20, 12:21 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}
