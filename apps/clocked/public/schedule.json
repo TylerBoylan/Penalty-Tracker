@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T23:12:00-05:00",
+ "updated": "2026-12-19T23:25:00-05:00",
  "games": [
   {
    "id": "nhl-2026-11-01-230",
@@ -284,6 +284,18 @@
    "needsConfirm": true
   },
   {
+   "id": "nhl-2027-01-02-656",
+   "date": "2027-01-02",
+   "time": "13:00",
+   "away": "MTL",
+   "home": "FLA",
+   "role": "Central Scorer",
+   "gameNumber": 656,
+   "remote": true,
+   "estHours": 4,
+   "needsConfirm": true
+  },
+  {
    "id": "nhl-2027-01-07-697",
    "date": "2027-01-07",
    "time": "19:00",
@@ -293,6 +305,18 @@
    "gameNumber": 697,
    "remote": false,
    "estHours": 5,
+   "needsConfirm": true
+  },
+  {
+   "id": "nhl-2027-01-09-711",
+   "date": "2027-01-09",
+   "time": "15:30",
+   "away": "NYI",
+   "home": "EDM",
+   "role": "Central Scorer",
+   "gameNumber": 711,
+   "remote": true,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -308,6 +332,30 @@
    "needsConfirm": true
   },
   {
+   "id": "nhl-2027-01-12-729",
+   "date": "2027-01-12",
+   "time": "19:00",
+   "away": "NJD",
+   "home": "BUF",
+   "role": "Central Scorer",
+   "gameNumber": 729,
+   "remote": true,
+   "estHours": 4,
+   "needsConfirm": true
+  },
+  {
+   "id": "nhl-2027-01-15-756",
+   "date": "2027-01-15",
+   "time": "20:00",
+   "away": "CBJ",
+   "home": "EDM",
+   "role": "Central Scorer",
+   "gameNumber": 756,
+   "remote": true,
+   "estHours": 4,
+   "needsConfirm": true
+  },
+  {
    "id": "nhl-2027-01-16-764",
    "date": "2027-01-16",
    "time": "19:00",
@@ -320,6 +368,18 @@
    "needsConfirm": true
   },
   {
+   "id": "nhl-2027-01-18-784",
+   "date": "2027-01-18",
+   "time": "19:30",
+   "away": "OTT",
+   "home": "FLA",
+   "role": "Central Scorer",
+   "gameNumber": 784,
+   "remote": true,
+   "estHours": 4,
+   "needsConfirm": true
+  },
+  {
    "id": "nhl-2027-01-21-802",
    "date": "2027-01-21",
    "time": "19:00",
@@ -329,6 +389,18 @@
    "gameNumber": 802,
    "remote": false,
    "estHours": 5,
+   "needsConfirm": true
+  },
+  {
+   "id": "nhl-2027-01-23-818",
+   "date": "2027-01-23",
+   "time": "19:00",
+   "away": "TOR",
+   "home": "STL",
+   "role": "Central Scorer",
+   "gameNumber": 818,
+   "remote": true,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
@@ -353,6 +425,18 @@
    "gameNumber": 850,
    "remote": false,
    "estHours": 5,
+   "needsConfirm": true
+  },
+  {
+   "id": "nhl-2027-01-30-871",
+   "date": "2027-01-30",
+   "time": "19:00",
+   "away": "NYI",
+   "home": "TBL",
+   "role": "Central Scorer",
+   "gameNumber": 871,
+   "remote": true,
+   "estHours": 4,
    "needsConfirm": true
   },
   {
