@@ -1,0 +1,284 @@
+{
+  "gameId": 2026020577,
+  "scheduleId": null,
+  "date": "2026-12-20",
+  "away": "OTT",
+  "home": "CHI",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-21T07:05:26.072Z",
+  "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
+  "morningCapturedAt": "2026-12-21T21:06:31.660Z",
+  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 3
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 3
+  },
+  "headline": "Changed · Hit (Hitter) · Changed · Hit (Hitter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 2611586,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "02:23",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P3 02:23 · #33 Matinpalo (OTT) · (42, -41) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#62 Tomasino (OTT)",
+          "after": "#33 Matinpalo (OTT)"
+        }
+      ],
+      "before": {
+        "eventId": 2611586,
+        "period": 3,
+        "periodType": "REG",
+        "time": "02:23",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481577,
+            "name": "Tomasino",
+            "number": 62,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8484197,
+            "name": "Moore",
+            "number": 11,
+            "team": "CHI"
+          }
+        ],
+        "coords": {
+          "x": 42,
+          "y": -41
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 2611586,
+        "period": 3,
+        "periodType": "REG",
+        "time": "02:23",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8484321,
+            "name": "Matinpalo",
+            "number": 33,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8484197,
+            "name": "Moore",
+            "number": 11,
+            "team": "CHI"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 42,
+          "y": -41
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 2611650,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "06:52",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P3 06:52 · #12 Pinto (OTT) · (98, -12) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#22 Amadio (OTT)",
+          "after": "#12 Pinto (OTT)"
+        }
+      ],
+      "before": {
+        "eventId": 2611650,
+        "period": 3,
+        "periodType": "REG",
+        "time": "06:52",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478020,
+            "name": "Amadio",
+            "number": 22,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8482176,
+            "name": "Kaiser",
+            "number": 44,
+            "team": "CHI"
+          }
+        ],
+        "coords": {
+          "x": 98,
+          "y": -12
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 2611650,
+        "period": 3,
+        "periodType": "REG",
+        "time": "06:52",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481596,
+            "name": "Pinto",
+            "number": 12,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8482176,
+            "name": "Kaiser",
+            "number": 44,
+            "team": "CHI"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 98,
+          "y": -12
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 2611731,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "12:26",
+      "type": "hit",
+      "title": "Changed · Hit (Hittee)",
+      "detail": "P3 12:26 · #10 Spence (OTT) · (-97, -24) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hittee",
+          "label": "Hittee",
+          "before": "#44 Kaiser (CHI)",
+          "after": "#11 Moore (CHI)"
+        }
+      ],
+      "before": {
+        "eventId": 2611731,
+        "period": 3,
+        "periodType": "REG",
+        "time": "12:26",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481606,
+            "name": "Spence",
+            "number": 10,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8482176,
+            "name": "Kaiser",
+            "number": 44,
+            "team": "CHI"
+          }
+        ],
+        "coords": {
+          "x": -97,
+          "y": -24
+        },
+        "zone": "D",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 2611731,
+        "period": 3,
+        "periodType": "REG",
+        "time": "12:26",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481606,
+            "name": "Spence",
+            "number": 10,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8484197,
+            "name": "Moore",
+            "number": 11,
+            "team": "CHI"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -97,
+          "y": -24
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

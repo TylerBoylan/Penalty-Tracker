@@ -1,0 +1,228 @@
+{
+  "gameId": 2026020584,
+  "scheduleId": null,
+  "date": "2026-12-20",
+  "away": "SEA",
+  "home": "COL",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-21T07:05:26.245Z",
+  "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
+  "morningCapturedAt": "2026-12-21T21:06:32.725Z",
+  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 1,
+    "EA": 2
+  },
+  "headline": "Changed · Goal (Time) · Changed · Faceoff (Time)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 202,
+      "eventId": 774,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "00:24",
+      "type": "goal",
+      "title": "Changed · Goal (Time)",
+      "detail": "P3 00:24 → 00:23 · #19 McCann (SEA) · from #89 Gaudreau, #9 Stephenson · Wrist · (78, 3) · 5 on 5",
+      "fields": [
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "00:24",
+          "after": "00:23"
+        }
+      ],
+      "before": {
+        "eventId": 774,
+        "period": 3,
+        "periodType": "REG",
+        "time": "00:24",
+        "type": "goal",
+        "team": "SEA",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8477955,
+            "name": "McCann",
+            "number": 19,
+            "team": "SEA"
+          },
+          {
+            "role": "assist",
+            "id": 8477919,
+            "name": "Gaudreau",
+            "number": 89,
+            "team": "SEA"
+          },
+          {
+            "role": "assist",
+            "id": 8476905,
+            "name": "Stephenson",
+            "number": 9,
+            "team": "SEA"
+          },
+          {
+            "role": "goalie",
+            "id": 8484996,
+            "name": "Nabokov",
+            "number": 30,
+            "team": "COL"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": 78,
+          "y": 3
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 774,
+        "period": 3,
+        "periodType": "REG",
+        "time": "00:23",
+        "type": "goal",
+        "team": "SEA",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8477955,
+            "name": "McCann",
+            "number": 19,
+            "team": "SEA"
+          },
+          {
+            "role": "assist",
+            "id": 8477919,
+            "name": "Gaudreau",
+            "number": 89,
+            "team": "SEA"
+          },
+          {
+            "role": "assist",
+            "id": 8476905,
+            "name": "Stephenson",
+            "number": 9,
+            "team": "SEA"
+          },
+          {
+            "role": "goalie",
+            "id": 8484996,
+            "name": "Nabokov",
+            "number": 30,
+            "team": "COL"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": 78,
+          "y": 3
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAV",
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 130,
+      "eventId": 775,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "00:24",
+      "type": "faceoff",
+      "title": "Changed · Faceoff (Time)",
+      "detail": "P3 00:24 → 00:23 · #11 Nelson (COL) · (0, 0) · 5 on 5",
+      "fields": [
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "00:24",
+          "after": "00:23"
+        }
+      ],
+      "before": {
+        "eventId": 775,
+        "period": 3,
+        "periodType": "REG",
+        "time": "00:24",
+        "type": "faceoff",
+        "team": "COL",
+        "players": [
+          {
+            "role": "won",
+            "id": 8475754,
+            "name": "Nelson",
+            "number": 11,
+            "team": "COL"
+          },
+          {
+            "role": "lost",
+            "id": 8482665,
+            "name": "Beniers",
+            "number": 10,
+            "team": "SEA"
+          }
+        ],
+        "coords": {
+          "x": 0,
+          "y": 0
+        },
+        "zone": "N",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 775,
+        "period": 3,
+        "periodType": "REG",
+        "time": "00:23",
+        "type": "faceoff",
+        "team": "COL",
+        "players": [
+          {
+            "role": "won",
+            "id": 8475754,
+            "name": "Nelson",
+            "number": 11,
+            "team": "COL"
+          },
+          {
+            "role": "lost",
+            "id": 8482665,
+            "name": "Beniers",
+            "number": 10,
+            "team": "SEA"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 0,
+          "y": 0
+        },
+        "zone": "N",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

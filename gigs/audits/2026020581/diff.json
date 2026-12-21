@@ -1,0 +1,165 @@
+{
+  "gameId": 2026020581,
+  "scheduleId": null,
+  "date": "2026-12-20",
+  "away": "NSH",
+  "home": "NJD",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-21T07:05:26.186Z",
+  "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
+  "morningCapturedAt": "2026-12-21T21:06:32.387Z",
+  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 2
+  },
+  "headline": "Changed · Hit (Coordinates, Zone) · Changed · Stoppage (Reason)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 131,
+      "eventId": 516,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "00:09",
+      "type": "hit",
+      "title": "Changed · Hit (Coordinates, Zone)",
+      "detail": "P2 00:09 · #77 Evangelista (NJD) · (-92, -31) · 5 on 5",
+      "fields": [
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(-1, 0)",
+          "after": "(-92, -31)"
+        },
+        {
+          "field": "zone",
+          "label": "Zone",
+          "before": "N",
+          "after": "O"
+        }
+      ],
+      "before": {
+        "eventId": 516,
+        "period": 2,
+        "periodType": "REG",
+        "time": "00:09",
+        "type": "hit",
+        "team": "NJD",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482146,
+            "name": "Evangelista",
+            "number": 77,
+            "team": "NJD"
+          },
+          {
+            "role": "hittee",
+            "id": 8479980,
+            "name": "Hague",
+            "number": 41,
+            "team": "NSH"
+          }
+        ],
+        "coords": {
+          "x": -1,
+          "y": 0
+        },
+        "zone": "N",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 516,
+        "period": 2,
+        "periodType": "REG",
+        "time": "00:09",
+        "type": "hit",
+        "team": "NJD",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482146,
+            "name": "Evangelista",
+            "number": 77,
+            "team": "NJD"
+          },
+          {
+            "role": "hittee",
+            "id": 8479980,
+            "name": "Hague",
+            "number": 41,
+            "team": "NSH"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -92,
+          "y": -31
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 102,
+      "eventId": 14,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "08:44",
+      "type": "stoppage",
+      "title": "Changed · Stoppage (Reason)",
+      "detail": "P1 08:44 · 5 on 5",
+      "fields": [
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Goalie Stopped After Sog",
+          "after": "Puck Frozen"
+        }
+      ],
+      "before": {
+        "eventId": 14,
+        "period": 1,
+        "periodType": "REG",
+        "time": "08:44",
+        "type": "stoppage",
+        "reason": "goalie-stopped-after-sog",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 14,
+        "period": 1,
+        "periodType": "REG",
+        "time": "08:44",
+        "type": "stoppage",
+        "team": null,
+        "players": [],
+        "shotType": null,
+        "coords": null,
+        "zone": null,
+        "reason": "puck-frozen",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

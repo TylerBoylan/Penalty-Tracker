@@ -1,0 +1,20 @@
+{
+  "gameId": 2026020588,
+  "date": "2026-12-21",
+  "away": "UTA",
+  "home": "VAN",
+  "status": "pending",
+  "sample": false,
+  "baselineLate": false,
+  "startTimeUTC": "2026-12-22T02:00:00Z",
+  "startET": "9:00 PM ET",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Waiting for the final horn",
+  "scheduleId": null,
+  "role": null,
+  "position": null,
+  "mine": false,
+  "inPerson": false
+}

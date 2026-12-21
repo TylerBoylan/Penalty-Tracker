@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020583,
+  "scheduleId": null,
+  "date": "2026-12-20",
+  "away": "ANA",
+  "home": "EDM",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-21T07:05:26.226Z",
+  "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
+  "morningCapturedAt": "2026-12-21T21:06:32.607Z",
+  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}

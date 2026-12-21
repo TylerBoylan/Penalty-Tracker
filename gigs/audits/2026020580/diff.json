@@ -1,0 +1,124 @@
+{
+  "gameId": 2026020580,
+  "scheduleId": null,
+  "date": "2026-12-20",
+  "away": "DAL",
+  "home": "WPG",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-21T07:05:26.143Z",
+  "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
+  "morningCapturedAt": "2026-12-21T21:06:32.149Z",
+  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Hit (Coordinates, Zone, Hitter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 149,
+      "eventId": 950,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "10:17",
+      "type": "hit",
+      "title": "Changed · Hit (Coordinates, Zone, Hitter)",
+      "detail": "P3 10:17 · #19 Mercer (WPG) · (99, -11) · 5 on 5",
+      "fields": [
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(22, 41)",
+          "after": "(99, -11)"
+        },
+        {
+          "field": "zone",
+          "label": "Zone",
+          "before": "N",
+          "after": "D"
+        },
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#4 Pionk (WPG)",
+          "after": "#19 Mercer (WPG)"
+        }
+      ],
+      "before": {
+        "eventId": 950,
+        "period": 3,
+        "periodType": "REG",
+        "time": "10:17",
+        "type": "hit",
+        "team": "WPG",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8480145,
+            "name": "Pionk",
+            "number": 4,
+            "team": "WPG"
+          },
+          {
+            "role": "hittee",
+            "id": 8481641,
+            "name": "Kiviranta",
+            "number": 22,
+            "team": "DAL"
+          }
+        ],
+        "coords": {
+          "x": 22,
+          "y": 41
+        },
+        "zone": "N",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 950,
+        "period": 3,
+        "periodType": "REG",
+        "time": "10:17",
+        "type": "hit",
+        "team": "WPG",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482110,
+            "name": "Mercer",
+            "number": 19,
+            "team": "WPG"
+          },
+          {
+            "role": "hittee",
+            "id": 8481641,
+            "name": "Kiviranta",
+            "number": 22,
+            "team": "DAL"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 99,
+          "y": -11
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}
