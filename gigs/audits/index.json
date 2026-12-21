@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-21T21:06:32.758Z",
-  "updatedET": "Dec 21, 4:06 PM ET",
+  "updated": "2026-12-21T22:16:27.056Z",
+  "updatedET": "Dec 21, 5:16 PM ET",
   "nights": [
     {
       "date": "2026-12-21",
@@ -125,20 +125,20 @@
           "baselineLate": false,
           "baselineAt": "2026-12-21T07:05:26.072Z",
           "baselineAtET": "Dec 21, 2:05 AM ET",
-          "morningAt": "2026-12-21T21:06:31.660Z",
-          "morningAtET": "Dec 21, 4:06 PM ET",
+          "morningAt": "2026-12-21T22:16:26.860Z",
+          "morningAtET": "Dec 21, 5:16 PM ET",
           "startTimeUTC": "2026-12-20T13:00:00Z",
           "counts": {
             "added": 0,
-            "removed": 0,
-            "changed": 3
+            "removed": 1,
+            "changed": 4
           },
           "roles": {
-            "SAH": 0,
-            "SAV": 0,
+            "SAH": 1,
+            "SAV": 1,
             "EA": 3
           },
-          "headline": "Changed · Hit (Hitter) · Changed · Hit (Hitter)",
+          "headline": "Removed · Missed shot · Type changed · Missed shot → Shot on goal",
           "message": "",
           "scheduleId": null,
           "role": null,
@@ -157,20 +157,20 @@
           "baselineLate": false,
           "baselineAt": "2026-12-21T07:05:26.097Z",
           "baselineAtET": "Dec 21, 2:05 AM ET",
-          "morningAt": "2026-12-21T21:06:31.796Z",
-          "morningAtET": "Dec 21, 4:06 PM ET",
+          "morningAt": "2026-12-21T22:16:26.891Z",
+          "morningAtET": "Dec 21, 5:16 PM ET",
           "startTimeUTC": "2026-12-20T18:00:00Z",
           "counts": {
             "added": 0,
-            "removed": 0,
+            "removed": 1,
             "changed": 0
           },
           "roles": {
             "SAH": 0,
-            "SAV": 0,
+            "SAV": 1,
             "EA": 0
           },
-          "headline": "",
+          "headline": "Removed · Missed shot",
           "message": "",
           "scheduleId": null,
           "role": null,
@@ -1544,20 +1544,20 @@
       "baselineLate": false,
       "baselineAt": "2026-12-21T07:05:26.072Z",
       "baselineAtET": "Dec 21, 2:05 AM ET",
-      "morningAt": "2026-12-21T21:06:31.660Z",
-      "morningAtET": "Dec 21, 4:06 PM ET",
+      "morningAt": "2026-12-21T22:16:26.860Z",
+      "morningAtET": "Dec 21, 5:16 PM ET",
       "startTimeUTC": "2026-12-20T13:00:00Z",
       "counts": {
         "added": 0,
-        "removed": 0,
-        "changed": 3
+        "removed": 1,
+        "changed": 4
       },
       "roles": {
-        "SAH": 0,
-        "SAV": 0,
+        "SAH": 1,
+        "SAV": 1,
         "EA": 3
       },
-      "headline": "Changed · Hit (Hitter) · Changed · Hit (Hitter)",
+      "headline": "Removed · Missed shot · Type changed · Missed shot → Shot on goal",
       "message": "",
       "scheduleId": null,
       "role": null,
@@ -1576,20 +1576,20 @@
       "baselineLate": false,
       "baselineAt": "2026-12-21T07:05:26.097Z",
       "baselineAtET": "Dec 21, 2:05 AM ET",
-      "morningAt": "2026-12-21T21:06:31.796Z",
-      "morningAtET": "Dec 21, 4:06 PM ET",
+      "morningAt": "2026-12-21T22:16:26.891Z",
+      "morningAtET": "Dec 21, 5:16 PM ET",
       "startTimeUTC": "2026-12-20T18:00:00Z",
       "counts": {
         "added": 0,
-        "removed": 0,
+        "removed": 1,
         "changed": 0
       },
       "roles": {
         "SAH": 0,
-        "SAV": 0,
+        "SAV": 1,
         "EA": 0
       },
-      "headline": "",
+      "headline": "Removed · Missed shot",
       "message": "",
       "scheduleId": null,
       "role": null,

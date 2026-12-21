@@ -8,20 +8,163 @@
   "sample": false,
   "baselineCapturedAt": "2026-12-21T07:05:26.072Z",
   "baselineCapturedAtET": "Dec 21, 2:05 AM ET",
-  "morningCapturedAt": "2026-12-21T21:06:31.660Z",
-  "morningCapturedAtET": "Dec 21, 4:06 PM ET",
+  "morningCapturedAt": "2026-12-21T22:16:26.860Z",
+  "morningCapturedAtET": "Dec 21, 5:16 PM ET",
   "counts": {
     "added": 0,
-    "removed": 0,
-    "changed": 3
+    "removed": 1,
+    "changed": 4
   },
   "roles": {
-    "SAH": 0,
-    "SAV": 0,
+    "SAH": 1,
+    "SAV": 1,
     "EA": 3
   },
-  "headline": "Changed · Hit (Hitter) · Changed · Hit (Hitter)",
+  "headline": "Removed · Missed shot · Type changed · Missed shot → Shot on goal",
   "changes": [
+    {
+      "kind": "removed",
+      "importance": 336,
+      "eventId": 2611767,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "17:11",
+      "type": "missed-shot",
+      "title": "Removed · Missed shot",
+      "detail": "P3 17:11 · #72 Chabot (OTT) · Wrist · (-65, 19) · 5 on 6",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "Missed shot · #72 Chabot (OTT) · Wrist · Wide Right",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 2611767,
+        "period": 3,
+        "periodType": "REG",
+        "time": "17:11",
+        "type": "missed-shot",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8478469,
+            "name": "Chabot",
+            "number": 72,
+            "team": "OTT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -65,
+          "y": 19
+        },
+        "zone": "D",
+        "reason": "wide-right",
+        "strength": "5 on 6"
+      },
+      "after": null,
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 190,
+      "eventId": 2611232,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "16:03",
+      "type": "shot-on-goal",
+      "title": "Type changed · Missed shot → Shot on goal",
+      "detail": "P1 16:03 · #72 Vlasic (CHI) · Wrist · (-35, -4) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Right",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 2611232,
+        "period": 1,
+        "periodType": "REG",
+        "time": "16:03",
+        "type": "missed-shot",
+        "team": "CHI",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8481568,
+            "name": "Vlasic",
+            "number": 72,
+            "team": "CHI"
+          },
+          {
+            "role": "goalie",
+            "id": 8476999,
+            "name": "Ullmark",
+            "number": 35,
+            "team": "OTT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -35,
+          "y": -4
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 2611232,
+        "period": 1,
+        "periodType": "REG",
+        "time": "16:03",
+        "type": "shot-on-goal",
+        "team": "CHI",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8481568,
+            "name": "Vlasic",
+            "number": 72,
+            "team": "CHI"
+          },
+          {
+            "role": "goalie",
+            "id": 8476999,
+            "name": "Ullmark",
+            "number": 35,
+            "team": "OTT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -35,
+          "y": -4
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    },
     {
       "kind": "changed",
       "importance": 133,

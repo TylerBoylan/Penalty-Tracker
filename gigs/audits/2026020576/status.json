@@ -8,20 +8,20 @@
   "baselineLate": false,
   "baselineAt": "2026-12-21T07:05:26.097Z",
   "baselineAtET": "Dec 21, 2:05 AM ET",
-  "morningAt": "2026-12-21T21:06:31.796Z",
-  "morningAtET": "Dec 21, 4:06 PM ET",
+  "morningAt": "2026-12-21T22:16:26.891Z",
+  "morningAtET": "Dec 21, 5:16 PM ET",
   "startTimeUTC": "2026-12-20T18:00:00Z",
   "counts": {
     "added": 0,
-    "removed": 0,
+    "removed": 1,
     "changed": 0
   },
   "roles": {
     "SAH": 0,
-    "SAV": 0,
+    "SAV": 1,
     "EA": 0
   },
-  "headline": "",
+  "headline": "Removed · Missed shot",
   "message": "",
   "scheduleId": null,
   "role": null,
