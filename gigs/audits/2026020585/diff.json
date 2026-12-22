@@ -1,0 +1,299 @@
+{
+  "gameId": 2026020585,
+  "scheduleId": null,
+  "date": "2026-12-21",
+  "away": "WSH",
+  "home": "TOR",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-22T07:28:13.923Z",
+  "baselineCapturedAtET": "Dec 22, 2:28 AM ET",
+  "morningCapturedAt": "2026-12-22T19:23:06.579Z",
+  "morningCapturedAtET": "Dec 22, 2:23 PM ET",
+  "counts": {
+    "added": 1,
+    "removed": 0,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 1,
+    "EA": 1
+  },
+  "headline": "Added · Blocked shot · Type changed · Missed shot → Blocked shot",
+  "changes": [
+    {
+      "kind": "added",
+      "importance": 286,
+      "eventId": 1241,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "07:29",
+      "type": "blocked-shot",
+      "title": "Added · Blocked shot",
+      "detail": "P2 07:29 · #73 Desharnais (WSH) · (-79, 7) · 5 on 5",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "",
+          "after": "Blocked shot · #73 Desharnais (WSH) · Blocked"
+        }
+      ],
+      "before": null,
+      "after": {
+        "eventId": 1241,
+        "period": 2,
+        "periodType": "REG",
+        "time": "07:29",
+        "type": "blocked-shot",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          },
+          {
+            "role": "blocked",
+            "id": 8484805,
+            "name": "Danford",
+            "number": 38,
+            "team": "TOR"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -79,
+          "y": 7
+        },
+        "zone": "D",
+        "reason": "blocked",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 274,
+      "eventId": 425,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "03:42",
+      "type": "blocked-shot",
+      "title": "Type changed · Missed shot → Blocked shot",
+      "detail": "P2 03:42 → 03:43 · #24 Duhaime (TOR) · (86, 20) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Blocked shot"
+        },
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "03:42",
+          "after": "03:43"
+        },
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "Snap",
+          "after": ""
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(85, 28)",
+          "after": "(86, 20)"
+        },
+        {
+          "field": "zone",
+          "label": "Zone",
+          "before": "O",
+          "after": "D"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Right",
+          "after": "Blocked"
+        },
+        {
+          "field": "player:blocked",
+          "label": "Blocked",
+          "before": "",
+          "after": "#73 Desharnais (WSH)"
+        },
+        {
+          "field": "player:goalie",
+          "label": "Goalie",
+          "before": "#48 Thompson (WSH)",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 425,
+        "period": 2,
+        "periodType": "REG",
+        "time": "03:42",
+        "type": "missed-shot",
+        "team": "TOR",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479520,
+            "name": "Duhaime",
+            "number": 24,
+            "team": "TOR"
+          },
+          {
+            "role": "goalie",
+            "id": 8480313,
+            "name": "Thompson",
+            "number": 48,
+            "team": "WSH"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": 85,
+          "y": 28
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 425,
+        "period": 2,
+        "periodType": "REG",
+        "time": "03:43",
+        "type": "blocked-shot",
+        "team": "TOR",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479520,
+            "name": "Duhaime",
+            "number": 24,
+            "team": "TOR"
+          },
+          {
+            "role": "blocked",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 86,
+          "y": 20
+        },
+        "zone": "D",
+        "reason": "blocked",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 137,
+      "eventId": 447,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "03:43",
+      "type": "hit",
+      "title": "Changed · Hit (Time)",
+      "detail": "P2 03:43 → 03:44 · #73 Desharnais (WSH) · (89, 33) · 5 on 5",
+      "fields": [
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "03:43",
+          "after": "03:44"
+        }
+      ],
+      "before": {
+        "eventId": 447,
+        "period": 2,
+        "periodType": "REG",
+        "time": "03:43",
+        "type": "hit",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          },
+          {
+            "role": "hittee",
+            "id": 8479520,
+            "name": "Duhaime",
+            "number": 24,
+            "team": "TOR"
+          }
+        ],
+        "coords": {
+          "x": 89,
+          "y": 33
+        },
+        "zone": "D",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 447,
+        "period": 2,
+        "periodType": "REG",
+        "time": "03:44",
+        "type": "hit",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          },
+          {
+            "role": "hittee",
+            "id": 8479520,
+            "name": "Duhaime",
+            "number": 24,
+            "team": "TOR"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 89,
+          "y": 33
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

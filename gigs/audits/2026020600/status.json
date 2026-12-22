@@ -1,0 +1,20 @@
+{
+  "gameId": 2026020600,
+  "date": "2026-12-22",
+  "away": "VGK",
+  "home": "ANA",
+  "status": "pending",
+  "sample": false,
+  "baselineLate": false,
+  "startTimeUTC": "2026-12-23T02:30:00Z",
+  "startET": "9:30 PM ET",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Waiting for the final horn",
+  "scheduleId": null,
+  "role": null,
+  "position": null,
+  "mine": false,
+  "inPerson": false
+}
