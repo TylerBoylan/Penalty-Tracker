@@ -8,18 +8,114 @@
   "sample": false,
   "baselineCapturedAt": "2026-12-23T07:03:29.324Z",
   "baselineCapturedAtET": "Dec 23, 2:03 AM ET",
-  "morningCapturedAt": "2026-12-23T19:02:05.880Z",
-  "morningCapturedAtET": "Dec 23, 2:02 PM ET",
+  "morningCapturedAt": "2026-12-23T20:15:33.241Z",
+  "morningCapturedAtET": "Dec 23, 3:15 PM ET",
   "counts": {
     "added": 0,
     "removed": 0,
-    "changed": 0
+    "changed": 1
   },
   "roles": {
-    "SAH": 0,
+    "SAH": 1,
     "SAV": 0,
-    "EA": 0
+    "EA": 1
   },
-  "headline": "",
-  "changes": []
+  "headline": "Changed · Goal (Assist)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 198,
+      "eventId": 1081,
+      "period": 4,
+      "periodType": "OT",
+      "periodLabel": "OT",
+      "time": "02:11",
+      "type": "goal",
+      "title": "Changed · Goal (Assist)",
+      "detail": "OT 02:11 · #3 Coyle (CBJ) · from #8 Werenski · Snap · (-70, -15) · 3 on 3",
+      "fields": [
+        {
+          "field": "player:assist",
+          "label": "Assist",
+          "before": "",
+          "after": "#8 Werenski (CBJ)"
+        }
+      ],
+      "before": {
+        "eventId": 1081,
+        "period": 4,
+        "periodType": "OT",
+        "time": "02:11",
+        "type": "goal",
+        "team": "CBJ",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8475745,
+            "name": "Coyle",
+            "number": 3,
+            "team": "CBJ"
+          },
+          {
+            "role": "goalie",
+            "id": 8484170,
+            "name": "Fowler",
+            "number": 32,
+            "team": "MTL"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": -70,
+          "y": -15
+        },
+        "zone": "O",
+        "strength": "3 on 3"
+      },
+      "after": {
+        "eventId": 1081,
+        "period": 4,
+        "periodType": "OT",
+        "time": "02:11",
+        "type": "goal",
+        "team": "CBJ",
+        "players": [
+          {
+            "role": "scorer",
+            "id": 8475745,
+            "name": "Coyle",
+            "number": 3,
+            "team": "CBJ"
+          },
+          {
+            "role": "assist",
+            "id": 8478460,
+            "name": "Werenski",
+            "number": 8,
+            "team": "CBJ"
+          },
+          {
+            "role": "goalie",
+            "id": 8484170,
+            "name": "Fowler",
+            "number": 32,
+            "team": "MTL"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": -70,
+          "y": -15
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "3 on 3"
+      },
+      "roles": [
+        "SAH",
+        "EA"
+      ]
+    }
+  ]
 }

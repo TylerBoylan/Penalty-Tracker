@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-23T19:02:06.824Z",
-  "updatedET": "Dec 23, 2:02 PM ET",
+  "updated": "2026-12-23T20:15:36.183Z",
+  "updatedET": "Dec 23, 3:15 PM ET",
   "nights": [
     {
       "date": "2026-12-22",
@@ -143,20 +143,20 @@
           "baselineLate": false,
           "baselineAt": "2026-12-23T07:03:29.324Z",
           "baselineAtET": "Dec 23, 2:03 AM ET",
-          "morningAt": "2026-12-23T19:02:05.880Z",
-          "morningAtET": "Dec 23, 2:02 PM ET",
+          "morningAt": "2026-12-23T20:15:33.241Z",
+          "morningAtET": "Dec 23, 3:15 PM ET",
           "startTimeUTC": "2026-12-23T00:00:00Z",
           "counts": {
             "added": 0,
             "removed": 0,
-            "changed": 0
+            "changed": 1
           },
           "roles": {
-            "SAH": 0,
+            "SAH": 1,
             "SAV": 0,
-            "EA": 0
+            "EA": 1
           },
-          "headline": "",
+          "headline": "Changed · Goal (Assist)",
           "message": "",
           "scheduleId": null,
           "role": null,
@@ -1979,20 +1979,20 @@
       "baselineLate": false,
       "baselineAt": "2026-12-23T07:03:29.324Z",
       "baselineAtET": "Dec 23, 2:03 AM ET",
-      "morningAt": "2026-12-23T19:02:05.880Z",
-      "morningAtET": "Dec 23, 2:02 PM ET",
+      "morningAt": "2026-12-23T20:15:33.241Z",
+      "morningAtET": "Dec 23, 3:15 PM ET",
       "startTimeUTC": "2026-12-23T00:00:00Z",
       "counts": {
         "added": 0,
         "removed": 0,
-        "changed": 0
+        "changed": 1
       },
       "roles": {
-        "SAH": 0,
+        "SAH": 1,
         "SAV": 0,
-        "EA": 0
+        "EA": 1
       },
-      "headline": "",
+      "headline": "Changed · Goal (Assist)",
       "message": "",
       "scheduleId": null,
       "role": null,
