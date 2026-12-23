@@ -1,0 +1,127 @@
+{
+  "gameId": 2026020600,
+  "scheduleId": null,
+  "date": "2026-12-22",
+  "away": "VGK",
+  "home": "ANA",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-23T07:03:29.438Z",
+  "baselineCapturedAtET": "Dec 23, 2:03 AM ET",
+  "morningCapturedAt": "2026-12-23T19:02:06.542Z",
+  "morningCapturedAtET": "Dec 23, 2:02 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Penalty (Coordinates, Drawn)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 196,
+      "eventId": 753,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "18:23",
+      "type": "penalty",
+      "title": "Changed · Penalty (Coordinates, Drawn)",
+      "detail": "P2 18:23 · #71 Karlsson (VGK) · (86, 8) · 5 on 5",
+      "fields": [
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(85, 8)",
+          "after": "(86, 8)"
+        },
+        {
+          "field": "player:drawn",
+          "label": "Drawn",
+          "before": "#14 Helleson (ANA)",
+          "after": "#33 Husso (ANA)"
+        }
+      ],
+      "before": {
+        "eventId": 753,
+        "period": 2,
+        "periodType": "REG",
+        "time": "18:23",
+        "type": "penalty",
+        "team": "VGK",
+        "players": [
+          {
+            "role": "took",
+            "id": 8476448,
+            "name": "Karlsson",
+            "number": 71,
+            "team": "VGK"
+          },
+          {
+            "role": "drawn",
+            "id": 8481563,
+            "name": "Helleson",
+            "number": 14,
+            "team": "ANA"
+          }
+        ],
+        "coords": {
+          "x": 85,
+          "y": 8
+        },
+        "zone": "O",
+        "penalty": {
+          "desc": "slashing",
+          "duration": 2,
+          "severity": "MIN"
+        },
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 753,
+        "period": 2,
+        "periodType": "REG",
+        "time": "18:23",
+        "type": "penalty",
+        "team": "VGK",
+        "players": [
+          {
+            "role": "took",
+            "id": 8476448,
+            "name": "Karlsson",
+            "number": 71,
+            "team": "VGK"
+          },
+          {
+            "role": "drawn",
+            "id": 8478024,
+            "name": "Husso",
+            "number": 33,
+            "team": "ANA"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 86,
+          "y": 8
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": {
+          "desc": "slashing",
+          "duration": 2,
+          "severity": "MIN"
+        },
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

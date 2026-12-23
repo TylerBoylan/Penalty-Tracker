@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020593,
+  "scheduleId": null,
+  "date": "2026-12-22",
+  "away": "BUF",
+  "home": "PIT",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-23T07:03:29.300Z",
+  "baselineCapturedAtET": "Dec 23, 2:03 AM ET",
+  "morningCapturedAt": "2026-12-23T19:02:05.776Z",
+  "morningCapturedAtET": "Dec 23, 2:02 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}
