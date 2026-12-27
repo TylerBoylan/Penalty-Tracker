@@ -1,5 +1,5 @@
 // Order-independent parser for dictated overnight calls.
-// Time, period, event type, call, and note can appear in any order.
+// Time, period, event type, call, player tags, and note can appear in any order.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -10,6 +10,8 @@
     ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
     eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50
   };
+  const JERSEY_WORD = Object.assign({}, WORD_NUM, { sixty: 60, seventy: 70, eighty: 80, ninety: 90 });
+  const JERSEY_SIDE = { v: "V", h: "H", visitor: "V", away: "V", home: "H" };
   const ROLES = [
     [/\bshot\s+attempts?\s+home\b|\bsa\s+h\b|\bs\s+a\s+h\b|\bsah\b/, "SAH"],
     [/\bshot\s+attempts?\s+(?:visitor|away)\b|\bsa\s+v\b|\bs\s+a\s+v\b|\bsav\b/, "SAV"]
@@ -137,10 +139,80 @@
   function tidy(note) {
     return String(note || "").replace(/\s+/g, " ").trim();
   }
+  function jerseyTag(num, side) {
+    const n = +num;
+    const letter = JERSEY_SIDE[side];
+    if (!letter || n < 0 || n > 99 || num === "") return null;
+    return String(n) + letter;
+  }
+  function spokenJersey(tokens, i) {
+    const raw = tokens[i];
+    if (/^\d{1,2}$/.test(raw)) return { num: raw, used: 1 };
+    const a = JERSEY_WORD[raw];
+    if (a == null) return null;
+    const b = JERSEY_WORD[tokens[i + 1]];
+    if (a >= 20 && a % 10 === 0 && b != null && b < 10) return { num: String(a + b), used: 2 };
+    if (a >= 1 && a <= 99) return { num: String(a), used: 1 };
+    return null;
+  }
+  function spellJerseys(text) {
+    const tokens = text.split(/\s+/).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const compact = tokens[i].match(/^(\d{1,2})([vh])$/);
+      if (compact) {
+        const tag = jerseyTag(compact[1], compact[2]);
+        if (tag) { out.push(tag.toLowerCase()); continue; }
+      }
+      const jersey = spokenJersey(tokens, i);
+      if (jersey) {
+        const side = tokens[i + jersey.used];
+        const tag = side && jerseyTag(jersey.num, side);
+        if (tag) {
+          out.push(tag.toLowerCase());
+          i += jersey.used;
+          continue;
+        }
+      }
+      out.push(tokens[i]);
+    }
+    return out.join(" ");
+  }
+  function playerCue(before) {
+    const cue = String(before || "").trim().split(/\s+/).slice(-4).join(" ");
+    if (/\b(?:auditor|requested|request|they|their)\b/.test(cue)) return "auditor";
+    if (/\b(?:my|mine|i)\b/.test(cue)) return "mine";
+    return "";
+  }
+  function extractPlayers(text) {
+    const found = [];
+    const re = /\b(\d{1,2})([vh])\b/g;
+    let match;
+    while ((match = re.exec(text))) {
+      const tag = jerseyTag(match[1], match[2]);
+      if (!tag) continue;
+      found.push({ tag: tag, cue: playerCue(text.slice(0, match.index)), index: match.index, raw: match[0] });
+    }
+    let player = null, auditorPlayer = null;
+    found.forEach(item => {
+      if (item.cue === "auditor" && !auditorPlayer) auditorPlayer = item.tag;
+      else if (item.cue === "mine" && !player) player = item.tag;
+      else if (!player) player = item.tag;
+      else if (!auditorPlayer) auditorPlayer = item.tag;
+    });
+    let rest = text;
+    if (found.length) {
+      found.slice().reverse().forEach(item => {
+        rest = (rest.slice(0, item.index) + " " + rest.slice(item.index + item.raw.length)).replace(/\s+/g, " ").trim();
+      });
+      rest = rest.replace(/\b(?:my player|requested player|auditor(?: requested| player)?|requested)\b/g, " ").replace(/\s+/g, " ").trim();
+    }
+    return { player: player, auditorPlayer: auditorPlayer, rest: rest };
+  }
 
   function parseCallTranscript(raw) {
-    let text = spellTimes(normalize(raw));
-    const found = { period: null, time: null, type: null, call: null, position: null, note: "", infraction: "" };
+    let text = spellJerseys(spellTimes(normalize(raw)));
+    const found = { period: null, time: null, type: null, auditorType: null, call: null, position: null, player: null, auditorPlayer: null, note: "", infraction: "" };
     const role = take(text, ROLES);
     if (role) { found.position = role.value; text = role.rest; }
     const call = take(text, CALLS);
@@ -155,6 +227,19 @@
       found.type = type.value;
       if (type.value === "penalty" && type.phrase && !/^penalt/.test(type.phrase)) found.infraction = tidy(type.phrase);
       text = type.rest;
+    }
+    const players = extractPlayers(text);
+    found.player = players.player;
+    found.auditorPlayer = players.auditorPlayer;
+    text = players.rest;
+    if (found.type) {
+      const requested = take(text, TYPES);
+      if (requested) {
+        found.auditorType = requested.value;
+        text = requested.rest;
+      } else if (found.auditorPlayer) {
+        found.auditorType = found.type;
+      }
     }
     text = text.replace(/\bnote\b/g, " ");
     let note = tidy(text);

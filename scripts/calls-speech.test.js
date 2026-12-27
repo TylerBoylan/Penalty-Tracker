@@ -69,6 +69,34 @@ test("role abbreviations normalize to SAV and SAH", () => {
 test("note can lead, fields still parse", () => {
   eq("note tipped in front, third 0:45 goal fifty fifty yes", { period: "3", time: "00:45", type: "goal", call: "yes", note: "tipped in front" });
 });
+test("jersey tags fill my player and requested player", () => {
+  const dual = parseCallTranscript("period 2 13:25 81V missed shot auditor requested 49V missed shot red X");
+  assert.strictEqual(dual.period, "2");
+  assert.strictEqual(dual.time, "13:25");
+  assert.strictEqual(dual.type, "missed-shot");
+  assert.strictEqual(dual.call, "x");
+  assert.strictEqual(dual.player, "81V");
+  assert.strictEqual(dual.auditorPlayer, "49V");
+  assert.strictEqual(dual.auditorType, "missed-shot");
+  assert.strictEqual(dual.note, "");
+  const spoken = parseCallTranscript("81 visitor missed shot 49 home missed shot red X period 2 13:25");
+  assert.strictEqual(spoken.player, "81V");
+  assert.strictEqual(spoken.auditorPlayer, "49H");
+  assert.strictEqual(spoken.type, "missed-shot");
+  assert.strictEqual(spoken.auditorType, "missed-shot");
+  const words = parseCallTranscript("eighty one visitor missed shot forty nine visitor missed shot thumbs up");
+  assert.strictEqual(words.player, "81V");
+  assert.strictEqual(words.auditorPlayer, "49V");
+  const fifty = parseCallTranscript("81V missed shot fifty fifty yes period 2 13:25");
+  assert.strictEqual(fifty.player, "81V");
+  assert.strictEqual(fifty.auditorPlayer, null);
+  assert.strictEqual(fifty.call, "yes");
+  const plain = parseCallTranscript("missed shot 3:15 third period thumbs down");
+  assert.strictEqual(plain.player, null);
+  assert.strictEqual(plain.auditorPlayer, null);
+  assert.strictEqual(plain.auditorType, null);
+  assert.strictEqual(plain.type, "missed-shot");
+});
 
 if (failed) {
   console.error(failed + " failed");
