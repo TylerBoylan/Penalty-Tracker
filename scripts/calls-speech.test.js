@@ -97,6 +97,19 @@ test("jersey tags fill my player and requested player", () => {
   assert.strictEqual(plain.auditorType, null);
   assert.strictEqual(plain.type, "missed-shot");
 });
+test("tip-in phrases parse as the tip-in event type", () => {
+  eq("period 2 13:25 tip in thumbs up", { period: "2", time: "13:25", type: "tip-in", call: "up", note: "" });
+  eq("tip-in 81V red X period 2 13:25", { period: "2", time: "13:25", type: "tip-in", call: "x", note: "" });
+  eq("tip 4:32 second period fifty fifty yes", { period: "2", time: "04:32", type: "tip-in", call: "yes", note: "" });
+  const dual = parseCallTranscript("81V tip in auditor's player 49V missed shot red X period 2 13:25");
+  assert.strictEqual(dual.type, "tip-in");
+  assert.strictEqual(dual.auditorType, "missed-shot");
+  assert.strictEqual(dual.player, "81V");
+  assert.strictEqual(dual.auditorPlayer, "49V");
+  const tippedNote = parseCallTranscript("third 0:45 goal fifty fifty yes, note tipped in front");
+  assert.strictEqual(tippedNote.type, "goal");
+  assert.strictEqual(tippedNote.note, "tipped in front");
+});
 
 if (failed) {
   console.error(failed + " failed");

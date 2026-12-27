@@ -37,6 +37,7 @@
     [/\bthird\b/, "3"]
   ];
   const TYPES = [
+    [/\btip[\s-]*ins?\b|\btips?\b/, "tip-in"],
     [/\bmissed\s+shots?\b/, "missed-shot"],
     [/\bblocked\s+shots?\b/, "blocked-shot"],
     [/\bshots?\s+on\s+goal\b|\bsog\b/, "shot-on-goal"],
@@ -180,7 +181,7 @@
   }
   function playerCue(before) {
     const cue = String(before || "").trim().split(/\s+/).slice(-4).join(" ");
-    if (/\b(?:auditor|requested|request|they|their)\b/.test(cue)) return "auditor";
+    if (/\b(?:auditors?|requested|request|they|their)\b/.test(cue)) return "auditor";
     if (/\b(?:my|mine|i)\b/.test(cue)) return "mine";
     return "";
   }
@@ -205,7 +206,7 @@
       found.slice().reverse().forEach(item => {
         rest = (rest.slice(0, item.index) + " " + rest.slice(item.index + item.raw.length)).replace(/\s+/g, " ").trim();
       });
-      rest = rest.replace(/\b(?:my player|requested player|auditor(?: requested| player)?|requested)\b/g, " ").replace(/\s+/g, " ").trim();
+      rest = rest.replace(/\b(?:my player|auditors? player|requested player|auditor(?: requested| player)?|requested)\b/g, " ").replace(/\s+/g, " ").trim();
     }
     return { player: player, auditorPlayer: auditorPlayer, rest: rest };
   }
