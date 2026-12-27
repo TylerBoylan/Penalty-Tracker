@@ -110,6 +110,23 @@ test("tip-in phrases parse as the tip-in event type", () => {
   assert.strictEqual(tippedNote.type, "goal");
   assert.strictEqual(tippedNote.note, "tipped in front");
 });
+test("no event phrases parse as the no-event type", () => {
+  eq("period 2 13:25 nothing red X", { period: "2", time: "13:25", type: "no-event", call: "x", note: "" });
+  eq("no event 4:32 second period fifty fifty yes", { period: "2", time: "04:32", type: "no-event", call: "yes", note: "" });
+  eq("no call period 1 11:06 thumbs up", { period: "1", time: "11:06", type: "no-event", call: "up", note: "" });
+  const dual = parseCallTranscript("nothing auditor requested 49V shot on goal red X period 2 13:25");
+  assert.strictEqual(dual.type, "no-event");
+  assert.strictEqual(dual.auditorType, "shot-on-goal");
+  assert.strictEqual(dual.player, null);
+  assert.strictEqual(dual.auditorPlayer, "49V");
+  assert.strictEqual(dual.call, "x");
+  const requested = parseCallTranscript("81V shot on goal auditor requested nothing thumbs up period 2 13:25");
+  assert.strictEqual(requested.type, "shot-on-goal");
+  assert.strictEqual(requested.auditorType, "no-event");
+  assert.strictEqual(requested.player, "81V");
+  assert.strictEqual(requested.call, "up");
+  eq("no period 1 11:06 tripping", { period: "1", time: "11:06", type: "penalty", call: "x", note: "tripping" });
+});
 
 if (failed) {
   console.error(failed + " failed");

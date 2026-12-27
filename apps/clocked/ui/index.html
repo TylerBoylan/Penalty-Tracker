@@ -408,7 +408,7 @@ let talkRec=null,talkOn=false,talkHeard="",talkHeardCall="",pendingCall="";
 let calls=JSON.parse(localStorage.getItem("gt_calls")||"{}");
 const saveCalls=()=>localStorage.setItem("gt_calls",JSON.stringify(calls));
 const CALL_LABEL={up:"Thumbs up",x:"Red X",yes:"50/50 yes",no:"50/50 no"};
-const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-on-goal","Shot on goal"],["missed-shot","Missed shot"],["tip-in","Tip-in"],["blocked-shot","Blocked shot"],["hit","Hit"],["faceoff","Faceoff"],["giveaway","Giveaway"],["takeaway","Takeaway"],["stoppage","Stoppage"]];
+const CALL_TYPES=[["","Any type"],["no-event","No event"],["goal","Goal"],["penalty","Penalty"],["shot-on-goal","Shot on goal"],["missed-shot","Missed shot"],["tip-in","Tip-in"],["blocked-shot","Blocked shot"],["hit","Hit"],["faceoff","Faceoff"],["giveaway","Giveaway"],["takeaway","Takeaway"],["stoppage","Stoppage"]];
 function auditorVerdict(call){return call==="up"||call==="x"}
 function callMineType(c){return (c&&(c.type||c.myCall))||""}
 function callRequestedType(c){if(!c)return "";if(c.auditorType!=null)return c.auditorType||"";if(c.requestedType)return c.requestedType;return ""}
@@ -836,6 +836,10 @@ function renderAudit(){
     timeInput.value=next;
     timeInput.dataset.prev=next;
   });
+  const typeSel=$("#a-type"),auditorTypeSel=$("#a-auditor-type");
+  if(typeSel)typeSel.addEventListener("change",paintPlayerNeed);
+  if(auditorTypeSel)auditorTypeSel.addEventListener("change",paintPlayerNeed);
+  paintPlayerNeed();
   if(!talkSupported()) talkHint("Speech isn’t available in this browser. Use the keyboard mic on Time or Note.");
   talkDemo();
 }
@@ -863,6 +867,13 @@ function paintCallPick(){
   const save=$("#a-save"),heard=$("#a-heard");
   if(save)save.disabled=!pendingCall;
   if(heard)heard.textContent=pendingCall?"Tap Save this call.":"";
+  paintPlayerNeed();
+}
+function callPlayerNeeded(type){return type!=="no-event"}
+function paintPlayerNeed(){
+  const mine=$("#a-type"),req=$("#a-auditor-type"),player=$("#a-player"),auditorPlayer=$("#a-auditor-player");
+  if(player)player.placeholder=callPlayerNeeded(mine&&mine.value)?"81V":"Optional";
+  if(auditorPlayer)auditorPlayer.placeholder=callPlayerNeeded(req&&req.value)?"49V":"Optional";
 }
 function selectCall(call){
   pendingCall=call||"";
@@ -877,14 +888,15 @@ function normPlayer(v){
 function buildCallRecord(call){
   const time=normClock($("#a-time").value);
   if(!time){alert("Enter a period time like 11:06");return null}
+  const type=$("#a-type").value;
   const player=normPlayer($("#a-player")&&$("#a-player").value);
-  if(!player){alert("Enter my player, like 81V");return null}
-  const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:call,note:$("#a-note").value.trim(),player:player};
+  if(callPlayerNeeded(type)&&!player){alert("Enter my player, like 81V");return null}
+  const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:type,call:call,note:$("#a-note").value.trim(),player:player};
   if(auditorVerdict(call)){
     const requested=$("#a-auditor-type");
     rec.auditorType=requested?requested.value:"";
     const auditorPlayer=normPlayer($("#a-auditor-player")&&$("#a-auditor-player").value);
-    if(!auditorPlayer){alert("Enter the auditor's player, like 49V");return null}
+    if(callPlayerNeeded(rec.auditorType)&&!auditorPlayer){alert("Enter the auditor's player, like 49V");return null}
     rec.auditorPlayer=auditorPlayer;
   }
   return rec;
