@@ -1,0 +1,21 @@
+{
+  "gameId": 2026020601,
+  "date": "2026-12-26",
+  "away": "TBL",
+  "home": "FLA",
+  "status": "baseline",
+  "sample": false,
+  "baselineLate": false,
+  "baselineAt": "2026-12-27T06:59:46.873Z",
+  "baselineAtET": "Dec 27, 1:59 AM ET",
+  "startTimeUTC": "2026-12-26T23:00:00Z",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Baseline saved Dec 27, 1:59 AM ET. The morning diff is taken around 7 AM ET.",
+  "scheduleId": "nhl-2026-12-26-601",
+  "role": "Central Scorer - Shot Attempts - Visitor",
+  "position": "SAV",
+  "mine": true,
+  "inPerson": false
+}
