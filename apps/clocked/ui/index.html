@@ -412,17 +412,25 @@ const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-o
 function auditorVerdict(call){return call==="up"||call==="x"}
 function callMineType(c){return (c&&(c.type||c.myCall))||""}
 function callRequestedType(c){if(!c)return "";if(c.auditorType!=null)return c.auditorType||"";if(c.requestedType)return c.requestedType;return ""}
+function callMinePlayer(c){return String((c&&(c.player||c.myPlayer))||"").trim()}
+function callRequestedPlayer(c){if(!c)return "";if(c.auditorPlayer!=null)return String(c.auditorPlayer||"").trim();if(c.requestedPlayer)return String(c.requestedPlayer).trim();return ""}
 function callTypeName(type){if(!type)return "";return window.Audit?Audit.typeLabel(type):type}
-function callLabeledType(label,type){
+function callPlayText(type,player){
   const name=callTypeName(type);
+  const tag=String(player||"").trim();
+  if(tag&&name)return tag+" "+name;
+  return tag||name||"";
+}
+function callLabeledType(label,type,player){
+  const name=callPlayText(type,player);
   if(!name)return "";
   return `<div class="callmeta"><span class="calllab">${esc(label)}</span> <span class="callval">${esc(name)}</span></div>`;
 }
-function callAuditorMeta(c){return callLabeledType("My call:",callMineType(c))+callLabeledType("Auditor requested:",callRequestedType(c))}
+function callAuditorMeta(c){return callLabeledType("My call:",callMineType(c),callMinePlayer(c))+callLabeledType("Auditor requested:",callRequestedType(c),callRequestedPlayer(c))}
 function callMatchHtml(h){
   const badge=`<span class="pill ${esc(h.call)}">${esc(CALL_LABEL[h.call]||h.call)}</span>`;
   if(auditorVerdict(h&&h.call))return `<div class="callhit">${badge}${callAuditorMeta(h)}</div>`;
-  const name=callTypeName(callMineType(h));
+  const name=callPlayText(callMineType(h),callMinePlayer(h));
   return `<div class="callhit">${badge}${name?` <span class="callval">${esc(name)}</span>`:""}</div>`;
 }
 function callTypeOptions(){return CALL_TYPES.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}
@@ -775,7 +783,7 @@ function renderAudit(){
   const callRow=c=>{
     const matched=changes.some(ch=>Audit.matchCalls(ch,[c]).length);
     const auditor=auditorVerdict(c.call);
-    const fiftyType=auditor?"":callTypeName(callMineType(c));
+    const fiftyType=auditor?"":callPlayText(callMineType(c),callMinePlayer(c));
     const clock=(c.period==="OT"||c.period==="SO"?c.period:"P"+c.period)+" "+c.time;
     return `<div class="srow callrow"><div><div class="calltop"><span class="pill ${esc(c.call)}">${esc(CALL_LABEL[c.call]||c.call)}</span> <span>${esc(clock)}${fiftyType?` · ${esc(fiftyType)}`:""}</span></div>${auditor?callAuditorMeta(c):""}${c.note?`<div class="sub">${esc(c.note)}</div>`:""}${matched?'<div class="sub">Matches an overnight change</div>':""}</div><button data-adel="${esc(c.id)}" style="flex:0 0 auto;min-height:36px">Delete</button></div>`;
   };
@@ -800,7 +808,7 @@ function renderAudit(){
   <div class="micline" id="a-mic-line"></div>
   <div class="sub" id="a-mic-hint"></div>
   <div class="row"><div><label>Period</label><select id="a-period" name="clocked-period" autocomplete="off" autocorrect="off" autocapitalize="off"><option>1</option><option>2</option><option>3</option><option>OT</option><option>SO</option></select></div><div><label>Time</label><input id="a-time" name="clocked-time" inputmode="numeric" placeholder="11:06" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div></div>
-  <div class="calltypes" id="a-type-row"><div><label id="a-type-label">Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div><div id="a-auditor-wrap" class="hide"><label>Auditor requested</label><select id="a-auditor-type" name="clocked-auditor-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div></div>
+  <div class="calltypes" id="a-type-row"><div><label id="a-type-label">Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select><label for="a-player">My player (optional)</label><input id="a-player" name="clocked-player" placeholder="81V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div><div id="a-auditor-wrap" class="hide"><label>Auditor requested</label><select id="a-auditor-type" name="clocked-auditor-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select><label for="a-auditor-player">Requested player (optional)</label><input id="a-auditor-player" name="clocked-auditor-player" placeholder="49V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div></div>
   <label>Note (optional)</label><input id="a-note" name="clocked-note" placeholder="What you saw" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   <div class="callsec"><div class="callsec-h">My 50/50 calls</div><div class="callgrid"><button type="button" class="yes" data-acall="yes" aria-pressed="false">50/50 yes</button><button type="button" class="no" data-acall="no" aria-pressed="false">50/50 no</button></div></div>
   <div class="callsec"><div class="callsec-h">Auditor requests</div><div class="callgrid"><button type="button" class="up" data-acall="up" aria-pressed="false">Thumbs up</button><button type="button" class="x" data-acall="x" aria-pressed="false">Red X</button></div></div>
@@ -860,23 +868,36 @@ function selectCall(call){
   talkHeardCall=pendingCall;
   paintCallPick();
 }
+function normPlayer(v){
+  let s=String(v||"").trim().toUpperCase().replace(/\s+/g,"");
+  s=s.replace(/(?:VISITOR|AWAY)$/,"V").replace(/HOME$/,"H");
+  return s;
+}
 function buildCallRecord(call){
   const time=normClock($("#a-time").value);
   if(!time){alert("Enter a period time like 11:06");return null}
   const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:call,note:$("#a-note").value.trim()};
+  const player=normPlayer($("#a-player")&&$("#a-player").value);
+  if(player)rec.player=player;
   if(auditorVerdict(call)){
     const requested=$("#a-auditor-type");
     rec.auditorType=requested?requested.value:"";
+    const auditorPlayer=normPlayer($("#a-auditor-player")&&$("#a-auditor-player").value);
+    if(auditorPlayer)rec.auditorPlayer=auditorPlayer;
   }
   return rec;
 }
 function applyTalk(text){
   if(!window.CallSpeech)return;
   const p=CallSpeech.parseCallTranscript(text);
-  const period=$("#a-period"),time=$("#a-time"),type=$("#a-type"),note=$("#a-note");
+  const period=$("#a-period"),time=$("#a-time"),type=$("#a-type"),note=$("#a-note"),player=$("#a-player"),auditorPlayer=$("#a-auditor-player");
   if(period&&p.period)period.value=p.period;
   if(time&&p.time){time.value=p.time;time.dataset.prev=p.time}
   if(type&&p.type)type.value=p.type;
+  const auditorType=$("#a-auditor-type");
+  if(auditorType&&p.auditorType)auditorType.value=p.auditorType;
+  if(player&&p.player)player.value=p.player;
+  if(auditorPlayer&&p.auditorPlayer)auditorPlayer.value=p.auditorPlayer;
   if(note&&p.note)note.value=p.note;
   talkHeardCall=p.call||"";
   pendingCall=talkHeardCall;
