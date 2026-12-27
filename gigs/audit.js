@@ -19,6 +19,7 @@
     "delayed-penalty": "Delayed penalty",
     "shot-on-goal": "Shot on goal",
     "missed-shot": "Missed shot",
+    "tip-in": "Tip-in",
     "blocked-shot": "Blocked shot",
     hit: "Hit",
     faceoff: "Faceoff",
@@ -28,7 +29,7 @@
   };
   const TYPE_RANK = {
     goal: 80, penalty: 70, "delayed-penalty": 60,
-    "shot-on-goal": 40, "missed-shot": 36, "blocked-shot": 36,
+    "shot-on-goal": 40, "missed-shot": 36, "tip-in": 38, "blocked-shot": 36,
     hit: 15, takeaway: 12, giveaway: 12, faceoff: 8, stoppage: 2
   };
   const PLAYER_KEYS = [
@@ -608,12 +609,12 @@
   function eventRoles(ev, away, home) {
     if (!ev || !ev.type) return [];
     const roles = [];
-    const shot = ev.type === "shot-on-goal" || ev.type === "missed-shot" || ev.type === "blocked-shot" || ev.type === "goal";
+    const shot = ev.type === "shot-on-goal" || ev.type === "missed-shot" || ev.type === "blocked-shot" || ev.type === "goal" || ev.type === "tip-in";
     if (shot) {
       if (ev.team && home && ev.team === home) roles.push("SAH");
       else if (ev.team && away && ev.team === away) roles.push("SAV");
     }
-    const shotOnly = ev.type === "shot-on-goal" || ev.type === "missed-shot" || ev.type === "blocked-shot";
+    const shotOnly = ev.type === "shot-on-goal" || ev.type === "missed-shot" || ev.type === "blocked-shot" || ev.type === "tip-in";
     if (!shotOnly) roles.push("EA");
     return roles;
   }
@@ -668,6 +669,23 @@
   function callHasAuditorTypes(c) {
     return auditorCall(c) && (own(c, "auditorType") || own(c, "requestedType") || own(c, "myCall"));
   }
+  function shotTypeKey(value) {
+    return String(value || "").toLowerCase().replace(/[\s_]+/g, "-");
+  }
+  function changeHasTipIn(change) {
+    return [change && change.shotType, change && change.before && change.before.shotType, change && change.after && change.after.shotType]
+      .some(s => shotTypeKey(s) === "tip-in");
+  }
+  function callTypeHitsChange(callType, types, change) {
+    if (!callType) return true;
+    if (types[callType]) return true;
+    // NHL records a tip-in as a shot, miss, or goal with shotType tip-in.
+    if (callType === "tip-in") {
+      if (types["shot-on-goal"] || types["missed-shot"] || types["goal"] || types["tip-in"]) return true;
+      if (changeHasTipIn(change)) return true;
+    }
+    return false;
+  }
   function matchCalls(change, calls, toleranceSec) {
     const tol = toleranceSec == null ? CALL_TOLERANCE_SEC : toleranceSec;
     const keys = {};
@@ -688,10 +706,10 @@
         const mine = callMineType(c);
         const req = callRequestedType(c);
         if (!mine || !req) return true;
-        return !!(types[mine] || types[req]);
+        return callTypeHitsChange(mine, types, change) || callTypeHitsChange(req, types, change);
       }
       const t = callMineType(c);
-      if (t && !types[t]) return false;
+      if (t && !callTypeHitsChange(t, types, change)) return false;
       return true;
     });
   }

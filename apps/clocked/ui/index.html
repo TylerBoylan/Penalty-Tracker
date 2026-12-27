@@ -408,7 +408,7 @@ let talkRec=null,talkOn=false,talkHeard="",talkHeardCall="",pendingCall="";
 let calls=JSON.parse(localStorage.getItem("gt_calls")||"{}");
 const saveCalls=()=>localStorage.setItem("gt_calls",JSON.stringify(calls));
 const CALL_LABEL={up:"Thumbs up",x:"Red X",yes:"50/50 yes",no:"50/50 no"};
-const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-on-goal","Shot on goal"],["missed-shot","Missed shot"],["blocked-shot","Blocked shot"],["hit","Hit"],["faceoff","Faceoff"],["giveaway","Giveaway"],["takeaway","Takeaway"],["stoppage","Stoppage"]];
+const CALL_TYPES=[["","Any type"],["goal","Goal"],["penalty","Penalty"],["shot-on-goal","Shot on goal"],["missed-shot","Missed shot"],["tip-in","Tip-in"],["blocked-shot","Blocked shot"],["hit","Hit"],["faceoff","Faceoff"],["giveaway","Giveaway"],["takeaway","Takeaway"],["stoppage","Stoppage"]];
 function auditorVerdict(call){return call==="up"||call==="x"}
 function callMineType(c){return (c&&(c.type||c.myCall))||""}
 function callRequestedType(c){if(!c)return "";if(c.auditorType!=null)return c.auditorType||"";if(c.requestedType)return c.requestedType;return ""}
@@ -808,7 +808,8 @@ function renderAudit(){
   <div class="micline" id="a-mic-line"></div>
   <div class="sub" id="a-mic-hint"></div>
   <div class="row"><div><label>Period</label><select id="a-period" name="clocked-period" autocomplete="off" autocorrect="off" autocapitalize="off"><option>1</option><option>2</option><option>3</option><option>OT</option><option>SO</option></select></div><div><label>Time</label><input id="a-time" name="clocked-time" inputmode="numeric" placeholder="11:06" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div></div>
-  <div class="calltypes" id="a-type-row"><div><label id="a-type-label">Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select><label for="a-player">My player (optional)</label><input id="a-player" name="clocked-player" placeholder="81V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div><div id="a-auditor-wrap" class="hide"><label>Auditor requested</label><select id="a-auditor-type" name="clocked-auditor-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select><label for="a-auditor-player">Requested player (optional)</label><input id="a-auditor-player" name="clocked-auditor-player" placeholder="49V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div></div>
+  <div class="calltypes" id="a-type-row"><div><label id="a-type-label">Event type</label><select id="a-type" name="clocked-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div><div id="a-auditor-wrap" class="hide"><label>Auditor requested</label><select id="a-auditor-type" name="clocked-auditor-type" autocomplete="off" autocorrect="off" autocapitalize="off">${callTypeOptions()}</select></div></div>
+  <div class="row" id="a-player-row"><div><label for="a-player">My player</label><input id="a-player" name="clocked-player" placeholder="81V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div><div><label for="a-auditor-player">Auditor's player</label><input id="a-auditor-player" name="clocked-auditor-player" placeholder="49V" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div></div>
   <label>Note (optional)</label><input id="a-note" name="clocked-note" placeholder="What you saw" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
   <div class="callsec"><div class="callsec-h">My 50/50 calls</div><div class="callgrid"><button type="button" class="yes" data-acall="yes" aria-pressed="false">50/50 yes</button><button type="button" class="no" data-acall="no" aria-pressed="false">50/50 no</button></div></div>
   <div class="callsec"><div class="callsec-h">Auditor requests</div><div class="callgrid"><button type="button" class="up" data-acall="up" aria-pressed="false">Thumbs up</button><button type="button" class="x" data-acall="x" aria-pressed="false">Red X</button></div></div>
@@ -876,14 +877,15 @@ function normPlayer(v){
 function buildCallRecord(call){
   const time=normClock($("#a-time").value);
   if(!time){alert("Enter a period time like 11:06");return null}
-  const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:call,note:$("#a-note").value.trim()};
   const player=normPlayer($("#a-player")&&$("#a-player").value);
-  if(player)rec.player=player;
+  if(!player){alert("Enter my player, like 81V");return null}
+  const rec={id:"c"+Date.now(),period:$("#a-period").value,time,type:$("#a-type").value,call:call,note:$("#a-note").value.trim(),player:player};
   if(auditorVerdict(call)){
     const requested=$("#a-auditor-type");
     rec.auditorType=requested?requested.value:"";
     const auditorPlayer=normPlayer($("#a-auditor-player")&&$("#a-auditor-player").value);
-    if(auditorPlayer)rec.auditorPlayer=auditorPlayer;
+    if(!auditorPlayer){alert("Enter the auditor's player, like 49V");return null}
+    rec.auditorPlayer=auditorPlayer;
   }
   return rec;
 }
