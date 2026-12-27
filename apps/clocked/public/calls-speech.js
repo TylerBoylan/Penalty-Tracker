@@ -23,7 +23,7 @@
     [/\bthumbs?\s+down\b/, "x"],
     [/\bred\s+(?:x|ex)\b/, "x"],
     [/\bx\b/, "x"],
-    [/\bno\b/, "x"],
+    [/\bno\b(?!\s+(?:events?|calls?)\b)/, "x"],
     [/\byes\b/, "up"]
   ];
   const PERIODS = [
@@ -37,6 +37,7 @@
     [/\bthird\b/, "3"]
   ];
   const TYPES = [
+    [/\bno\s+events?\b|\bno\s+calls?\b|\bnothing\b/, "no-event"],
     [/\btip[\s-]*ins?\b|\btips?\b/, "tip-in"],
     [/\bmissed\s+shots?\b/, "missed-shot"],
     [/\bblocked\s+shots?\b/, "blocked-shot"],
@@ -75,12 +76,16 @@
     return (text.slice(0, match.index) + " " + text.slice(match.index + match[0].length)).replace(/\s+/g, " ").trim();
   }
   function take(text, table) {
+    let best = null;
     for (let i = 0; i < table.length; i++) {
       const match = text.match(table[i][0]);
       if (!match) continue;
-      return { value: table[i][1], phrase: match[1] || match[0], rest: cut(text, match) };
+      if (!best || match.index < best.match.index) {
+        best = { value: table[i][1], phrase: match[1] || match[0], match: match };
+      }
     }
-    return null;
+    if (!best) return null;
+    return { value: best.value, phrase: best.phrase, rest: cut(text, best.match) };
   }
   function spellTimes(text) {
     const tokens = text.split(/\s+/).filter(Boolean);

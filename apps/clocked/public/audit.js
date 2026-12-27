@@ -20,6 +20,7 @@
     "shot-on-goal": "Shot on goal",
     "missed-shot": "Missed shot",
     "tip-in": "Tip-in",
+    "no-event": "No event",
     "blocked-shot": "Blocked shot",
     hit: "Hit",
     faceoff: "Faceoff",
@@ -705,10 +706,21 @@
       if (callHasAuditorTypes(c)) {
         const mine = callMineType(c);
         const req = callRequestedType(c);
+        // No event on one side: match the overnight row with the other side's type.
+        if (mine === "no-event" || req === "no-event") {
+          if (mine === "no-event" && req === "no-event") return false;
+          if (mine === "no-event") {
+            if (!req) return true;
+            return callTypeHitsChange(req, types, change);
+          }
+          if (!mine) return true;
+          return callTypeHitsChange(mine, types, change);
+        }
         if (!mine || !req) return true;
         return callTypeHitsChange(mine, types, change) || callTypeHitsChange(req, types, change);
       }
       const t = callMineType(c);
+      if (t === "no-event") return false;
       if (t && !callTypeHitsChange(t, types, change)) return false;
       return true;
     });

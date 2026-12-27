@@ -288,6 +288,28 @@ test("tip-in calls match shot, goal, missed-shot, and tip-in overnight changes",
   assert.deepStrictEqual(Audit.matchCalls(named, [wrist]).map(c => c.id), []);
 });
 
+test("no-event calls match overnight rows using the other side's type", () => {
+  assert.strictEqual(Audit.typeLabel("no-event"), "No event");
+  const shot = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "shot-on-goal", before: { type: "shot-on-goal", time: "07:30" }, after: null };
+  const missed = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "missed-shot", before: { type: "missed-shot", time: "07:30" }, after: null };
+  const tip = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "goal", before: { type: "goal", time: "07:30", shotType: "tip-in" }, after: { type: "goal", time: "07:30", shotType: "tip-in" } };
+  const hit = { period: 2, periodType: "REG", periodLabel: "P2", time: "07:30", type: "hit", before: { type: "hit", time: "07:30" }, after: null };
+  const scoredNothing = { id: "none-shot", period: "2", time: "07:30", type: "no-event", auditorType: "shot-on-goal", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [scoredNothing]).map(c => c.id), ["none-shot"]);
+  assert.deepStrictEqual(Audit.matchCalls(missed, [scoredNothing]).map(c => c.id), []);
+  assert.deepStrictEqual(Audit.matchCalls(hit, [scoredNothing]).map(c => c.id), []);
+  const requestedNothing = { id: "shot-none", period: "2", time: "07:30", type: "shot-on-goal", auditorType: "no-event", player: "81V", call: "up" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [requestedNothing]).map(c => c.id), ["shot-none"]);
+  assert.deepStrictEqual(Audit.matchCalls(missed, [requestedNothing]).map(c => c.id), []);
+  const requestedTip = { id: "none-tip", period: "2", time: "07:30", myCall: "no-event", requestedType: "tip-in", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(tip, [requestedTip]).map(c => c.id), ["none-tip"]);
+  assert.deepStrictEqual(Audit.matchCalls(hit, [requestedTip]).map(c => c.id), []);
+  const bothNone = { id: "both-none", period: "2", time: "07:30", type: "no-event", auditorType: "no-event", call: "x" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [bothNone]).map(c => c.id), []);
+  const fiftyNone = { id: "fifty-none", period: "2", time: "07:30", type: "no-event", call: "yes" };
+  assert.deepStrictEqual(Audit.matchCalls(shot, [fiftyNone]).map(c => c.id), []);
+});
+
 test("Overnight call forms separate 50/50 calls from auditor requests", () => {
   for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
     const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
@@ -306,6 +328,8 @@ test("Overnight call forms separate 50/50 calls from auditor requests", () => {
     assert.ok(html.includes('placeholder="81V"'), file);
     assert.ok(html.includes('placeholder="49V"'), file);
     assert.ok(html.includes('["tip-in","Tip-in"]'), file);
+    assert.ok(html.includes('["no-event","No event"]'), file);
+    assert.ok(html.includes('["","Any type"],["no-event","No event"]'), file);
     assert.ok(html.includes("Enter my player, like 81V"), file);
     assert.ok(html.includes("Enter the auditor's player, like 49V"), file);
     const wrap = html.slice(html.indexOf('id="a-auditor-wrap"'), html.indexOf('id="a-player-row"'));
@@ -380,6 +404,84 @@ test("saved auditor rows label my call and the auditor request", () => {
     const tip = context.callAuditorMeta({ call: "x", type: "tip-in", auditorType: "missed-shot", player: "81V", auditorPlayer: "49V" });
     assert.ok(tip.includes("81V Tip-in"), file);
     assert.ok(tip.includes("49V Missed shot"), file);
+    const none = context.callAuditorMeta({ call: "x", type: "no-event", auditorType: "shot-on-goal", auditorPlayer: "49V" });
+    assert.ok(none.includes("My call:"), file);
+    assert.ok(none.includes("No event"), file);
+    assert.ok(none.includes("Auditor requested:"), file);
+    assert.ok(none.includes("49V Shot on goal"), file);
+    const requestedNone = context.callAuditorMeta({ call: "up", type: "shot-on-goal", auditorType: "no-event", player: "81V" });
+    assert.ok(requestedNone.includes("81V Shot on goal"), file);
+    assert.ok(requestedNone.includes("No event"), file);
+    const fiftyNone = context.callMatchHtml({ call: "yes", type: "no-event" });
+    assert.ok(fiftyNone.includes("No event"), file);
+  }
+});
+
+test("No event makes the matching player field optional on save", () => {
+  for (const file of ["gigs/index.html", "apps/clocked/ui/index.html"]) {
+    const html = fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    const helpers = html.slice(html.indexOf("const CALL_LABEL="), html.indexOf("function callKeys"));
+    const saveFns = html.slice(html.indexOf("function callPlayerNeeded"), html.indexOf("function applyTalk"));
+    const src = helpers + "\n" + saveFns;
+    function saveWith(fields, call) {
+      const alerts = [];
+      const nodes = {
+        "#a-time": { value: fields.time || "07:30" },
+        "#a-period": { value: fields.period || "2" },
+        "#a-type": { value: fields.type || "" },
+        "#a-note": { value: fields.note || "" },
+        "#a-player": { value: fields.player || "", placeholder: "81V" },
+        "#a-auditor-type": { value: fields.auditorType || "" },
+        "#a-auditor-player": { value: fields.auditorPlayer || "", placeholder: "49V" }
+      };
+      const context = {
+        window: { Audit },
+        Audit,
+        Date,
+        alert: msg => alerts.push(msg),
+        $: sel => nodes[sel] || null,
+        $$: () => [],
+        pendingCall: "",
+        esc: v => String(v == null ? "" : v)
+      };
+      vm.createContext(context);
+      vm.runInContext(src + "\nthis.buildCallRecord = buildCallRecord;\nthis.paintPlayerNeed = paintPlayerNeed;\nthis.callTypeOptions = callTypeOptions;", context);
+      context.paintPlayerNeed();
+      return { rec: context.buildCallRecord(call), alerts, nodes, options: context.callTypeOptions() };
+    }
+    const rendered = saveWith({ type: "shot-on-goal", player: "81V" }, "yes");
+    assert.ok(rendered.options.includes('value="no-event"'), file);
+    assert.ok(rendered.options.includes(">No event<"), file);
+    const mineNone = saveWith({ type: "no-event", player: "", auditorType: "shot-on-goal", auditorPlayer: "49V" }, "x");
+    assert.ok(mineNone.rec, file + " my call no-event");
+    assert.strictEqual(mineNone.rec.type, "no-event", file);
+    assert.strictEqual(mineNone.rec.player, "", file);
+    assert.strictEqual(mineNone.rec.auditorType, "shot-on-goal", file);
+    assert.strictEqual(mineNone.rec.auditorPlayer, "49V", file);
+    assert.deepStrictEqual(mineNone.alerts, [], file);
+    assert.strictEqual(mineNone.nodes["#a-player"].placeholder, "Optional", file);
+    const reqNone = saveWith({ type: "shot-on-goal", player: "81V", auditorType: "no-event", auditorPlayer: "" }, "up");
+    assert.ok(reqNone.rec, file + " auditor requested no-event");
+    assert.strictEqual(reqNone.rec.auditorType, "no-event", file);
+    assert.strictEqual(reqNone.rec.auditorPlayer, "", file);
+    assert.deepStrictEqual(reqNone.alerts, [], file);
+    assert.strictEqual(reqNone.nodes["#a-auditor-player"].placeholder, "Optional", file);
+    const bothNone = saveWith({ type: "no-event", player: "", auditorType: "no-event", auditorPlayer: "" }, "x");
+    assert.ok(bothNone.rec, file + " both no-event");
+    assert.deepStrictEqual(bothNone.alerts, [], file);
+    const missingMine = saveWith({ type: "shot-on-goal", player: "", auditorType: "missed-shot", auditorPlayer: "49V" }, "x");
+    assert.strictEqual(missingMine.rec, null, file);
+    assert.deepStrictEqual(missingMine.alerts, ["Enter my player, like 81V"], file);
+    const missingAud = saveWith({ type: "shot-on-goal", player: "81V", auditorType: "missed-shot", auditorPlayer: "" }, "x");
+    assert.strictEqual(missingAud.rec, null, file);
+    assert.deepStrictEqual(missingAud.alerts, ["Enter the auditor's player, like 49V"], file);
+    const fiftyMissing = saveWith({ type: "missed-shot", player: "" }, "yes");
+    assert.strictEqual(fiftyMissing.rec, null, file);
+    assert.deepStrictEqual(fiftyMissing.alerts, ["Enter my player, like 81V"], file);
+    const fiftyNone = saveWith({ type: "no-event", player: "" }, "yes");
+    assert.ok(fiftyNone.rec, file + " 50/50 no-event");
+    assert.strictEqual(fiftyNone.rec.player, "", file);
+    assert.deepStrictEqual(fiftyNone.alerts, [], file);
   }
 });
 
@@ -1090,8 +1192,8 @@ test("both Overnight pages and the workflow cover the full slate", () => {
   const pub = fs.readFileSync(path.join(__dirname, "../apps/clocked/public/audit.js"), "utf8");
   const src = fs.readFileSync(path.join(__dirname, "../gigs/audit.js"), "utf8");
   assert.strictEqual(pub, src);
-  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v31"'));
-  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v17"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../gigs/sw.js"), "utf8").includes('const CACHE = "clocked-v32"'));
+  assert.ok(fs.readFileSync(path.join(__dirname, "../apps/clocked/public/sw.js"), "utf8").includes('const CACHE = "clocked-sync-v18"'));
   assert.strictEqual(
     fs.readFileSync(path.join(__dirname, "../gigs/calls-speech.js"), "utf8"),
     fs.readFileSync(path.join(__dirname, "../apps/clocked/public/calls-speech.js"), "utf8")
