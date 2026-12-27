@@ -1,0 +1,198 @@
+{
+  "gameId": 2026020604,
+  "scheduleId": null,
+  "date": "2026-12-26",
+  "away": "TOR",
+  "home": "MTL",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-27T06:59:46.947Z",
+  "baselineCapturedAtET": "Dec 27, 1:59 AM ET",
+  "morningCapturedAt": "2026-12-27T18:06:09.459Z",
+  "morningCapturedAtET": "Dec 27, 1:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 2
+  },
+  "headline": "Changed · Hit (Hitter) · Changed · Hit (Hittee)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 474,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "01:39",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P2 01:39 · #76 Bolduc (MTL) · (98, 1) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#71 Evans (MTL)",
+          "after": "#76 Bolduc (MTL)"
+        }
+      ],
+      "before": {
+        "eventId": 474,
+        "period": 2,
+        "periodType": "REG",
+        "time": "01:39",
+        "type": "hit",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478133,
+            "name": "Evans",
+            "number": 71,
+            "team": "MTL"
+          },
+          {
+            "role": "hittee",
+            "id": 8475690,
+            "name": "Tanev",
+            "number": 8,
+            "team": "TOR"
+          }
+        ],
+        "coords": {
+          "x": 98,
+          "y": 1
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 474,
+        "period": 2,
+        "periodType": "REG",
+        "time": "01:39",
+        "type": "hit",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482737,
+            "name": "Bolduc",
+            "number": 76,
+            "team": "MTL"
+          },
+          {
+            "role": "hittee",
+            "id": 8475690,
+            "name": "Tanev",
+            "number": 8,
+            "team": "TOR"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 98,
+          "y": 1
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 722,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "15:46",
+      "type": "hit",
+      "title": "Changed · Hit (Hittee)",
+      "detail": "P2 15:46 · #72 Xhekaj (MTL) · (-41, 39) · 5 on 4",
+      "fields": [
+        {
+          "field": "player:hittee",
+          "label": "Hittee",
+          "before": "#86 Marchenko (TOR)",
+          "after": "#88 Nylander (TOR)"
+        }
+      ],
+      "before": {
+        "eventId": 722,
+        "period": 2,
+        "periodType": "REG",
+        "time": "15:46",
+        "type": "hit",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482964,
+            "name": "Xhekaj",
+            "number": 72,
+            "team": "MTL"
+          },
+          {
+            "role": "hittee",
+            "id": 8480893,
+            "name": "Marchenko",
+            "number": 86,
+            "team": "TOR"
+          }
+        ],
+        "coords": {
+          "x": -41,
+          "y": 39
+        },
+        "zone": "D",
+        "strength": "5 on 4"
+      },
+      "after": {
+        "eventId": 722,
+        "period": 2,
+        "periodType": "REG",
+        "time": "15:46",
+        "type": "hit",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8482964,
+            "name": "Xhekaj",
+            "number": 72,
+            "team": "MTL"
+          },
+          {
+            "role": "hittee",
+            "id": 8477939,
+            "name": "Nylander",
+            "number": 88,
+            "team": "TOR"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -41,
+          "y": 39
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 4"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

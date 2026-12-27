@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020610,
+  "scheduleId": null,
+  "date": "2026-12-26",
+  "away": "UTA",
+  "home": "LAK",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-27T06:59:47.088Z",
+  "baselineCapturedAtET": "Dec 27, 1:59 AM ET",
+  "morningCapturedAt": "2026-12-27T18:06:09.949Z",
+  "morningCapturedAtET": "Dec 27, 1:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}

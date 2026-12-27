@@ -1,0 +1,112 @@
+{
+  "gameId": 2026020601,
+  "scheduleId": "nhl-2026-12-26-601",
+  "date": "2026-12-26",
+  "away": "TBL",
+  "home": "FLA",
+  "role": "Central Scorer - Shot Attempts - Visitor",
+  "sample": false,
+  "baselineCapturedAt": "2026-12-27T06:59:46.873Z",
+  "baselineCapturedAtET": "Dec 27, 1:59 AM ET",
+  "morningCapturedAt": "2026-12-27T18:06:09.174Z",
+  "morningCapturedAtET": "Dec 27, 1:06 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Hit (Hitter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 172,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "05:20",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P1 05:20 · #19 Tkachuk (FLA) · (-90, 30) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#9 Bennett (FLA)",
+          "after": "#19 Tkachuk (FLA)"
+        }
+      ],
+      "before": {
+        "eventId": 172,
+        "period": 1,
+        "periodType": "REG",
+        "time": "05:20",
+        "type": "hit",
+        "team": "FLA",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8477935,
+            "name": "Bennett",
+            "number": 9,
+            "team": "FLA"
+          },
+          {
+            "role": "hittee",
+            "id": 8474151,
+            "name": "McDonagh",
+            "number": 27,
+            "team": "TBL"
+          }
+        ],
+        "coords": {
+          "x": -90,
+          "y": 30
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 172,
+        "period": 1,
+        "periodType": "REG",
+        "time": "05:20",
+        "type": "hit",
+        "team": "FLA",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8479314,
+            "name": "Tkachuk",
+            "number": 19,
+            "team": "FLA"
+          },
+          {
+            "role": "hittee",
+            "id": 8474151,
+            "name": "McDonagh",
+            "number": 27,
+            "team": "TBL"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -90,
+          "y": 30
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}
