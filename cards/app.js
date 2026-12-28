@@ -11,11 +11,30 @@ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const monthKey = () => today().slice(0, 7);
 const daysUntil = iso => { if (!iso) return 999; const a = new Date(today() + 'T00:00:00'), b = new Date(String(iso).slice(0, 10) + 'T00:00:00'); return Math.round((b - a) / 86400000); };
+const fmtDay = iso => { const d = new Date(String(iso).slice(0, 10) + 'T00:00:00'); return isNaN(d) ? String(iso || '') : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+const feeLabel = c => c.ftf ? '3% FTF' : 'No FTF';
+function flexFiveX(catId, Q = activeQuarter()) {
+  return (catId === 'groceries' && Q.grocery) || (catId === 'dining' && Q.dining) || (catId === 'streaming' && Q.streaming) || (catId === 'gas' && Q.gas) || (catId === 'lyft' && Q.transit);
+}
+function cardPill(id) {
+  const c = cardById(id) || CARDS[0];
+  return `<span class="cardpill ${c.id}">${esc(c.short === 'Sapphire' ? 'Sapphire Preferred' : c.short)}</span>`;
+}
 
 const QUARTERS = [
-  { id: '2026Q4', short: "Q4 '26", start: '2026-10-01', end: '2026-12-31', grocery: true, dining: true, streaming: false, gas: false, transit: false },
-  { id: '2027Q1', short: "Q1 '27", start: '2027-01-01', end: '2027-03-31', grocery: true, dining: false, streaming: true, gas: false, transit: false },
-  { id: '2027Q2', short: "Q2 '27", start: '2027-04-01', end: '2027-06-30', grocery: false, dining: false, streaming: false, gas: true, transit: true }
+  { id: '2026Q4', short: "Q4 '26", span: "Q4 '26 (Oct–Dec)", start: '2026-10-01', end: '2026-12-31', grocery: true, dining: true, streaming: false, gas: false, transit: false,
+    cats: 'Grocery Stores, Dining (stacks to 7X!), American Red Cross', next: "Next up · Q1 '27: Grocery Stores & Top Streaming" },
+  { id: '2027Q1', short: "Q1 '27", span: "Q1 '27 (Jan–Mar)", start: '2027-01-01', end: '2027-03-31', grocery: true, dining: false, streaming: true, gas: false, transit: false,
+    cats: 'Grocery Stores & Top Streaming', next: "Next up · Q2 '27: Gas Stations, EV Charging, Public Transit" },
+  { id: '2027Q2', short: "Q2 '27", span: "Q2 '27 (Apr–Jun)", start: '2027-04-01', end: '2027-06-30', grocery: false, dining: false, streaming: false, gas: true, transit: true,
+    cats: 'Gas Stations, EV Charging, Public Transit', next: 'Next up · watch Chase for the Q3 rotating list' }
+];
+const PERK_ROWS = [
+  { id: 'hotel', title: '$100 Chase Travel hotel credit', card: 'csp', note: 'Book a prepaid hotel in Chase Travel.', value: 100 },
+  { id: 'dashpass', title: 'DoorDash DashPass', card: 'csp', note: 'Turn on DashPass in the DoorDash app.', value: 120 },
+  { id: 'global', title: '$120 Global Entry / PreCheck', card: 'csp', note: 'Pay the application fee with Sapphire.', value: 120 },
+  { id: 'appletv', title: 'Free 1-year Apple TV', card: 'csp', note: 'Activate by Dec 31, 2026.', value: 156 },
+  { id: 'flexq', title: 'Activate Flex 5X this quarter', card: 'cff', note: 'Turn on the quarter in the Chase app.', value: 0 }
 ];
 const CATS = [
   { id: 'dining', name: 'Dining', ico: '🍽️' }, { id: 'groceries', name: 'Groceries', ico: '🛒' },
@@ -28,16 +47,16 @@ const CATS = [
 const CARDS = [
   { id: 'csp', name: 'Chase Sapphire Preferred', short: 'Sapphire', last4: '9165', fee: 95, ftf: false, chase: true,
     heads: ['5X Chase Travel', '5X Lyft', '3X Dining / Gas / Streaming'],
-    earn: [['Chase Travel', '5X'], ['Lyft through Sep 30, 2027', '5X'], ['Dining', '3X'], ['Gas & EV', '3X'], ['Vacation homes', '3X'], ['Streaming', '3X'], ['Online grocery', '3X'], ['Other travel', '2X'], ['Everything else', '1X']],
-    tips: ['Pool Freedom Flex and Unlimited points here for travel transfers.', 'Use the $100 Chase Travel hotel credit each anniversary year.'] },
+    earn: [['Chase Travel', '5X'], ['Lyft', '5X'], ['Dining', '3X'], ['Gas & EV', '3X'], ['Vacation homes', '3X'], ['Streaming', '3X'], ['Online grocery', '3X'], ['Other travel', '2X'], ['Everything else', '1X']],
+    tips: ['Pool Flex and Unlimited points here before transferring to travel partners.'] },
   { id: 'cff', name: 'Chase Freedom Flex', short: 'Freedom Flex', last4: '6239', fee: 0, ftf: false, chase: true,
     heads: ['5X rotating', '7X dining in Q4 2026', '3X drugstores'],
-    earn: [['Rotating 5X, $1,500/qtr', '5X'], ['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1X']],
-    tips: ['Activate each quarter. Q4 dining stacks to 7X.', 'Move Flex points to Sapphire Preferred before transferring.'] },
+    earn: [['Rotating 5X', '5X'], ['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1X']],
+    tips: ['Activate this quarter, then move Flex points onto Sapphire for transfers.'] },
   { id: 'cfu', name: 'Chase Freedom Unlimited', short: 'Freedom Unl.', last4: '0986', fee: 0, ftf: true, chase: true,
     heads: ['1.5X everything', '3X dining', '3X drugstores'],
     earn: [['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1.5X']],
-    tips: ['Best Chase card for uncategorized spend when you are not chasing Bilt.', 'Has a 3% foreign transaction fee.'] },
+    tips: ['Use this for everyday spend when you want Chase points, not cash.'] },
   { id: 'prime', name: 'Prime Visa', short: 'Prime Visa', last4: '7692', fee: 0, ftf: false, chase: true,
     heads: ['5% Amazon / Whole Foods', '2% gas & dining'],
     earn: [['Amazon, Prime Video, Whole Foods, Chase Travel', '5%'], ['Gas, restaurants, transit', '2%'], ['Everything else', '1%']],
@@ -68,7 +87,7 @@ const EXAMPLE = {
   earned: 1840, potential: 2460
 };
 
-const blank = () => ({ v: 2, chaseBilt: true, quarter: null, cat: 'dining', q: '', filter: 'all', openCard: 'csp', perkTab: 'perks', rent: 3110, biltSpend: 0, preview: false, perks: {}, dashMonths: {}, flexSpend: { '2026Q4': 0, '2027Q1': 0, '2027Q2': 0 } });
+const blank = () => ({ v: 2, chaseBilt: true, quarter: null, cat: 'dining', q: '', openCard: 'cff', perkTab: 'perks', insightSort: 'newest', rent: 3110, biltSpend: 0, preview: false, perks: {}, dashMonths: {}, flexSpend: { '2026Q4': 0, '2027Q1': 0, '2027Q2': 0 } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return Object.assign(blank(), s); } catch (e) { } return blank(); }
 let S = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -173,6 +192,8 @@ function openConnect() {
 function renderSwipe() {
   const Q = activeQuarter();
   const r = recommend(S.cat, S.q);
+  const showCap = (S.preview || Sync.preview || (Sync.data && Sync.data.cards && Sync.data.cards.length)) && r.cardId === 'cff' && flexFiveX(S.cat, Q);
+  const used = flexUsed();
   $('#v-swipe').innerHTML = `
     <div class="search"><input id="q" type="search" placeholder="Search a store or card" value="${esc(S.q)}"></div>
     <div class="seg" id="qseg">${QUARTERS.map(q => `<button data-q="${q.id}" class="${q.id === Q.id ? 'on' : ''}">${q.short}</button>`).join('')}</div>
@@ -185,6 +206,7 @@ function renderSwipe() {
         <div class="who">${esc(r.best)}</div>
         <div class="why">${esc(r.reason)}</div>
         <div class="pill">Runner-up · ${esc(r.runner)} · ${esc(r.runnerRate)}</div>
+        ${showCap ? `<div class="pill cap">5X cap: ${money(used)} / $1,500</div>` : ''}
       </div>
     </div>
     <button class="tog ${S.chaseBilt ? 'on' : ''}" id="biltog"><span>Chasing Bilt ${money(biltThresh())}/mo?</span><span class="sw"><i></i></span></button>`;
@@ -194,8 +216,14 @@ function renderSwipe() {
   $('#biltog').onclick = () => { S.chaseBilt = !S.chaseBilt; save(); renderSwipe(); };
 }
 
+function sortedInsights() {
+  const rows = liveInsights().slice();
+  if (S.insightSort === 'biggest') rows.sort((a, b) => (+b.extra_pts || 0) - (+a.extra_pts || 0) || String(b.date).localeCompare(String(a.date)));
+  else rows.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+b.extra_pts || 0) - (+a.extra_pts || 0));
+  return rows;
+}
 function scoreModel() {
-  const insights = liveInsights();
+  const insights = sortedInsights();
   const extra = insights.reduce((s, x) => s + (+x.extra_pts || 0), 0);
   const example = S.preview || Sync.preview || !(Sync.data && Sync.data.cards && Sync.data.cards.length);
   const earned = example && !(Sync.data && Sync.data.insights && Sync.data.insights.length && !S.preview) ? EXAMPLE.earned : Math.max(0, (liveCards().reduce((s, c) => s + (+c.month_spend || 0), 0) * 2) - extra);
@@ -240,8 +268,8 @@ function renderScore() {
       <div class="bar"><i class="${used >= 1500 ? 'amb' : ''}" style="width:${clamp(used / 15, 0, 100)}%"></i></div>
       <div class="tiny" style="margin-top:6px">${money(left)} left this quarter</div>
     </div>
-    <h2>Missed-points coach</h2>
-    <div class="card">${M.insights.length ? M.insights.map(x => `<div class="miss"><div><b>${esc(x.merchant)}</b><div class="tiny">${esc(x.date)} · ${money2(x.amount)}</div><div class="pill">${esc(x.used)} → ${esc(x.best)}</div><div class="tiny" style="margin-top:4px">${esc(x.note)}</div></div><span class="badge pts">+${pts(x.extra_pts)} pts</span></div>`).join('') : '<div class="sub">No missed swipes in the sheet yet.</div>'}</div>
+    <div class="sechead"><h2>Missed-points coach</h2><div class="sortpills"><button class="chip ${S.insightSort !== 'biggest' ? 'on' : ''}" data-sort="newest">Newest</button><button class="chip ${S.insightSort === 'biggest' ? 'on' : ''}" data-sort="biggest">Biggest</button></div></div>
+    <div class="card">${M.insights.length ? M.insights.map(x => `<div class="miss"><div><b>${esc(x.merchant)}</b><div class="tiny">${esc(fmtDay(x.date))} · ${money2(x.amount)}</div><div class="pill">${esc(x.used)} → ${esc(x.best)}</div><div class="tiny" style="margin-top:4px">${esc(x.note)}</div></div><span class="badge pts">+${pts(x.extra_pts)} pts</span></div>`).join('') : '<div class="sub">No missed swipes in the sheet yet.</div>'}</div>
     <h2>Live balances</h2>
     <div class="card">
       <div class="kv"><span>Chase cards owed</span><b>${money(chaseOwed)}</b></div>
@@ -254,6 +282,7 @@ function renderScore() {
     ${!connected ? `<button class="pri" id="connect" style="width:100%">Connect Live Sync</button>` : ''}`;
   if ($('#connect')) $('#connect').onclick = openConnect;
   $$('#v-score [data-upd]').forEach(b => b.onclick = () => updateManual(b.dataset.upd));
+  $$('#v-score [data-sort]').forEach(b => b.onclick = () => { S.insightSort = b.dataset.sort; save(); renderScore(); });
 }
 
 function updateManual(id) {
@@ -271,23 +300,20 @@ function updateManual(id) {
 }
 
 function renderCards() {
-  const f = S.filter;
-  const list = CARDS.filter(c => f === 'all' || (f === 'noftf' && !c.ftf) || (f === 'chase' && c.chase) || (f === 'nofee' && c.fee === 0));
-  const counts = { all: 6, noftf: CARDS.filter(c => !c.ftf).length, chase: CARDS.filter(c => c.chase).length, nofee: CARDS.filter(c => c.fee === 0).length };
-  $('#v-cards').innerHTML = `
-    <div class="chips">${[['all', `All (${counts.all})`], ['noftf', `No FTF (${counts.noftf})`], ['chase', `Chase (${counts.chase})`], ['nofee', `$0 Fee (${counts.nofee})`]].map(([id, l]) => `<button class="chip ${f === id ? 'on' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
-    <div class="wallet">${list.map(c => {
+  const Q = activeQuarter();
+  $('#v-cards').innerHTML = `<div class="wallet">${CARDS.map(c => {
       const row = liveRow(c.id) || {};
       const due = daysUntil(row.due_date);
       return `<div class="wcard ${S.openCard === c.id ? 'open' : ''}" data-card="${c.id}">
-        <div class="whead">${mini(c.id)}<div class="mid"><b>${esc(c.name)}</b><div class="tiny">${c.fee ? money(c.fee) + '/yr' : '$0 fee'} · ${c.ftf ? 'FTF 3%' : 'FTF None'}${row.balance != null && (Sync.data || S.preview) ? ' · ' + money(row.balance) : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}</div>
-        ${S.openCard === c.id ? `<div class="wbody">${c.heads.map(h => `<span class="pill">${esc(h)}</span>`).join(' ')}
-          ${row.due_date ? `<div class="tiny" style="margin-top:8px">Due ${esc(row.due_date)}</div>` : ''}
-          <h2>Earn</h2>${c.earn.map(([k, v]) => `<div class="earn"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
-          <h2>Points max</h2>${c.tips.map(t => `<div class="sub" style="margin:6px 0">${esc(t)}</div>`).join('')}</div>` : ''}
+        <div class="whead">${mini(c.id)}<div class="mid"><b>${esc(c.name)}</b><div class="tiny">${c.fee ? money(c.fee) + '/yr' : '$0 fee'} · ${feeLabel(c)}${row.balance != null && (Sync.data || S.preview) ? ' · ' + money(row.balance) : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}</div>
+        ${S.openCard === c.id ? `<div class="wbody">
+          ${c.id === 'cff' ? `<div class="rot"><b>${esc(Q.span)} 5X</b><div>${esc(Q.cats)}</div><div class="tiny">${esc(Q.next)}</div></div>` : ''}
+          ${row.due_date ? `<div class="tiny">Due ${esc(fmtDay(row.due_date))}</div>` : ''}
+          <div class="earngrid">${c.earn.map(([k, v]) => `<div class="earn"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+          <div class="sub tip">${esc(c.tips[0])}</div>
+        </div>` : ''}
       </div>`;
     }).join('')}</div>`;
-  $$('#v-cards .chip').forEach(b => b.onclick = () => { S.filter = b.dataset.f; save(); renderCards(); });
   $$('#v-cards .whead').forEach(h => h.onclick = () => { const id = h.parentElement.dataset.card; S.openCard = S.openCard === id ? '' : id; save(); renderCards(); });
 }
 
@@ -314,12 +340,18 @@ function renderPerks() {
   const appleDays = daysUntil('2026-12-31');
   const Q = activeQuarter();
   const mk = monthKey();
+  const claimed = PERK_ROWS.reduce((s, p) => s + (S.perks[p.id] ? p.value : 0), 0) + (S.dashMonths[mk] ? 10 : 0);
+  const total = 506;
   $('#v-perks').innerHTML = `
     <div class="seg" id="ptab"><button data-t="perks" class="on">Perks & Caps</button><button data-t="bilt">Bilt Rent Math</button></div>
     ${appleDays >= 0 && !S.perks.appletv ? `<div class="banner"><b>Apple TV · ${appleDays} day${appleDays === 1 ? '' : 's'} left.</b> Activate the Sapphire year by Dec 31, 2026.</div>` : ''}
+    <div class="card claim">
+      <div class="kv"><span>Value claimed</span><b>${money(claimed)} / ${money(total)} claimed</b></div>
+      <div class="bar"><i class="grn" style="width:${clamp(claimed / total * 100, 0, 100)}%"></i></div>
+    </div>
     <div class="card">
-      ${[['hotel', '$100 Chase Travel hotel credit', '$100'], ['dashpass', 'DoorDash DashPass', '$120'], ['global', '$120 Global Entry / PreCheck', '$120'], ['appletv', 'Free 1-year Apple TV', '$156'], ['flexq', 'Activate Flex 5X · ' + Q.short, '5X']].map(([id, t, a]) => `<div class="chk ${S.perks[id] ? 'in' : ''}" data-perk="${id}"><div class="mark">${S.perks[id] ? '✓' : ''}</div><div style="flex:1"><b>${esc(t)}</b></div><b>${a}</b></div>`).join('')}
-      <div class="chk ${S.dashMonths[mk] ? 'in' : ''}" id="dashmo"><div class="mark">${S.dashMonths[mk] ? '✓' : ''}</div><div style="flex:1"><b>$10 DoorDash promo · ${esc(mk)}</b><div class="tiny">Non-restaurant order</div></div><b>$10</b></div>
+      ${PERK_ROWS.map(p => `<div class="chk ${S.perks[p.id] ? 'in' : ''}" data-perk="${p.id}"><div class="mark">${S.perks[p.id] ? '✓' : ''}</div><div style="flex:1"><b>${esc(p.id === 'flexq' ? 'Activate Flex 5X · ' + Q.short : p.title)}</b><div class="perkmeta">${cardPill(p.card)}<span class="tiny">${esc(p.note)}</span></div></div><b>${p.value ? money(p.value) : '5X'}</b></div>`).join('')}
+      <div class="chk ${S.dashMonths[mk] ? 'in' : ''}" id="dashmo"><div class="mark">${S.dashMonths[mk] ? '✓' : ''}</div><div style="flex:1"><b>$10 DoorDash promo · ${esc(new Date(mk + '-01T00:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }))}</b><div class="perkmeta">${cardPill('csp')}<span class="tiny">Place a non-restaurant DoorDash order.</span></div></div><b>$10</b></div>
     </div>`;
   $$('#ptab button').forEach(b => b.onclick = () => { S.perkTab = b.dataset.t; save(); renderPerks(); });
   $$('#v-perks [data-perk]').forEach(el => el.onclick = () => { S.perks[el.dataset.perk] = !S.perks[el.dataset.perk]; persistPerk('perk_' + el.dataset.perk, S.perks[el.dataset.perk] ? '1' : '0'); renderPerks(); });
