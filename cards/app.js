@@ -1,6 +1,6 @@
-/* Swiped: Tyler's 6-card rewards and benefits tracker. All state stays in this browser. */
+/* Swiped v2: Points Max coach for Tyler's 6 cards. Sheet IDs and balances stay in this browser. */
 'use strict';
-const KEY = 'swiped_v1';
+const KEY = 'swiped_v2';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,153 +10,286 @@ const pts = n => Math.round(+n || 0).toLocaleString('en-US');
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const monthKey = () => today().slice(0, 7);
+const daysUntil = iso => { if (!iso) return 999; const a = new Date(today() + 'T00:00:00'), b = new Date(String(iso).slice(0, 10) + 'T00:00:00'); return Math.round((b - a) / 86400000); };
 
 const QUARTERS = [
-  { id: '2026Q4', label: 'Q4 2026', short: "Q4 '26", start: '2026-10-01', end: '2026-12-31', activateBy: '2026-12-31',
-    cats: 'Grocery stores (excl. Walmart/Target), Dining, American Red Cross',
-    grocery: true, dining: true, streaming: false, gas: false, transit: false },
-  { id: '2027Q1', label: 'Q1 2027', short: "Q1 '27", start: '2027-01-01', end: '2027-03-31', activateBy: '2027-03-14',
-    cats: 'Grocery stores (excl. Walmart/Target/clubs) & top streaming',
-    grocery: true, dining: false, streaming: true, gas: false, transit: false },
-  { id: '2027Q2', label: 'Q2 2027', short: "Q2 '27", start: '2027-04-01', end: '2027-06-30', activateBy: '2027-06-14',
-    cats: 'Gas, EV charging, public transit, rideshare, tolls, parking',
-    grocery: false, dining: false, streaming: false, gas: true, transit: true }
+  { id: '2026Q4', short: "Q4 '26", start: '2026-10-01', end: '2026-12-31', grocery: true, dining: true, streaming: false, gas: false, transit: false },
+  { id: '2027Q1', short: "Q1 '27", start: '2027-01-01', end: '2027-03-31', grocery: true, dining: false, streaming: true, gas: false, transit: false },
+  { id: '2027Q2', short: "Q2 '27", start: '2027-04-01', end: '2027-06-30', grocery: false, dining: false, streaming: false, gas: true, transit: true }
 ];
-
 const CATS = [
-  { id: 'groceries', name: 'Groceries', ico: '🛒', keys: 'grocery groceries supermarket kroger safeway albertsons publix heb wegmans aldi lidl trader joe instacart online grocery' },
-  { id: 'dining', name: 'Dining', ico: '🍽️', keys: 'dining restaurant restaurants takeout delivery doordash uber eats grubhub cafe coffee starbucks' },
-  { id: 'gas', name: 'Gas & EV', ico: '⛽', keys: 'gas gasoline fuel ev charging chargepoint tesla supercharger shell chevron bp exxon mobil' },
-  { id: 'amazon', name: 'Amazon / WF', ico: '📦', keys: 'amazon prime video whole foods wholefoods wf marketplace' },
-  { id: 'streaming', name: 'Streaming', ico: '📺', keys: 'streaming netflix hulu disney max hbo peacock paramount spotify youtube tv apple tv prime video apple music' },
-  { id: 'apple', name: 'Apple Pay', ico: '📱', keys: 'apple apple pay app store itunes icloud nike uber ace hardware hertz booking.com' },
-  { id: 'travel', name: 'Travel', ico: '✈️', keys: 'travel flight flights hotel hotels airline chase travel united delta american southwest marriott hilton' },
-  { id: 'airbnb', name: 'Airbnb / Vrbo', ico: '🏡', keys: 'airbnb vrbo vacation home vacation rental' },
-  { id: 'lyft', name: 'Lyft / Transit', ico: '🚕', keys: 'lyft uber transit subway bus train taxi rideshare ferry toll parking metro commuting' },
-  { id: 'drugstores', name: 'Drugstores', ico: '💊', keys: 'drugstore pharmacy cvs walgreens rite aid' },
-  { id: 'rent', name: 'Rent', ico: '🏠', keys: 'rent housing landlord apartment bilt' },
-  { id: 'other', name: 'Everything Else', ico: '💳', keys: 'other everything else walmart target costco warehouse club utilities insurance shopping' }
+  { id: 'dining', name: 'Dining', ico: '🍽️' }, { id: 'groceries', name: 'Groceries', ico: '🛒' },
+  { id: 'gas', name: 'Gas & EV', ico: '⛽' }, { id: 'amazon', name: 'Amazon', ico: '📦' },
+  { id: 'travel', name: 'Travel', ico: '✈️' }, { id: 'other', name: 'Everyday', ico: '💳' },
+  { id: 'drugstores', name: 'Drugstore', ico: '💊' }, { id: 'streaming', name: 'Streaming', ico: '📺' },
+  { id: 'apple', name: 'Apple Pay', ico: '📱' }, { id: 'lyft', name: 'Lyft', ico: '🚕' },
+  { id: 'rent', name: 'Rent', ico: '🏠' }, { id: 'airbnb', name: 'Airbnb', ico: '🏡' }
 ];
-
 const CARDS = [
-  {
-    id: 'csp', name: 'Chase Sapphire Preferred', short: 'Sapphire', fee: 95, ftf: 'None', color: '#7eb6ff', mark: 'CSP',
-    earn: [
-      ['Chase Travel', '5X'], ['Lyft (through Sep 30, 2027)', '5X'], ['Dining worldwide, takeout & delivery', '3X'],
-      ['Gas stations & EV charging', '3X'], ['Vacation homes (Airbnb, Vrbo)', '3X'], ['Top streaming', '3X'],
-      ['Online grocery (excl. Walmart/Target/clubs)', '3X'], ['All other travel', '2X'], ['Everything else', '1X']
-    ],
-    perks: [
-      '$100 Chase Travel hotel credit each anniversary year (raised from $50 in June 2026).',
-      '$120 Global Entry / TSA PreCheck / NEXUS credit every 4 years.',
-      'DoorDash DashPass + $10/mo non-restaurant DoorDash promo ($120/yr, through Dec 31, 2029).',
-      'Complimentary 1-year Apple TV — activate by Dec 31, 2026 ($156–$180 value).',
-      'Primary rental car CDW, trip cancellation/delay, baggage delay, emergency evacuation.',
-      'Unlocks Ultimate Rewards transfers for Freedom Flex & Freedom Unlimited. Hyatt transfers at 4:3 for accounts opened before June 15, 2026.'
-    ]
-  },
-  {
-    id: 'flex', name: 'Chase Freedom Flex', short: 'Freedom Flex', fee: 0, ftf: 'None', color: '#64d2ff', mark: 'FF',
-    earn: [
-      ['Rotating 5X categories (up to $1,500/qtr, activation required)', '5X'],
-      ['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1X']
-    ],
-    perks: [
-      'Cell phone protection up to $800/claim, $50 deductible, when you pay the cell bill on this card.',
-      'Pools into Chase Ultimate Rewards with Sapphire Preferred.',
-      'Q4 2026 dining stacks: 3X dining + 5X rotating = 7X.'
-    ]
-  },
-  {
-    id: 'cfu', name: 'Chase Freedom Unlimited', short: 'Freedom Unl.', fee: 0, ftf: 'Yes · 3%', color: '#5e5ce6', mark: 'FU',
-    earn: [
-      ['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1.5X']
-    ],
-    perks: ['Pools into Chase Ultimate Rewards with Sapphire Preferred.', 'Best no-fee Chase card for uncategorized spend when you are not chasing Bilt rent tiers.']
-  },
-  {
-    id: 'prime', name: 'Prime Visa', short: 'Prime Visa', fee: 0, ftf: 'None', color: '#ff9f0a', mark: 'PV',
-    earn: [
-      ['Amazon.com, Prime Video, Whole Foods, Chase Travel', '5%'],
-      ['Gas stations, restaurants, local transit/commuting', '2%'],
-      ['Everything else', '1%']
-    ],
-    perks: ['No annual fee with Prime. 100 points = $1.', 'No foreign transaction fees.']
-  },
-  {
-    id: 'bilt', name: 'Bilt Blue', short: 'Bilt Blue', fee: 0, ftf: 'None', color: '#30d158', mark: 'BB',
-    earn: [
-      ['Everyday spend', '1X'], ['Bilt Travel hotels', '3X'], ['Bilt Travel flights', '2X'],
-      ['Lyft (linked)', '3X'], ['Bilt Partner restaurants', 'up to 4X'], ['Rent (housing-only tiers)', 'up to 1.25X']
-    ],
-    perks: [
-      'Pay rent with no fee and earn Bilt points. Housing-only is the default calculator mode.',
-      'Flexible Bilt Cash: 4% Bilt Cash on everyday spend; $3 Bilt Cash unlocks 100 rent points, up to 1X.',
-      'Switches to Housing-only at the 2027 card anniversary unless you opt out in the Bilt app.'
-    ]
-  },
-  {
-    id: 'apple', name: 'Apple Card', short: 'Apple Card', fee: 0, ftf: 'None', color: '#d0d0d0', mark: 'AC',
-    earn: [
-      ['Apple (hardware, App Store, services) & select Apple Pay partners', '3%'],
-      ['Apple Pay everywhere else', '2%'],
-      ['Physical titanium card', '1%']
-    ],
-    perks: [
-      '0% APR Apple Card Monthly Installments on Apple gear.',
-      'Daily Cash paid daily. Optional Apple Savings (~3.50% APY).',
-      'Select 3% Apple Pay partners: Nike, Uber, ExxonMobil, Ace Hardware, ChargePoint, Hertz, Booking.com. Mastercard — Costco warehouses are Visa-only.'
-    ]
-  }
+  { id: 'csp', name: 'Chase Sapphire Preferred', short: 'Sapphire', last4: '9165', fee: 95, ftf: false, chase: true,
+    heads: ['5X Chase Travel', '5X Lyft', '3X Dining / Gas / Streaming'],
+    earn: [['Chase Travel', '5X'], ['Lyft through Sep 30, 2027', '5X'], ['Dining', '3X'], ['Gas & EV', '3X'], ['Vacation homes', '3X'], ['Streaming', '3X'], ['Online grocery', '3X'], ['Other travel', '2X'], ['Everything else', '1X']],
+    tips: ['Pool Freedom Flex and Unlimited points here for travel transfers.', 'Use the $100 Chase Travel hotel credit each anniversary year.'] },
+  { id: 'cff', name: 'Chase Freedom Flex', short: 'Freedom Flex', last4: '6239', fee: 0, ftf: false, chase: true,
+    heads: ['5X rotating', '7X dining in Q4 2026', '3X drugstores'],
+    earn: [['Rotating 5X, $1,500/qtr', '5X'], ['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1X']],
+    tips: ['Activate each quarter. Q4 dining stacks to 7X.', 'Move Flex points to Sapphire Preferred before transferring.'] },
+  { id: 'cfu', name: 'Chase Freedom Unlimited', short: 'Freedom Unl.', last4: '0986', fee: 0, ftf: true, chase: true,
+    heads: ['1.5X everything', '3X dining', '3X drugstores'],
+    earn: [['Chase Travel', '5X'], ['Dining', '3X'], ['Drugstores', '3X'], ['Everything else', '1.5X']],
+    tips: ['Best Chase card for uncategorized spend when you are not chasing Bilt.', 'Has a 3% foreign transaction fee.'] },
+  { id: 'prime', name: 'Prime Visa', short: 'Prime Visa', last4: '7692', fee: 0, ftf: false, chase: true,
+    heads: ['5% Amazon / Whole Foods', '2% gas & dining'],
+    earn: [['Amazon, Prime Video, Whole Foods, Chase Travel', '5%'], ['Gas, restaurants, transit', '2%'], ['Everything else', '1%']],
+    tips: ['Use this at Amazon and Whole Foods. 100 points = $1.'] },
+  { id: 'bilt', name: 'Bilt Blue', short: 'Bilt Blue', last4: '', fee: 0, ftf: false, chase: false,
+    heads: ['Rent points', '3X Bilt hotels', '3X Lyft'],
+    earn: [['Everyday', '1X'], ['Bilt Travel hotels', '3X'], ['Bilt Travel flights', '2X'], ['Lyft linked', '3X'], ['Partner dining', 'up to 4X']],
+    tips: ['Pay rent here. Housing-only tiers depend on everyday Bilt spend.'] },
+  { id: 'apple', name: 'Apple Card', short: 'Apple Card', last4: '', fee: 0, ftf: false, chase: false,
+    heads: ['3% Apple', '2% Apple Pay'],
+    earn: [['Apple & select Apple Pay partners', '3%'], ['Apple Pay elsewhere', '2%'], ['Titanium card', '1%']],
+    tips: ['Use Apple Pay for 2% Daily Cash. Costco warehouses are Visa-only.'] }
 ];
+const EXAMPLE = {
+  cards: [
+    { id: 'csp', balance: 420, month_spend: 610, available_credit: 9580, due_date: '2027-01-12', flex_5x_used: 0 },
+    { id: 'cff', balance: 180, month_spend: 540, available_credit: 4820, due_date: '2026-12-31', flex_5x_used: 860 },
+    { id: 'cfu', balance: 95, month_spend: 220, available_credit: 3905, due_date: '2027-01-08', flex_5x_used: 0 },
+    { id: 'prime', balance: 260, month_spend: 410, available_credit: 7740, due_date: '2027-01-15', flex_5x_used: 0 },
+    { id: 'bilt', balance: 3110, month_spend: 640, available_credit: 0, due_date: '2027-01-01', flex_5x_used: 0 },
+    { id: 'apple', balance: 88, month_spend: 190, available_credit: 0, due_date: '2026-12-31', flex_5x_used: 0 }
+  ],
+  insights: [
+    { date: '2026-12-26', merchant: 'Example Cafe', amount: 28, used: 'Freedom Unlimited', best: 'Freedom Flex', extra_pts: 154, note: 'Q4 dining is 7X on Flex.' },
+    { date: '2026-12-24', merchant: 'Sample Market', amount: 64, used: 'Apple Card', best: 'Freedom Flex', extra_pts: 192, note: 'Q4 grocery is 5X on Flex.' },
+    { date: '2026-12-22', merchant: 'Demo Rides', amount: 18, used: 'Prime Visa', best: 'Sapphire Preferred', extra_pts: 54, note: 'Lyft is 5X on Sapphire through Sep 2027.' }
+  ],
+  earned: 1840, potential: 2460
+};
 
-const blank = () => ({
-  v: 1,
-  chaseBilt: true,
-  quarter: null,
-  cat: 'dining',
-  q: '',
-  cardFilter: 'all',
-  openCard: 'csp',
-  rent: 3110,
-  biltSpend: 0,
-  flexSpend: { '2026Q4': 0, '2027Q1': 0, '2027Q2': 0 },
-  perks: {},
-  dashMonths: {},
-  biltMonths: {}
-});
-
-function load() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.v) return Object.assign(blank(), s, {
-      flexSpend: { ...blank().flexSpend, ...(s.flexSpend || {}) },
-      perks: s.perks || {},
-      dashMonths: s.dashMonths || {},
-      biltMonths: s.biltMonths || {}
-    });
-  } catch (e) { console.warn('load failed', e); }
-  return blank();
-}
+const blank = () => ({ v: 2, chaseBilt: true, quarter: null, cat: 'dining', q: '', filter: 'all', openCard: 'csp', perkTab: 'perks', rent: 3110, biltSpend: 0, preview: false, perks: {}, dashMonths: {}, flexSpend: { '2026Q4': 0, '2027Q1': 0, '2027Q2': 0 } });
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v) return Object.assign(blank(), s); } catch (e) { } return blank(); }
 let S = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const Sync = window.SwipedSync.SY;
 
-function detectedQuarter(d = today()) {
-  const hit = QUARTERS.find(q => d >= q.start && d <= q.end);
-  if (hit) return hit;
-  if (d < QUARTERS[0].start) return QUARTERS[0];
-  return QUARTERS[QUARTERS.length - 1];
+function detectedQuarter(d = today()) { return QUARTERS.find(q => d >= q.start && d <= q.end) || QUARTERS[0]; }
+function activeQuarter() { return QUARTERS.find(q => q.id === S.quarter) || detectedQuarter(); }
+function cardById(id) { return CARDS.find(c => c.id === id || (id === 'flex' && c.id === 'cff')); }
+function liveCards() {
+  if (Sync.data && Sync.data.cards && Sync.data.cards.length && !S.preview) return Sync.data.cards;
+  if (S.preview || Sync.preview) return EXAMPLE.cards;
+  return [];
 }
-function activeQuarter() {
-  return QUARTERS.find(q => q.id === S.quarter) || detectedQuarter();
+function liveInsights() {
+  if (Sync.data && Sync.data.insights && !S.preview) return Sync.data.insights;
+  if (S.preview || Sync.preview) return EXAMPLE.insights;
+  return [];
 }
-function daysUntil(iso) {
-  const a = new Date(today() + 'T00:00:00');
-  const b = new Date(iso + 'T00:00:00');
-  return Math.round((b - a) / 86400000);
+function liveRow(id) { return liveCards().find(c => c.id === id || (id === 'cff' && c.id === 'flex')); }
+function flexUsed() {
+  const row = liveRow('cff');
+  if (row && row.flex_5x_used) return row.flex_5x_used;
+  return +(S.flexSpend[activeQuarter().id] || 0);
 }
-function perkOn(id) { return !!S.perks[id]; }
-function setPerk(id, on) { S.perks[id] = !!on; save(); }
+function biltThresh() { return Math.round((+S.rent || 3110) * 0.25); }
+
+function rec(best, rate, runner, runnerRate, reason, cardId) { return { best, rate, runner, runnerRate, reason, cardId }; }
+function recommend(catId, query) {
+  const q = (query || '').toLowerCase().trim();
+  const Q = activeQuarter();
+  const chasing = !!S.chaseBilt && (+S.biltSpend || 0) < biltThresh();
+  if (/whole\s*foods|amazon|prime video/.test(q)) return rec('Prime Visa', '5%', 'Apple Card', '2%', 'Amazon, Prime Video, and Whole Foods pay 5%.', 'prime');
+  if (/netflix|hulu|spotify|disney/.test(q) || catId === 'streaming') {
+    if (Q.streaming) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', 'Q1 2027 Flex 5X covers top streaming.', 'cff');
+    return rec('Sapphire Preferred', '3X', 'Prime Visa', '5%', 'Sapphire 3X streaming. Prime Video is 5% on Prime Visa.', 'csp');
+  }
+  switch (catId) {
+    case 'groceries':
+      if (Q.grocery) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', Q.id === '2026Q4' ? 'Q4 Flex 5X grocery, up to $1,500.' : 'Q1 Flex 5X grocery. Activate by Mar 14.', 'cff');
+      return rec('Prime Visa', '5%', 'Sapphire Preferred', '3X', 'Whole Foods 5%. Online grocery Sapphire 3X.', 'prime');
+    case 'dining':
+      if (Q.dining) return rec('Freedom Flex', '7X', 'Sapphire Preferred', '3X', 'Q4 dining stacks: 3X + 5X rotating = 7X.', 'cff');
+      return rec('Sapphire Preferred', '3X', 'Bilt Blue', '4X', 'Chase cards earn 3X dining. Bilt partners can hit 4X.', 'csp');
+    case 'gas':
+      if (Q.gas) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', 'Q2 Flex 5X gas and EV charging.', 'cff');
+      return rec('Sapphire Preferred', '3X', 'Apple Card', '3%', 'Sapphire 3X gas and EV. Apple 3% at Exxon and ChargePoint.', 'csp');
+    case 'amazon':
+      return rec('Prime Visa', '5%', 'Apple Card', '2%', 'Amazon and Whole Foods are 5% on Prime Visa.', 'prime');
+    case 'travel':
+      return rec('Sapphire Preferred', '5X', 'Bilt Blue', '3X', 'Book in Chase Travel for 5X.', 'csp');
+    case 'airbnb':
+      return rec('Sapphire Preferred', '3X', 'Apple Card', '2%', 'Sapphire 3X vacation homes.', 'csp');
+    case 'apple':
+      return rec('Apple Card', '3%', 'Freedom Unlimited', '1.5X', '3% at Apple, 2% Apple Pay elsewhere.', 'apple');
+    case 'lyft':
+      if (Q.transit) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '5X', 'Q2 Flex 5X transit and rideshare.', 'cff');
+      return rec('Sapphire Preferred', '5X', 'Prime Visa', '2%', 'Sapphire 5X Lyft through Sep 30, 2027.', 'csp');
+    case 'drugstores':
+      return rec('Freedom Flex', '3X', 'Freedom Unlimited', '3X', 'Flex and Unlimited earn 3X at drugstores.', 'cff');
+    case 'rent':
+      return rec('Bilt Blue', 'Rent', '—', '—', 'Bilt Blue is the rent card.', 'bilt');
+    default:
+      if (chasing) return rec('Bilt Blue', '~3X', 'Apple Card', '2%', `Put everyday spend on Bilt until ${money(biltThresh())}.`, 'bilt');
+      return rec('Apple Card', '2%', 'Freedom Unlimited', '1.5X', 'Apple Pay 2%, or Unlimited 1.5X for Chase points.', 'apple');
+  }
+}
+
+function mini(id) {
+  const c = cardById(id) || CARDS[0];
+  return `<div class="mini ${c.id}" data-last="${esc(c.last4 || c.short.slice(0, 2))}"></div>`;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hide'), 2200); }
+
+function renderSync() {
+  const pill = $('#syncpill'), lab = $('#synclab');
+  pill.className = 'syncpill';
+  if (Sync.status === 'ok') { pill.classList.add('ok'); lab.textContent = 'Synced'; }
+  else if (Sync.status === 'syncing') { pill.classList.add('syncing'); lab.textContent = 'Syncing'; }
+  else if (Sync.status === 'offline' || Sync.status === 'cached') { lab.textContent = 'Offline'; }
+  else if (Sync.status === 'error' || Sync.status === 'signin') { pill.classList.add(Sync.status === 'error' ? 'err' : 'signin'); lab.textContent = 'Reconnect'; }
+  else lab.textContent = 'Connect Sync';
+}
+
+function openConnect() {
+  const pre = window.SwipedSync.recoverSheetId();
+  $('#scrim').classList.remove('hide'); $('#sheet').classList.remove('hide');
+  $('#sheet').innerHTML = `<h3>Connect Live Sync</h3>
+    <div class="sub">Uses the same private Google Sheet as Stacked. 1-tap Google Sign-In. The sheet ID stays on this device.</div>
+    <label class="tiny" style="display:block;margin:12px 0 6px">Stacked sheet link or ID</label>
+    <input id="sid" placeholder="Paste the Google Sheet URL" value="${pre ? 'Saved on this device' : ''}" ${pre ? 'data-pre="1"' : ''}>
+    <button class="pri" id="go" style="width:100%;margin-top:12px">Connect with Google</button>
+    <button id="cancel" style="width:100%;margin-top:8px">Cancel</button>`;
+  const close = () => { $('#scrim').classList.add('hide'); $('#sheet').classList.add('hide'); };
+  $('#cancel').onclick = close; $('#scrim').onclick = close;
+  $('#go').onclick = async () => {
+    const raw = $('#sid').dataset.pre ? pre : $('#sid').value;
+    try { await window.SwipedSync.loadGis(); await window.SwipedSync.connectSheet(raw); close(); toast('Live sync connected'); render(); }
+    catch (e) { toast(e.message); }
+  };
+}
+
+function renderSwipe() {
+  const Q = activeQuarter();
+  const r = recommend(S.cat, S.q);
+  $('#v-swipe').innerHTML = `
+    <div class="search"><input id="q" type="search" placeholder="Search a store or card" value="${esc(S.q)}"></div>
+    <div class="seg" id="qseg">${QUARTERS.map(q => `<button data-q="${q.id}" class="${q.id === Q.id ? 'on' : ''}">${q.short}</button>`).join('')}</div>
+    <div class="cgrid">${CATS.map(c => `<button class="cbtn ${c.id === S.cat ? 'on' : ''}" data-cat="${c.id}"><span class="ico">${c.ico}</span>${esc(c.name)}</button>`).join('')}</div>
+    <h2>Best card</h2>
+    <div class="card hero">
+      ${mini(r.cardId)}
+      <div>
+        <div class="mult">${esc(r.rate)}</div>
+        <div class="who">${esc(r.best)}</div>
+        <div class="why">${esc(r.reason)}</div>
+        <div class="pill">Runner-up · ${esc(r.runner)} · ${esc(r.runnerRate)}</div>
+      </div>
+    </div>
+    <button class="tog ${S.chaseBilt ? 'on' : ''}" id="biltog"><span>Chasing Bilt ${money(biltThresh())}/mo?</span><span class="sw"><i></i></span></button>`;
+  $('#q').oninput = e => { S.q = e.target.value; save(); renderSwipe(); const el = $('#q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+  $$('#qseg button').forEach(b => b.onclick = () => { S.quarter = b.dataset.q; save(); render(); });
+  $$('#v-swipe .cbtn').forEach(b => b.onclick = () => { S.cat = b.dataset.cat; S.q = ''; save(); renderSwipe(); });
+  $('#biltog').onclick = () => { S.chaseBilt = !S.chaseBilt; save(); renderSwipe(); };
+}
+
+function scoreModel() {
+  const insights = liveInsights();
+  const extra = insights.reduce((s, x) => s + (+x.extra_pts || 0), 0);
+  const example = S.preview || Sync.preview || !(Sync.data && Sync.data.cards && Sync.data.cards.length);
+  const earned = example && !(Sync.data && Sync.data.insights && Sync.data.insights.length && !S.preview) ? EXAMPLE.earned : Math.max(0, (liveCards().reduce((s, c) => s + (+c.month_spend || 0), 0) * 2) - extra);
+  const potential = earned + extra;
+  const pct = potential ? Math.round(earned / potential * 100) : 0;
+  return { insights, extra, earned, potential, pct, example: !!(S.preview || Sync.preview) };
+}
+
+function renderScore() {
+  const connected = !!(Sync.sheetId && (Sync.status === 'ok' || Sync.status === 'cached' || Sync.status === 'offline' || (Sync.data && Sync.data.cards)));
+  if (!connected && !S.preview) {
+    $('#v-score').innerHTML = `
+      <div class="card">
+        <h2 style="margin-top:0">Points Max Coach</h2>
+        <div class="xl">Connect Live Sync</div>
+        <div class="sub" style="margin:8px 0 12px">Reads SwipedCards and SwipedInsights from the same private Google Sheet as Stacked. 1-tap Google Sign-In. Nothing personal is stored in this public app.</div>
+        <button class="pri" id="connect" style="width:100%">Connect Live Sync</button>
+        <button class="tog" id="prev" style="margin-top:10px"><span>Preview example</span><span class="badge ex">Example Data</span></button>
+      </div>`;
+    $('#connect').onclick = openConnect;
+    $('#prev').onclick = () => { S.preview = true; save(); renderScore(); };
+    return;
+  }
+  const M = scoreModel();
+  const used = flexUsed(), left = Math.max(0, 1500 - used);
+  const cards = liveCards();
+  const chaseOwed = cards.filter(c => ['csp', 'cff', 'cfu', 'prime', 'flex'].includes(c.id)).reduce((s, c) => s + (+c.balance || 0), 0);
+  const circ = 2 * Math.PI * 42;
+  $('#v-score').innerHTML = `
+    ${M.example ? `<div class="badge ex" style="margin-bottom:8px">Example Data</div>` : ''}
+    <div class="card scorehero">
+      <div class="ringwrap"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="42" fill="none" stroke="#222" stroke-width="10"/><circle cx="54" cy="54" r="42" fill="none" stroke="#30d158" stroke-width="10" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - M.pct / 100)}" stroke-linecap="round"/></svg><div class="pct">${M.pct}%</div></div>
+      <div>
+        <div class="tiny">POINTS MAXED</div>
+        <div class="xl">${pts(M.earned)}</div>
+        <div class="sub">of ${pts(M.potential)} possible</div>
+        <div class="call">+${pts(M.extra)} extra pts possible</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kv"><span>Freedom Flex 5X cap</span><b>${money(used)} / $1,500</b></div>
+      <div class="bar"><i class="${used >= 1500 ? 'amb' : ''}" style="width:${clamp(used / 15, 0, 100)}%"></i></div>
+      <div class="tiny" style="margin-top:6px">${money(left)} left this quarter</div>
+    </div>
+    <h2>Missed-points coach</h2>
+    <div class="card">${M.insights.length ? M.insights.map(x => `<div class="miss"><div><b>${esc(x.merchant)}</b><div class="tiny">${esc(x.date)} · ${money2(x.amount)}</div><div class="pill">${esc(x.used)} → ${esc(x.best)}</div><div class="tiny" style="margin-top:4px">${esc(x.note)}</div></div><span class="badge pts">+${pts(x.extra_pts)} pts</span></div>`).join('') : '<div class="sub">No missed swipes in the sheet yet.</div>'}</div>
+    <h2>Live balances</h2>
+    <div class="card">
+      <div class="kv"><span>Chase cards owed</span><b>${money(chaseOwed)}</b></div>
+      ${CARDS.map(c => {
+        const row = cards.find(x => x.id === c.id) || {};
+        const due = daysUntil(row.due_date);
+        return `<div class="rowc">${mini(c.id)}<div class="mid"><b>${esc(c.short)}</b><div class="tiny">${money(row.balance || 0)} owed · ${money(row.month_spend || 0)} this month${row.available_credit ? ' · ' + money(row.available_credit) + ' open' : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}${(c.id === 'bilt' || c.id === 'apple') ? `<button class="chip" data-upd="${c.id}">Update spend</button>` : ''}</div>`;
+      }).join('')}
+    </div>
+    ${!connected ? `<button class="pri" id="connect" style="width:100%">Connect Live Sync</button>` : ''}`;
+  if ($('#connect')) $('#connect').onclick = openConnect;
+  $$('#v-score [data-upd]').forEach(b => b.onclick = () => updateManual(b.dataset.upd));
+}
+
+function updateManual(id) {
+  const row = liveRow(id) || {};
+  const bal = prompt((id === 'bilt' ? 'Bilt Blue' : 'Apple Card') + ' balance', row.balance || 0);
+  if (bal == null) return;
+  const spend = prompt('Month spend', row.month_spend || 0);
+  if (spend == null) return;
+  const balance = Math.max(0, +bal || 0), month_spend = Math.max(0, +spend || 0);
+  if (S.preview || !Sync.sheetId) {
+    toast('Connect Live Sync to save this to your sheet');
+    return;
+  }
+  window.SwipedSync.writeManualCard(id, balance, month_spend).then(() => window.SwipedSync.syncSwiped()).then(() => toast('Saved')).catch(e => toast(e.message));
+}
+
+function renderCards() {
+  const f = S.filter;
+  const list = CARDS.filter(c => f === 'all' || (f === 'noftf' && !c.ftf) || (f === 'chase' && c.chase) || (f === 'nofee' && c.fee === 0));
+  const counts = { all: 6, noftf: CARDS.filter(c => !c.ftf).length, chase: CARDS.filter(c => c.chase).length, nofee: CARDS.filter(c => c.fee === 0).length };
+  $('#v-cards').innerHTML = `
+    <div class="chips">${[['all', `All (${counts.all})`], ['noftf', `No FTF (${counts.noftf})`], ['chase', `Chase (${counts.chase})`], ['nofee', `$0 Fee (${counts.nofee})`]].map(([id, l]) => `<button class="chip ${f === id ? 'on' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
+    <div class="wallet">${list.map(c => {
+      const row = liveRow(c.id) || {};
+      const due = daysUntil(row.due_date);
+      return `<div class="wcard ${S.openCard === c.id ? 'open' : ''}" data-card="${c.id}">
+        <div class="whead">${mini(c.id)}<div class="mid"><b>${esc(c.name)}</b><div class="tiny">${c.fee ? money(c.fee) + '/yr' : '$0 fee'} · ${c.ftf ? 'FTF 3%' : 'FTF None'}${row.balance != null && (Sync.data || S.preview) ? ' · ' + money(row.balance) : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}</div>
+        ${S.openCard === c.id ? `<div class="wbody">${c.heads.map(h => `<span class="pill">${esc(h)}</span>`).join(' ')}
+          ${row.due_date ? `<div class="tiny" style="margin-top:8px">Due ${esc(row.due_date)}</div>` : ''}
+          <h2>Earn</h2>${c.earn.map(([k, v]) => `<div class="earn"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
+          <h2>Points max</h2>${c.tips.map(t => `<div class="sub" style="margin:6px 0">${esc(t)}</div>`).join('')}</div>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+  $$('#v-cards .chip').forEach(b => b.onclick = () => { S.filter = b.dataset.f; save(); renderCards(); });
+  $$('#v-cards .whead').forEach(h => h.onclick = () => { const id = h.parentElement.dataset.card; S.openCard = S.openCard === id ? '' : id; save(); renderCards(); });
+}
 
 function housingRentPts(spend, rent) {
   if (rent <= 0) return 0;
@@ -164,335 +297,96 @@ function housingRentPts(spend, rent) {
   if (pct < 0.25) return 250;
   if (pct < 0.50) return Math.round(0.5 * rent);
   if (pct < 0.75) return Math.round(0.75 * rent);
-  if (pct < 1.00) return Math.round(1.0 * rent);
+  if (pct < 1) return Math.round(rent);
   return Math.round(1.25 * rent);
 }
-function flexRentPts(spend, rent) {
-  const cash = spend * 0.04;
-  return Math.min(rent, cash / 3 * 100);
-}
-function biltThreshold(rent) { return Math.round(rent * 0.25); }
+function flexRentPts(spend, rent) { return Math.min(rent, spend * 0.04 / 3 * 100); }
 
-function rec(best, rate, runner, runnerRate, reason) {
-  return { best, rate, runner, runnerRate, reason };
-}
-
-function recommend(catId, query) {
-  const q = (query || '').toLowerCase().trim();
-  const Q = activeQuarter();
-  const rent = +S.rent || 3110;
-  const thresh = biltThreshold(rent);
-  const biltMo = +(S.biltMonths[monthKey()] ?? S.biltSpend) || 0;
-  const chasing = !!S.chaseBilt && biltMo < thresh;
-
-  if (q) {
-    if (/whole\s*foods|\bwf\b/.test(q)) return rec('Prime Visa', '5%', 'Freedom Flex', Q.grocery ? '5X' : '1X', 'Whole Foods codes as 5% on Prime Visa. Flex 5X grocery excludes warehouse-style Whole Foods in some quarters — Prime is the sure 5%.');
-    if (/prime video/.test(q)) return rec('Prime Visa', '5%', 'Sapphire Preferred', '3X', 'Prime Video is 5% on Prime Visa, better cash than Sapphire 3X streaming.');
-    if (/apple tv|apple music|app store|icloud|apple\.com/.test(q)) return rec('Apple Card', '3%', 'Sapphire Preferred', '3X', 'Apple hardware, App Store, and Apple services pay 3% Daily Cash.');
-    if (/walmart|target/.test(q)) return rec(S.chaseBilt && chasing ? 'Bilt Blue' : 'Apple Card', S.chaseBilt && chasing ? '1X + rent' : '2%', 'Freedom Unlimited', '1.5X', 'Walmart and Target do not count as grocery on Chase. Use Apple Pay 2%, or Bilt if you are still short of the rent tier.');
-    if (/costco|sam'?s club|bj'?s/.test(q)) return rec('Freedom Unlimited', '1.5X', 'Freedom Flex', Q.grocery ? '1X' : '1X', 'Warehouse clubs are excluded from Chase grocery bonuses. Costco US warehouses take Visa, not Apple Card.');
-    if (/\bcvs\b|walgreens|rite aid|pharmacy/.test(q)) return recommend('drugstores');
-    if (/airbnb|vrbo/.test(q)) return recommend('airbnb');
-    if (/\blyft\b/.test(q)) return rec('Sapphire Preferred', '5X', 'Bilt Blue', '3X', 'Sapphire Preferred earns 5X on Lyft through Sep 30, 2027. Link Lyft on Bilt for 3X if you are putting the ride there.');
-    if (/\buber\b/.test(q) && !/eats/.test(q)) return rec(Q.transit ? 'Freedom Flex' : 'Apple Card', Q.transit ? '5X' : '3%', 'Prime Visa', '2%', Q.transit ? 'Q2 2027 Flex 5X includes rideshares. Activate the quarter first.' : 'Uber is a 3% Apple Pay partner. Prime Visa pays 2% on local transit/commuting.');
-    if (/exxon|mobil/.test(q)) return rec(Q.gas ? 'Freedom Flex' : 'Sapphire Preferred', Q.gas ? '5X' : '3X', 'Apple Card', '3%', 'ExxonMobil is a 3% Apple Pay partner. Chase still wins on points: Flex 5X in Q2, otherwise Sapphire 3X gas.');
-    if (/chargepoint/.test(q)) return rec(Q.gas ? 'Freedom Flex' : 'Sapphire Preferred', Q.gas ? '5X' : '3X', 'Apple Card', '3%', 'ChargePoint is 3% with Apple Card. Sapphire 3X EV (or Flex 5X in Q2) is the points play.');
-    if (/netflix|hulu|disney|spotify|youtube|hbo|\bmax\b|peacock|paramount/.test(q)) return recommend('streaming');
-    if (/doordash/.test(q)) return rec(Q.dining ? 'Freedom Flex' : 'Sapphire Preferred', Q.dining ? '7X' : '3X', 'Freedom Unlimited', '3X', 'DoorDash restaurant orders code as dining. Use the Sapphire $10/mo non-restaurant promo in Perks.');
-    if (/chase travel/.test(q)) return rec('Sapphire Preferred', '5X', 'Prime Visa', '5%', 'Any Chase card earns 5X in the Chase Travel portal; Sapphire is the one that unlocks transfers. Prime Visa also pays 5% there.');
-    if (/\brent\b/.test(q)) return recommend('rent');
+async function persistPerk(key, value) {
+  save();
+  if (Sync.sheetId && window.SwipedSync.hasToken()) {
+    try { await window.SwipedSync.writeState({ [key]: value }); } catch (e) { toast(e.message); }
   }
-
-  switch (catId) {
-    case 'groceries':
-      if (Q.grocery) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', Q.id === '2026Q4'
-        ? 'Q4 2026 Flex 5X grocery (excl. Walmart/Target), up to $1,500. Sapphire 3X is the online-grocery backup.'
-        : 'Q1 2027 Flex 5X grocery (excl. Walmart/Target/clubs). Activate by Mar 14, 2027.');
-      return rec('Prime Visa', '5% WF', 'Sapphire Preferred', '3X', 'Q2 has no Flex grocery bonus. Whole Foods → Prime 5%. Online grocery → Sapphire 3X. Other stores → Apple Pay 2%.');
-    case 'dining':
-      if (Q.dining) return rec('Freedom Flex', '7X', 'Sapphire Preferred', '3X', 'Q4 2026 dining stacks: Flex 3X dining + 5X rotating = 7X, inside the $1,500 quarterly cap.');
-      return rec('Sapphire Preferred', '3X', 'Bilt Blue', 'up to 4X', 'Sapphire, Flex, and Unlimited all earn 3X dining. Bilt Partner restaurants can hit 4X if you use Bilt Dining.');
-    case 'gas':
-      if (Q.gas) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', 'Q2 2027 Flex 5X covers gas stations and EV charging, up to $1,500. Activate the quarter first.');
-      return rec('Sapphire Preferred', '3X', 'Apple Card', '3%', 'Sapphire Preferred added 3X gas and EV charging in June 2026. Apple Card is 3% at ExxonMobil and ChargePoint.');
-    case 'amazon':
-      return rec('Prime Visa', '5%', 'Apple Card', '2%', 'Amazon.com, Prime Video, and Whole Foods are 5% on Prime Visa (100 pts = $1).');
-    case 'streaming':
-      if (Q.streaming) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '3X', 'Q1 2027 Flex 5X includes Netflix, Hulu, Disney+, Max, Spotify, YouTube Premium, and the rest of Chase’s streaming list.');
-      return rec('Sapphire Preferred', '3X', 'Prime Visa', '5%', 'Sapphire 3X covers top streaming. Prime Video is 5% on Prime Visa; Apple TV/Music is 3% on Apple Card.');
-    case 'apple':
-      return rec('Apple Card', '3% / 2%', 'Freedom Unlimited', '1.5X', 'Apple Card pays 3% at Apple and select Apple Pay partners, 2% with Apple Pay everywhere else, 1% on the titanium card.');
-    case 'travel':
-      return rec('Sapphire Preferred', '5X', 'Bilt Blue', '3X / 2X', 'Book flights and hotels in Chase Travel for 5X. Direct Bilt Travel is 3X hotels and 2X flights. Other travel on Sapphire is 2X.');
-    case 'airbnb':
-      return rec('Sapphire Preferred', '3X', 'Apple Card', '2%', 'Sapphire Preferred added 3X vacation homes (Airbnb, Vrbo, and similar) in June 2026.');
-    case 'lyft':
-      if (Q.transit) return rec('Freedom Flex', '5X', 'Sapphire Preferred', '5X Lyft', 'Q2 2027 Flex 5X covers transit, taxis, rideshares, tolls, and parking. Sapphire still pays 5X on Lyft through Sep 30, 2027.');
-      return rec('Sapphire Preferred', '5X Lyft', 'Prime Visa', '2%', 'Sapphire 5X Lyft through Sep 30, 2027. For trains, buses, and commuting, Prime Visa pays 2%. Bilt pays 3X on linked Lyft.');
-    case 'drugstores':
-      return rec('Freedom Flex', '3X', 'Freedom Unlimited', '3X', 'Flex and Unlimited both earn 3X at drugstores. Sapphire Preferred is only 1X here — leave it in the drawer.');
-    case 'rent':
-      return rec('Bilt Blue', 'rent pts', '—', '—', 'Bilt Blue is the rent card. Housing-only tiers depend on everyday Bilt spend vs rent. Open Bilt Math to compare.');
-    case 'other':
-    default:
-      if (S.chaseBilt && chasing) {
-        const left = Math.max(0, thresh - biltMo);
-        return rec('Bilt Blue', '~3X eff.', 'Apple Card', '2%', `Chasing Bilt: put everyday spend on Bilt Blue until ${money(thresh)} this month (${money(left)} to go). Then Apple Pay 2% or Freedom Unlimited 1.5X.`);
-      }
-      if (S.chaseBilt && !chasing) {
-        return rec('Apple Card', '2%', 'Freedom Unlimited', '1.5X', `Bilt ${money(thresh)} tier is already covered this month. Use Apple Pay 2%, or Freedom Unlimited 1.5X when you want Chase points.`);
-      }
-      return rec('Apple Card', '2%', 'Freedom Unlimited', '1.5X', 'Not chasing Bilt rent tiers. Apple Pay 2% Daily Cash, or Freedom Unlimited 1.5X if you want Ultimate Rewards.');
-  }
-}
-
-function searchHits(q) {
-  q = q.toLowerCase().trim();
-  if (!q) return [];
-  const hits = [];
-  for (const c of CATS) {
-    if (c.name.toLowerCase().includes(q) || c.keys.includes(q) || c.id.includes(q)) hits.push({ type: 'cat', id: c.id, title: c.name, sub: 'Category' });
-  }
-  for (const card of CARDS) {
-    if (card.name.toLowerCase().includes(q) || card.short.toLowerCase().includes(q)) hits.push({ type: 'card', id: card.id, title: card.name, sub: 'Card' });
-    for (const [label, rate] of card.earn) {
-      if (label.toLowerCase().includes(q)) hits.push({ type: 'earn', id: card.id, title: card.short + ' · ' + rate, sub: label });
-    }
-  }
-  return hits.slice(0, 8);
-}
-
-function annualCaptured() {
-  let got = 0, max = 0;
-  const add = (id, val) => { max += val; if (perkOn(id)) got += val; };
-  add('hotel', 100);
-  add('dashpass', 120);
-  add('global', 120);
-  add('appletv', 156);
-  const months = Object.values(S.dashMonths).filter(Boolean).length;
-  got += Math.min(12, months) * 10;
-  max += 120;
-  return { got, max, left: Math.max(0, max - got) };
-}
-
-function renderSwipe() {
-  const Q = activeQuarter();
-  const detected = detectedQuarter();
-  const cat = CATS.find(c => c.id === S.cat) || CATS[0];
-  const r = recommend(S.cat, S.q);
-  const hits = searchHits(S.q);
-  const thresh = biltThreshold(+S.rent || 3110);
-  const biltMo = +(S.biltMonths[monthKey()] ?? S.biltSpend) || 0;
-  $('#v-swipe').innerHTML = `
-    <div class="search"><input id="q" type="search" placeholder="Search a store, category, or card" value="${esc(S.q)}" autocomplete="off"></div>
-    ${hits.length ? `<div class="card">${hits.map(h => `<div class="hit" data-hit="${esc(h.type)}" data-id="${esc(h.id)}"><div><b>${esc(h.title)}</b><div class="tiny">${esc(h.sub)}</div></div><span class="chev">›</span></div>`).join('')}</div>` : ''}
-    <div class="seg" id="qseg">${QUARTERS.map(q => `<button data-q="${q.id}" class="${q.id === Q.id ? 'on' : ''}">${q.short}</button>`).join('')}</div>
-    <div class="sub qnote">${Q.id === detected.id ? 'Current quarter · ' : 'Previewing · '}${esc(Q.cats)}</div>
-    <button class="tog ${S.chaseBilt ? 'on' : ''}" id="biltog"><span>Chasing Bilt ${money(thresh)}/mo?</span><span class="sw"><i></i></span></button>
-    <h2>Where are you paying?</h2>
-    <div class="cgrid">${CATS.map(c => `<button class="cbtn ${c.id === S.cat ? 'on' : ''}" data-cat="${c.id}"><span class="ico">${c.ico}</span>${esc(c.name)}</button>`).join('')}</div>
-    <h2>Best card</h2>
-    <div class="card pick hero">
-      <div class="eyebrow">${esc(S.q.trim() ? 'Search · ' + S.q.trim() : cat.name)}</div>
-      <div class="xl">${esc(r.best)}</div>
-      <div class="rate">${esc(r.rate)}</div>
-      <div class="sub" style="margin-top:6px">${esc(r.reason)}</div>
-      <div class="runner">
-        <div class="who">Runner-up · ${esc(r.runner)} · ${esc(r.runnerRate)}</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="kv"><span>Freedom Flex cap</span><b>${money(S.flexSpend[Q.id] || 0)} / $1,500</b></div>
-      <div class="bar"><i style="width:${clamp((S.flexSpend[Q.id] || 0) / 1500 * 100, 0, 100)}%"></i></div>
-      <div class="kv" style="margin-top:8px"><span>Bilt spend this month</span><b>${money(biltMo)} / ${money(thresh)}</b></div>
-      <div class="bar"><i class="${biltMo >= thresh ? 'grn' : ''}" style="width:${clamp(biltMo / thresh * 100, 0, 100)}%"></i></div>
-    </div>
-    <div class="tiny foot">Swiped · a sibling of Clocked &amp; Stacked · rules verified Dec 2026</div>`;
-  $('#q').oninput = e => { S.q = e.target.value; save(); renderSwipe(); const el = $('#q'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
-  $$('#qseg button').forEach(b => b.onclick = () => { S.quarter = b.dataset.q; save(); render(); });
-  $('#biltog').onclick = () => { S.chaseBilt = !S.chaseBilt; save(); renderSwipe(); };
-  $$('#v-swipe .cbtn').forEach(b => b.onclick = () => { S.cat = b.dataset.cat; S.q = ''; save(); renderSwipe(); });
-  $$('#v-swipe .hit').forEach(h => h.onclick = () => {
-    if (h.dataset.hit === 'cat') { S.cat = h.dataset.id; S.q = ''; }
-    else { S.openCard = h.dataset.id; S.q = ''; save(); show('cards'); return; }
-    save(); renderSwipe();
-  });
-}
-
-function renderCards() {
-  const f = S.cardFilter;
-  const list = CARDS.filter(c => f === 'all' || (f === 'chase' && ['csp', 'flex', 'cfu'].includes(c.id)) || (f === 'nofee' && c.fee === 0) || (f === 'noftf' && c.ftf === 'None'));
-  $('#v-cards').innerHTML = `
-    <div class="chips">${[['all', 'All'], ['chase', 'Chase'], ['nofee', 'No annual fee'], ['noftf', 'No FTF']].map(([id, l]) => `<button class="chip ${f === id ? 'on' : ''}" data-f="${id}">${l}</button>`).join('')}</div>
-    <div class="lineup">${list.map(c => `
-      <div class="pcard ${S.openCard === c.id ? 'open' : ''}" data-card="${c.id}">
-        <div class="phead">
-          <div class="badge" style="background:${c.color}">${c.mark}</div>
-          <div class="mid"><b>${esc(c.name)}</b><small>${c.fee ? money(c.fee) + '/yr' : '$0/yr'} · FTF ${esc(c.ftf)}</small></div>
-          <span class="chev">›</span>
-        </div>
-        ${S.openCard === c.id ? `<div class="pbody">
-          <h2>Earn</h2>
-          ${c.earn.map(([k, v]) => `<div class="earn"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
-          <h2>Worth using</h2>
-          ${c.perks.map(p => `<div class="perk">${esc(p)}</div>`).join('')}
-        </div>` : ''}
-      </div>`).join('')}</div>
-    <div class="tiny foot">Annual fees: Sapphire Preferred $95. The other five are $0.</div>`;
-  $$('#v-cards .chip').forEach(b => b.onclick = () => { S.cardFilter = b.dataset.f; save(); renderCards(); });
-  $$('#v-cards .phead').forEach(h => h.onclick = () => {
-    const id = h.parentElement.dataset.card;
-    S.openCard = S.openCard === id ? '' : id; save(); renderCards();
-  });
-}
-
-function perkRow(id, title, sub, amt) {
-  const on = perkOn(id);
-  return `<div class="chk ${on ? 'in' : ''}" data-perk="${id}"><div class="mark">${on ? '✓' : ''}</div><div class="mid"><b>${esc(title)}</b><div class="tiny">${esc(sub)}</div></div><div class="amt">${amt}</div></div>`;
 }
 
 function renderPerks() {
-  const Q = activeQuarter();
-  const cap = annualCaptured();
+  if (S.perkTab === 'bilt') return renderBilt();
   const appleDays = daysUntil('2026-12-31');
-  const q1Days = daysUntil('2027-03-14');
+  const Q = activeQuarter();
   const mk = monthKey();
-  const dashOn = !!S.dashMonths[mk];
-  const biltMo = +(S.biltMonths[mk] ?? S.biltSpend) || 0;
-  const thresh = biltThreshold(+S.rent || 3110);
-  const flex = +(S.flexSpend[Q.id] || 0);
-  const appleUrgent = appleDays >= 0 && !perkOn('appletv');
   $('#v-perks').innerHTML = `
-    ${appleUrgent ? `<div class="banner"><div><b>Apple TV deadline.</b> Activate the complimentary Sapphire year by Dec 31, 2026. ${appleDays === 0 ? 'Today is the last day.' : appleDays + ' day' + (appleDays === 1 ? '' : 's') + ' left.'}</div></div>` : ''}
-    ${Q.id === '2027Q1' && q1Days >= 0 && !perkOn('flexq1') ? `<div class="banner warn"><div><b>Activate Freedom Flex Q1.</b> Grocery + streaming 5X needs activation by Mar 14, 2027.</div></div>` : ''}
-    <div class="card hero ${cap.left === 0 ? 'ok' : appleUrgent ? 'urgent' : ''}">
-      <div class="eyebrow">Annual value</div>
-      <div class="xl">${money(cap.got)}</div>
-      <div class="sub">captured · ${money(cap.left)} still on the table · ${money(cap.max)} tracked</div>
-      <div class="bar"><i class="grn" style="width:${clamp(cap.got / cap.max * 100, 0, 100)}%"></i></div>
-      <div class="stats">
-        <div class="stat"><span>Hotel</span><b>${perkOn('hotel') ? '$100' : '$0'}</b></div>
-        <div class="stat"><span>DoorDash</span><b>${money(Object.values(S.dashMonths).filter(Boolean).length * 10)}</b></div>
-        <div class="stat"><span>Apple TV</span><b>${perkOn('appletv') ? '$156' : '$0'}</b></div>
-      </div>
-    </div>
-    <h2>Sapphire Preferred</h2>
+    <div class="seg" id="ptab"><button data-t="perks" class="on">Perks & Caps</button><button data-t="bilt">Bilt Rent Math</button></div>
+    ${appleDays >= 0 && !S.perks.appletv ? `<div class="banner"><b>Apple TV · ${appleDays} day${appleDays === 1 ? '' : 's'} left.</b> Activate the Sapphire year by Dec 31, 2026.</div>` : ''}
     <div class="card">
-      ${perkRow('hotel', '$100 Chase Travel hotel credit', 'Once per anniversary year. Book in Chase Travel.', '$100')}
-      ${perkRow('dashpass', 'DoorDash DashPass', 'Complimentary DashPass while the promo is active.', '$120')}
-      <div class="chk ${dashOn ? 'in' : ''}" id="dashmo"><div class="mark">${dashOn ? '✓' : ''}</div><div class="mid"><b>$10 DoorDash promo · ${esc(mk)}</b><div class="tiny">Non-restaurant order. $120/yr through Dec 31, 2029.</div></div><div class="amt">$10</div></div>
-      ${perkRow('global', '$120 Global Entry / PreCheck / NEXUS', 'Every 4 years. Pay the application on Sapphire.', '$120')}
-      ${perkRow('appletv', 'Free 1-year Apple TV', 'Activate by Dec 31, 2026. $156–$180 value.', '$156')}
-    </div>
-    <h2>Freedom Flex · ${esc(Q.label)}</h2>
-    <div class="card">
-      ${perkRow(Q.id === '2027Q1' ? 'flexq1' : Q.id === '2027Q2' ? 'flexq2' : 'flexq4', 'Activate 5X · ' + Q.label, Q.cats + (Q.id === '2027Q1' ? ' · activate by Mar 14, 2027' : ''), '5X')}
-      <label>Quarterly 5X spend (cap $1,500)</label>
-      <input id="flexsp" inputmode="decimal" value="${flex || ''}" placeholder="0">
-      <div class="bar"><i class="${flex >= 1500 ? 'amb' : ''}" style="width:${clamp(flex / 1500 * 100, 0, 100)}%"></i></div>
-      <div class="tiny" style="margin-top:6px">${money(Math.max(0, 1500 - flex))} left in the ${esc(Q.label)} 5X cap. After the cap, Flex drops to the everyday rate.</div>
-    </div>
-    <h2>Bilt Blue · ${esc(mk)}</h2>
-    <div class="card">
-      <div class="kv"><span>Everyday spend toward ${money(thresh)}</span><b>${money(biltMo)}</b></div>
-      <input id="biltsp" inputmode="decimal" value="${biltMo || ''}" placeholder="0">
-      <div class="bar"><i class="${biltMo >= thresh ? 'grn' : ''}" style="width:${clamp(biltMo / thresh * 100, 0, 100)}%"></i></div>
-      <div class="tiny" style="margin-top:6px">${biltMo >= thresh ? '25% rent tier unlocked for this month.' : money(thresh - biltMo) + ' more on Bilt Blue unlocks 0.5X rent points.'}</div>
-    </div>
-    <div class="tiny foot">Checks stay on this phone. Sapphire $95 fee is worth keeping if you use the hotel credit, DashPass, and transfers.</div>`;
-  $$('#v-perks .chk[data-perk]').forEach(el => el.onclick = () => { setPerk(el.dataset.perk, !perkOn(el.dataset.perk)); renderPerks(); });
-  $('#dashmo').onclick = () => { S.dashMonths[mk] = !S.dashMonths[mk]; save(); renderPerks(); };
-  $('#flexsp').onchange = e => { S.flexSpend[Q.id] = Math.max(0, +e.target.value || 0); save(); renderPerks(); };
-  $('#biltsp').onchange = e => { const n = Math.max(0, +e.target.value || 0); S.biltMonths[mk] = n; S.biltSpend = n; save(); renderPerks(); };
-}
-
-function biltCompare(spend, rent) {
-  const hoRent = housingRentPts(spend, rent);
-  const fxRent = flexRentPts(spend, rent);
-  const ho = { id: 'ho', name: 'Housing-only', total: spend * 1 + hoRent, everyday: spend, rentPts: hoRent, note: hoRent === 250 && spend < rent * 0.25 ? 'Below 25% of rent → 250 rent pts flat, plus 1X everyday.' : 'Rent multiplier steps at 25 / 50 / 75 / 100% of rent, plus 1X everyday.' };
-  const fx = { id: 'fx', name: 'Flexible Bilt Cash', total: spend * 1 + fxRent, everyday: spend, rentPts: fxRent, note: '4% Bilt Cash, $3 unlocks 100 rent pts (~1.33 pts per $1), capped at 1X rent, plus 1X everyday.' };
-  const cfu = { id: 'cfu', name: 'Freedom Unlimited + 250', total: spend * 1.5 + 250, everyday: spend * 1.5, rentPts: 250, note: 'Put the everyday spend on Freedom Unlimited at 1.5X and keep Bilt at the 250-pt floor.' };
-  const win = [ho, fx, cfu].slice().sort((a, b) => b.total - a.total)[0];
-  return { ho, fx, cfu, win };
+      ${[['hotel', '$100 Chase Travel hotel credit', '$100'], ['dashpass', 'DoorDash DashPass', '$120'], ['global', '$120 Global Entry / PreCheck', '$120'], ['appletv', 'Free 1-year Apple TV', '$156'], ['flexq', 'Activate Flex 5X · ' + Q.short, '5X']].map(([id, t, a]) => `<div class="chk ${S.perks[id] ? 'in' : ''}" data-perk="${id}"><div class="mark">${S.perks[id] ? '✓' : ''}</div><div style="flex:1"><b>${esc(t)}</b></div><b>${a}</b></div>`).join('')}
+      <div class="chk ${S.dashMonths[mk] ? 'in' : ''}" id="dashmo"><div class="mark">${S.dashMonths[mk] ? '✓' : ''}</div><div style="flex:1"><b>$10 DoorDash promo · ${esc(mk)}</b><div class="tiny">Non-restaurant order</div></div><b>$10</b></div>
+    </div>`;
+  $$('#ptab button').forEach(b => b.onclick = () => { S.perkTab = b.dataset.t; save(); renderPerks(); });
+  $$('#v-perks [data-perk]').forEach(el => el.onclick = () => { S.perks[el.dataset.perk] = !S.perks[el.dataset.perk]; persistPerk('perk_' + el.dataset.perk, S.perks[el.dataset.perk] ? '1' : '0'); renderPerks(); });
+  $('#dashmo').onclick = () => { S.dashMonths[mk] = !S.dashMonths[mk]; persistPerk('dash_' + mk, S.dashMonths[mk] ? '1' : '0'); renderPerks(); };
 }
 
 function renderBilt() {
-  const rent = Math.max(0, +S.rent || 0);
+  const rent = Math.max(0, +S.rent || 0) || 3110;
   const spend = Math.max(0, +S.biltSpend || 0);
-  const C = biltCompare(spend, rent || 3110);
-  const thresh = biltThreshold(rent || 3110);
-  const maxSpend = Math.max(4000, Math.ceil((rent || 3110) * 1.2));
-  $('#v-bilt').innerHTML = `
-    <div class="card hero">
-      <div class="eyebrow">Winner at this spend</div>
-      <div class="xl">${esc(C.win.name)}</div>
-      <div class="sub">${pts(C.win.total)} total points · rent ${money(rent || 3110)} · everyday ${money(spend)}</div>
-    </div>
-    <div class="g2">
-      <div class="card">
-        <label>Monthly rent</label>
-        <input id="rent" inputmode="decimal" value="${rent || ''}">
-        <input id="rentsl" type="range" min="500" max="8000" step="10" value="${clamp(rent || 3110, 500, 8000)}">
-        <label>Everyday spend on Bilt Blue</label>
-        <input id="spend" inputmode="decimal" value="${spend || ''}">
-        <input id="spendsl" type="range" min="0" max="${maxSpend}" step="1" value="${clamp(spend, 0, maxSpend)}">
-        <div class="tiny" style="margin-top:8px">25% tier starts at ${money(thresh)} · 50% ${money((rent || 3110) * 0.5)} · 75% ${money((rent || 3110) * 0.75)} · 100% ${money(rent || 3110)}.</div>
-      </div>
-      <div>
-        <div class="cmp">
-          ${[C.ho, C.fx, C.cfu].map(o => `<div class="opt ${C.win.id === o.id ? 'win' : ''}"><div class="k">${esc(o.name)}${C.win.id === o.id ? ' · wins' : ''}</div><div class="n">${pts(o.total)}</div><div class="d">${pts(o.everyday)} everyday + ${pts(o.rentPts)} rent<br>${esc(o.note)}</div></div>`).join('')}
-        </div>
-      </div>
-    </div>
-    <h2>Housing-only tiers</h2>
+  const ho = spend + housingRentPts(spend, rent);
+  const fx = spend + flexRentPts(spend, rent);
+  const cfu = spend * 1.5 + 250;
+  const win = ho >= fx && ho >= cfu ? 'Housing-only' : fx >= cfu ? 'Flexible Bilt Cash' : 'Freedom Unlimited';
+  $('#v-perks').innerHTML = `
+    <div class="seg" id="ptab"><button data-t="perks">Perks & Caps</button><button data-t="bilt" class="on">Bilt Rent Math</button></div>
+    <div class="card"><div class="tiny">WINNER</div><div class="xl">${esc(win)}</div><div class="sub">${money(rent)} rent · ${money(spend)} everyday</div></div>
     <div class="card">
-      ${[['Under 25%', '< ' + money(thresh), '250 pts flat'], ['25%+', money(thresh), '0.5X rent'], ['50%+', money((rent || 3110) * 0.5), '0.75X rent'], ['75%+', money((rent || 3110) * 0.75), '1X rent'], ['100%+', money(rent || 3110), '1.25X rent']].map(([a, b, c]) => `<div class="kv"><span>${a} · ${b}</span><b>${c}</b></div>`).join('')}
+      <div class="tiny">Monthly rent</div><input id="rent" inputmode="decimal" value="${rent}">
+      <input id="rentsl" type="range" min="500" max="8000" step="10" value="${clamp(rent, 500, 8000)}">
+      <div class="tiny" style="margin-top:10px">Everyday Bilt spend</div><input id="spend" inputmode="decimal" value="${spend || ''}">
+      <input id="spendsl" type="range" min="0" max="${Math.max(4000, rent)}" step="1" value="${spend}">
     </div>
-    <div class="banner warn"><div>Flexible Bilt Cash switches to Housing-only at the 2027 card anniversary unless you opt out in the Bilt app. Totals mix Bilt points and Chase UR — treat the winner as a points race, then pick the currency you actually redeem.</div></div>
-    <div class="tiny foot">Default rent is $3,110. Change it here and the Swipe / Perks Bilt target updates too.</div>`;
-  const sync = () => {
-    S.rent = Math.max(0, +$('#rent').value || 0);
-    S.biltSpend = Math.max(0, +$('#spend').value || 0);
-    S.biltMonths[monthKey()] = S.biltSpend;
-    save(); renderBilt();
-  };
-  $('#rent').onchange = sync;
-  $('#spend').onchange = sync;
-  $('#rentsl').oninput = e => { $('#rent').value = e.target.value; };
+    <div class="opt ${win === 'Housing-only' ? 'win' : ''}"><div class="tiny">HOUSING-ONLY</div><div class="n">${pts(ho)}</div><div class="sub">Brackets ${money(rent * 0.25)} / ${money(rent * 0.5)} / ${money(rent * 0.75)} / ${money(rent)}</div></div>
+    <div class="opt ${win === 'Flexible Bilt Cash' ? 'win' : ''}"><div class="tiny">FLEXIBLE BILT CASH</div><div class="n">${pts(fx)}</div></div>
+    <div class="opt ${win === 'Freedom Unlimited' ? 'win' : ''}"><div class="tiny">FREEDOM UNLIMITED 1.5X + 250</div><div class="n">${pts(cfu)}</div></div>`;
+  $$('#ptab button').forEach(b => b.onclick = () => { S.perkTab = b.dataset.t; save(); renderPerks(); });
+  const sync = () => { S.rent = Math.max(0, +$('#rent').value || 0); S.biltSpend = Math.max(0, +$('#spend').value || 0); persistPerk('bilt_rent', S.rent); persistPerk('bilt_spend', S.biltSpend); renderBilt(); };
+  $('#rent').onchange = sync; $('#spend').onchange = sync;
   $('#rentsl').onchange = e => { $('#rent').value = e.target.value; sync(); };
-  $('#spendsl').oninput = e => { $('#spend').value = e.target.value; };
   $('#spendsl').onchange = e => { $('#spend').value = e.target.value; sync(); };
 }
 
-const TITLES = { swipe: 'Swipe', cards: 'Cards', perks: 'Perks', bilt: 'Bilt Math' };
 let view = 'swipe';
 function show(v) {
   view = v;
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $$('.view').forEach(el => el.classList.toggle('hide', el.id !== 'v-' + v));
-  $('#ttl').textContent = TITLES[v];
+  $('#ttl').textContent = 'Swiped';
   render();
 }
 function render() {
-  const Q = activeQuarter();
-  $('#qlab').textContent = Q.label;
+  renderSync();
   if (view === 'swipe') renderSwipe();
+  else if (view === 'score') renderScore();
   else if (view === 'cards') renderCards();
-  else if (view === 'perks') renderPerks();
-  else renderBilt();
+  else renderPerks();
 }
 
 $$('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+$('#syncpill').onclick = () => { if (Sync.sheetId && window.SwipedSync.hasToken()) window.SwipedSync.syncSwiped(); else openConnect(); };
 if (!S.quarter) S.quarter = detectedQuarter().id;
 render();
 
+function applySheetState() {
+  const st = Sync.data && Sync.data.state;
+  if (!st) return;
+  const val = k => st[k] ? st[k].value : null;
+  if (val('bilt_rent') != null && val('bilt_rent') !== '') S.rent = +val('bilt_rent') || S.rent;
+  if (val('bilt_spend') != null && val('bilt_spend') !== '') S.biltSpend = +val('bilt_spend') || 0;
+  ['hotel', 'dashpass', 'global', 'appletv', 'flexq'].forEach(id => { if (val('perk_' + id) != null) S.perks[id] = String(val('perk_' + id)) === '1'; });
+  save();
+}
+const _sync = window.SwipedSync.syncSwiped;
+window.SwipedSync.syncSwiped = async function () { await _sync(); applySheetState(); render(); };
+window.SwipedSync.recoverFromIdb().then(changed => { if (changed) render(); if (Sync.sheetId) window.SwipedSync.syncSwiped(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sync.sheetId) window.SwipedSync.syncSwiped(); });
+
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  const had = !!navigator.serviceWorker.controller;
-  let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!had || reloading) return;
-    reloading = true;
-    location.reload();
-  });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
