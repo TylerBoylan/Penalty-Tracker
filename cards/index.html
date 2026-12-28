@@ -4,31 +4,33 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Swiped">
 <meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer">
-<title>Swiped · Cards</title>
-<meta name="description" content="Tyler's 6-card credit card rewards and benefits tracker. Works offline on this device.">
+<title>Swiped · Points Max</title>
+<meta name="description" content="Tyler's 6-card Points Max coach. Works offline, syncs with his private Google Sheet.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="app.css">
 </head><body><div class="wrap">
 <header>
-  <div>
-    <div class="eyebrow">Tyler · 6 cards</div>
-    <h1 id="ttl">Swipe</h1>
-  </div>
-  <div class="hpill" id="qlab">Q4 2026</div>
+  <h1 id="ttl">Swiped</h1>
+  <button class="syncpill" id="syncpill" type="button"><i></i><span id="synclab">Connect Sync</span></button>
 </header>
 <main>
   <div id="v-swipe" class="view"></div>
+  <div id="v-score" class="view hide"></div>
   <div id="v-cards" class="view hide"></div>
   <div id="v-perks" class="view hide"></div>
-  <div id="v-bilt" class="view hide"></div>
 </main></div>
 <nav>
   <button data-v="swipe" class="on" aria-label="Swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Swipe</button>
+  <button data-v="score" aria-label="Score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Score</button>
   <button data-v="cards" aria-label="Cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="10" rx="2"/><path d="M7 18h12a2 2 0 0 0 2-2V9"/></svg>Cards</button>
-  <button data-v="perks" aria-label="Perks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Perks</button>
-  <button data-v="bilt" aria-label="Bilt Math"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 5-7"/></svg>Bilt</button>
+  <button data-v="perks" aria-label="Perks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>Perks</button>
 </nav>
+<div class="scrim hide" id="scrim"></div>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast hide" id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="sheets.js"></script>
 <script src="app.js"></script>
 </body></html>
