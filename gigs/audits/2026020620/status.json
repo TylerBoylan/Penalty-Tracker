@@ -1,0 +1,20 @@
+{
+  "gameId": 2026020620,
+  "date": "2026-12-28",
+  "away": "DET",
+  "home": "BUF",
+  "status": "pending",
+  "sample": false,
+  "baselineLate": false,
+  "startTimeUTC": "2026-12-29T00:00:00Z",
+  "startET": "7:00 PM ET",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Waiting for the final horn",
+  "scheduleId": "nhl-2026-12-28-620",
+  "role": "Central Scorer - Shot Attempts - Visitor",
+  "position": "SAV",
+  "mine": true,
+  "inPerson": false
+}

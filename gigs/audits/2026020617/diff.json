@@ -1,0 +1,73 @@
+{
+  "gameId": 2026020617,
+  "scheduleId": null,
+  "date": "2026-12-27",
+  "away": "OTT",
+  "home": "NYI",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-28T07:56:22.743Z",
+  "baselineCapturedAtET": "Dec 28, 2:56 AM ET",
+  "morningCapturedAt": "2026-12-28T22:32:39.107Z",
+  "morningCapturedAtET": "Dec 28, 5:32 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Stoppage (Reason)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 102,
+      "eventId": 38,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "10:20",
+      "type": "stoppage",
+      "title": "Changed · Stoppage (Reason)",
+      "detail": "P2 10:20 · 5 on 5",
+      "fields": [
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Net Dislodged Defensive Skater",
+          "after": "Net Dislodged Offensive Skater"
+        }
+      ],
+      "before": {
+        "eventId": 38,
+        "period": 2,
+        "periodType": "REG",
+        "time": "10:20",
+        "type": "stoppage",
+        "reason": "net-dislodged-defensive-skater",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 38,
+        "period": 2,
+        "periodType": "REG",
+        "time": "10:20",
+        "type": "stoppage",
+        "team": null,
+        "players": [],
+        "shotType": null,
+        "coords": null,
+        "zone": null,
+        "reason": "net-dislodged-offensive-skater",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

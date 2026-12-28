@@ -1,0 +1,112 @@
+{
+  "gameId": 2026020615,
+  "scheduleId": null,
+  "date": "2026-12-27",
+  "away": "DAL",
+  "home": "MTL",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-28T07:56:22.631Z",
+  "baselineCapturedAtET": "Dec 28, 2:56 AM ET",
+  "morningCapturedAt": "2026-12-28T22:32:38.986Z",
+  "morningCapturedAtET": "Dec 28, 5:32 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Hit (Hitter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 136,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "05:57",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P1 05:57 · #22 Kiviranta (DAL) · (98, 3) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#46 Hryckowian (DAL)",
+          "after": "#22 Kiviranta (DAL)"
+        }
+      ],
+      "before": {
+        "eventId": 136,
+        "period": 1,
+        "periodType": "REG",
+        "time": "05:57",
+        "type": "hit",
+        "team": "DAL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8486130,
+            "name": "Hryckowian",
+            "number": 46,
+            "team": "DAL"
+          },
+          {
+            "role": "hittee",
+            "id": 8482964,
+            "name": "Xhekaj",
+            "number": 72,
+            "team": "MTL"
+          }
+        ],
+        "coords": {
+          "x": 98,
+          "y": 3
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 136,
+        "period": 1,
+        "periodType": "REG",
+        "time": "05:57",
+        "type": "hit",
+        "team": "DAL",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481641,
+            "name": "Kiviranta",
+            "number": 22,
+            "team": "DAL"
+          },
+          {
+            "role": "hittee",
+            "id": 8482964,
+            "name": "Xhekaj",
+            "number": 72,
+            "team": "MTL"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 98,
+          "y": 3
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

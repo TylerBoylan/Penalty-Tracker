@@ -1,0 +1,83 @@
+{
+  "gameId": 2026020613,
+  "scheduleId": null,
+  "date": "2026-12-27",
+  "away": "EDM",
+  "home": "CBJ",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-28T07:56:22.575Z",
+  "baselineCapturedAtET": "Dec 28, 2:56 AM ET",
+  "morningCapturedAt": "2026-12-28T22:32:38.918Z",
+  "morningCapturedAtET": "Dec 28, 5:32 PM ET",
+  "counts": {
+    "added": 1,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "Added · Shot on goal",
+  "changes": [
+    {
+      "kind": "added",
+      "importance": 290,
+      "eventId": 1141,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "18:00",
+      "type": "shot-on-goal",
+      "title": "Added · Shot on goal",
+      "detail": "P1 18:00 · #93 Del Bel Belluz (CBJ) · Wrist · (75, -9) · 4 on 5",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "",
+          "after": "Shot on goal · #93 Del Bel Belluz (CBJ) · Wrist"
+        }
+      ],
+      "before": null,
+      "after": {
+        "eventId": 1141,
+        "period": 1,
+        "periodType": "REG",
+        "time": "18:00",
+        "type": "shot-on-goal",
+        "team": "CBJ",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8483432,
+            "name": "Del Bel Belluz",
+            "number": 93,
+            "team": "CBJ"
+          },
+          {
+            "role": "goalie",
+            "id": 8482221,
+            "name": "Levi",
+            "number": 27,
+            "team": "EDM"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": 75,
+          "y": -9
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "4 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    }
+  ]
+}

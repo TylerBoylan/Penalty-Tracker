@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020612,
+  "scheduleId": null,
+  "date": "2026-12-27",
+  "away": "PHI",
+  "home": "CHI",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-28T07:56:22.465Z",
+  "baselineCapturedAtET": "Dec 28, 2:56 AM ET",
+  "morningCapturedAt": "2026-12-28T22:32:38.792Z",
+  "morningCapturedAtET": "Dec 28, 5:32 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}
