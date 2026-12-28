@@ -1,5 +1,5 @@
 /* Swiped service worker: offline cache for the app shell only. Perk and spend data stay in localStorage. */
-const CACHE = 'swiped-v4';
+const CACHE = 'swiped-v5';
 const ASSETS = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

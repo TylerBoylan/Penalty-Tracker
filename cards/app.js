@@ -40,7 +40,7 @@ const CATS = [
 
 const CARDS = [
   {
-    id: 'csp', name: 'Chase Sapphire Preferred', short: 'Sapphire', fee: 95, ftf: 'Yes · 3%', color: '#7eb6ff', mark: 'CSP',
+    id: 'csp', name: 'Chase Sapphire Preferred', short: 'Sapphire', fee: 95, ftf: 'None', color: '#7eb6ff', mark: 'CSP',
     earn: [
       ['Chase Travel', '5X'], ['Lyft (through Sep 30, 2027)', '5X'], ['Dining worldwide, takeout & delivery', '3X'],
       ['Gas stations & EV charging', '3X'], ['Vacation homes (Airbnb, Vrbo)', '3X'], ['Top streaming', '3X'],
@@ -287,7 +287,7 @@ function renderSwipe() {
     <div class="search"><input id="q" type="search" placeholder="Search a store, category, or card" value="${esc(S.q)}" autocomplete="off"></div>
     ${hits.length ? `<div class="card">${hits.map(h => `<div class="hit" data-hit="${esc(h.type)}" data-id="${esc(h.id)}"><div><b>${esc(h.title)}</b><div class="tiny">${esc(h.sub)}</div></div><span class="chev">›</span></div>`).join('')}</div>` : ''}
     <div class="seg" id="qseg">${QUARTERS.map(q => `<button data-q="${q.id}" class="${q.id === Q.id ? 'on' : ''}">${q.short}</button>`).join('')}</div>
-    <div class="sub" style="margin:-4px 4px 12px">${Q.id === detected.id ? 'Current quarter · ' : 'Previewing · '}${esc(Q.cats)}</div>
+    <div class="sub qnote">${Q.id === detected.id ? 'Current quarter · ' : 'Previewing · '}${esc(Q.cats)}</div>
     <button class="tog ${S.chaseBilt ? 'on' : ''}" id="biltog"><span>Chasing Bilt ${money(thresh)}/mo?</span><span class="sw"><i></i></span></button>
     <h2>Where are you paying?</h2>
     <div class="cgrid">${CATS.map(c => `<button class="cbtn ${c.id === S.cat ? 'on' : ''}" data-cat="${c.id}"><span class="ico">${c.ico}</span>${esc(c.name)}</button>`).join('')}</div>
@@ -296,7 +296,7 @@ function renderSwipe() {
       <div class="eyebrow">${esc(S.q.trim() ? 'Search · ' + S.q.trim() : cat.name)}</div>
       <div class="xl">${esc(r.best)}</div>
       <div class="rate">${esc(r.rate)}</div>
-      <div class="sub" style="margin-top:8px">${esc(r.reason)}</div>
+      <div class="sub" style="margin-top:6px">${esc(r.reason)}</div>
       <div class="runner">
         <div class="who">Runner-up · ${esc(r.runner)} · ${esc(r.runnerRate)}</div>
       </div>
