@@ -1,0 +1,180 @@
+{
+  "gameId": 2026020625,
+  "scheduleId": null,
+  "date": "2026-12-28",
+  "away": "LAK",
+  "home": "VAN",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-29T08:05:07.786Z",
+  "baselineCapturedAtET": "Dec 29, 3:05 AM ET",
+  "morningCapturedAt": "2026-12-29T20:00:25.870Z",
+  "morningCapturedAtET": "Dec 29, 3:00 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 1,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Removed · Missed shot · Changed · Hit (Team, Hitter, Hittee)",
+  "changes": [
+    {
+      "kind": "removed",
+      "importance": 336,
+      "eventId": 251,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "08:04",
+      "type": "missed-shot",
+      "title": "Removed · Missed shot",
+      "detail": "P1 08:04 · #94 Karlsson (VAN) · Snap · (-65, 36) · 5 on 5",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "Missed shot · #94 Karlsson (VAN) · Snap · Wide Right",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 251,
+        "period": 1,
+        "periodType": "REG",
+        "time": "08:04",
+        "type": "missed-shot",
+        "team": "VAN",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8481024,
+            "name": "Karlsson",
+            "number": 94,
+            "team": "VAN"
+          },
+          {
+            "role": "goalie",
+            "id": 8476341,
+            "name": "Forsberg",
+            "number": 31,
+            "team": "LAK"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": -65,
+          "y": 36
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "strength": "5 on 5"
+      },
+      "after": null,
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 151,
+      "eventId": 981,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "13:47",
+      "type": "hit",
+      "title": "Changed · Hit (Team, Hitter, Hittee)",
+      "detail": "P3 13:47 · #47 Lee (LAK) · (-15, 39) · 4 on 5",
+      "fields": [
+        {
+          "field": "team",
+          "label": "Team",
+          "before": "VAN",
+          "after": "LAK"
+        },
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#47 Cotter (VAN)",
+          "after": "#47 Lee (LAK)"
+        },
+        {
+          "field": "player:hittee",
+          "label": "Hittee",
+          "before": "#47 Lee (LAK)",
+          "after": "#94 Karlsson (VAN)"
+        }
+      ],
+      "before": {
+        "eventId": 981,
+        "period": 3,
+        "periodType": "REG",
+        "time": "13:47",
+        "type": "hit",
+        "team": "VAN",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481032,
+            "name": "Cotter",
+            "number": 47,
+            "team": "VAN"
+          },
+          {
+            "role": "hittee",
+            "id": 8481732,
+            "name": "Lee",
+            "number": 47,
+            "team": "LAK"
+          }
+        ],
+        "coords": {
+          "x": -15,
+          "y": 39
+        },
+        "zone": "N",
+        "strength": "4 on 5"
+      },
+      "after": {
+        "eventId": 981,
+        "period": 3,
+        "periodType": "REG",
+        "time": "13:47",
+        "type": "hit",
+        "team": "LAK",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481732,
+            "name": "Lee",
+            "number": 47,
+            "team": "LAK"
+          },
+          {
+            "role": "hittee",
+            "id": 8481024,
+            "name": "Karlsson",
+            "number": 94,
+            "team": "VAN"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -15,
+          "y": 39
+        },
+        "zone": "N",
+        "reason": null,
+        "penalty": null,
+        "strength": "4 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

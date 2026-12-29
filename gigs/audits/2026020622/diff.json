@@ -1,0 +1,327 @@
+{
+  "gameId": 2026020622,
+  "scheduleId": null,
+  "date": "2026-12-28",
+  "away": "EDM",
+  "home": "WSH",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-29T08:05:07.631Z",
+  "baselineCapturedAtET": "Dec 29, 3:05 AM ET",
+  "morningCapturedAt": "2026-12-29T20:00:25.531Z",
+  "morningCapturedAtET": "Dec 29, 3:00 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 3
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 0,
+    "EA": 2
+  },
+  "headline": "Type changed · Blocked shot → Shot on goal · Changed · Hit (Time, Hitter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 256,
+      "eventId": 790,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "14:46",
+      "type": "shot-on-goal",
+      "title": "Type changed · Blocked shot → Shot on goal",
+      "detail": "P2 14:46 · #73 Desharnais (WSH) · Snap · (30, -40) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Blocked shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "",
+          "after": "Snap"
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(54, -27)",
+          "after": "(30, -40)"
+        },
+        {
+          "field": "zone",
+          "label": "Zone",
+          "before": "D",
+          "after": "O"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Blocked",
+          "after": ""
+        },
+        {
+          "field": "player:blocked",
+          "label": "Blocked",
+          "before": "#34 Dach (EDM)",
+          "after": ""
+        },
+        {
+          "field": "player:goalie",
+          "label": "Goalie",
+          "before": "",
+          "after": "#35 Jarry (EDM)"
+        }
+      ],
+      "before": {
+        "eventId": 790,
+        "period": 2,
+        "periodType": "REG",
+        "time": "14:46",
+        "type": "blocked-shot",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          },
+          {
+            "role": "blocked",
+            "id": 8482703,
+            "name": "Dach",
+            "number": 34,
+            "team": "EDM"
+          }
+        ],
+        "coords": {
+          "x": 54,
+          "y": -27
+        },
+        "zone": "D",
+        "reason": "blocked",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 790,
+        "period": 2,
+        "periodType": "REG",
+        "time": "14:46",
+        "type": "shot-on-goal",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          },
+          {
+            "role": "goalie",
+            "id": 8477465,
+            "name": "Jarry",
+            "number": 35,
+            "team": "EDM"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": 30,
+          "y": -40
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 155,
+      "eventId": 998,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "08:42",
+      "type": "hit",
+      "title": "Changed · Hit (Time, Hitter)",
+      "detail": "P3 08:42 → 08:47 · #96 Walman (EDM) · (-26, 41) · 5 on 5",
+      "fields": [
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "08:42",
+          "after": "08:47"
+        },
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#49 Emberson (EDM)",
+          "after": "#96 Walman (EDM)"
+        }
+      ],
+      "before": {
+        "eventId": 998,
+        "period": 3,
+        "periodType": "REG",
+        "time": "08:42",
+        "type": "hit",
+        "team": "EDM",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8480834,
+            "name": "Emberson",
+            "number": 49,
+            "team": "EDM"
+          },
+          {
+            "role": "hittee",
+            "id": 8483573,
+            "name": "Frank",
+            "number": 53,
+            "team": "WSH"
+          }
+        ],
+        "coords": {
+          "x": -26,
+          "y": 41
+        },
+        "zone": "D",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 998,
+        "period": 3,
+        "periodType": "REG",
+        "time": "08:47",
+        "type": "hit",
+        "team": "EDM",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478013,
+            "name": "Walman",
+            "number": 96,
+            "team": "EDM"
+          },
+          {
+            "role": "hittee",
+            "id": 8483573,
+            "name": "Frank",
+            "number": 53,
+            "team": "WSH"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -26,
+          "y": 41
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 202,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "04:29",
+      "type": "hit",
+      "title": "Changed · Hit (Hittee)",
+      "detail": "P1 04:29 · #21 Joseph (EDM) · (-56, -37) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hittee",
+          "label": "Hittee",
+          "before": "#44 Hutson (WSH)",
+          "after": "#73 Desharnais (WSH)"
+        }
+      ],
+      "before": {
+        "eventId": 202,
+        "period": 1,
+        "periodType": "REG",
+        "time": "04:29",
+        "type": "hit",
+        "team": "EDM",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478472,
+            "name": "Joseph",
+            "number": 21,
+            "team": "EDM"
+          },
+          {
+            "role": "hittee",
+            "id": 8484873,
+            "name": "Hutson",
+            "number": 44,
+            "team": "WSH"
+          }
+        ],
+        "coords": {
+          "x": -56,
+          "y": -37
+        },
+        "zone": "D",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 202,
+        "period": 1,
+        "periodType": "REG",
+        "time": "04:29",
+        "type": "hit",
+        "team": "EDM",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478472,
+            "name": "Joseph",
+            "number": 21,
+            "team": "EDM"
+          },
+          {
+            "role": "hittee",
+            "id": 8479576,
+            "name": "Desharnais",
+            "number": 73,
+            "team": "WSH"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -56,
+          "y": -37
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

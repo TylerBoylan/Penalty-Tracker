@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020620,
+  "scheduleId": "nhl-2026-12-28-620",
+  "date": "2026-12-28",
+  "away": "DET",
+  "home": "BUF",
+  "role": "Central Scorer - Shot Attempts - Visitor",
+  "sample": false,
+  "baselineCapturedAt": "2026-12-29T08:05:07.521Z",
+  "baselineCapturedAtET": "Dec 29, 3:05 AM ET",
+  "morningCapturedAt": "2026-12-29T20:00:25.310Z",
+  "morningCapturedAtET": "Dec 29, 3:00 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}
