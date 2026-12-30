@@ -1,0 +1,226 @@
+{
+  "gameId": 2026020630,
+  "scheduleId": null,
+  "date": "2026-12-29",
+  "away": "CAR",
+  "home": "PIT",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-30T07:48:41.124Z",
+  "baselineCapturedAtET": "Dec 30, 2:48 AM ET",
+  "morningCapturedAt": "2026-12-30T19:37:13.704Z",
+  "morningCapturedAtET": "Dec 30, 2:37 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 1,
+    "EA": 0
+  },
+  "headline": "Type changed · Missed shot → Shot on goal · Changed · Missed shot (Shot type, Coordinates, Shooter)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 198,
+      "eventId": 376,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "17:33",
+      "type": "shot-on-goal",
+      "title": "Type changed · Missed shot → Shot on goal",
+      "detail": "P1 17:33 · #71 Hall (CAR) · Wrist · (-87, -22) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(-87, -7)",
+          "after": "(-87, -22)"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Left",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 376,
+        "period": 1,
+        "periodType": "REG",
+        "time": "17:33",
+        "type": "missed-shot",
+        "team": "CAR",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8475791,
+            "name": "Hall",
+            "number": 71,
+            "team": "CAR"
+          },
+          {
+            "role": "goalie",
+            "id": 8483703,
+            "name": "Murashov",
+            "number": 1,
+            "team": "PIT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -87,
+          "y": -7
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 376,
+        "period": 1,
+        "periodType": "REG",
+        "time": "17:33",
+        "type": "shot-on-goal",
+        "team": "CAR",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8475791,
+            "name": "Hall",
+            "number": 71,
+            "team": "CAR"
+          },
+          {
+            "role": "goalie",
+            "id": 8483703,
+            "name": "Murashov",
+            "number": 1,
+            "team": "PIT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -87,
+          "y": -22
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 176,
+      "eventId": 494,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "02:00",
+      "type": "missed-shot",
+      "title": "Changed · Missed shot (Shot type, Coordinates, Shooter)",
+      "detail": "P2 02:00 · #84 Calvert (PIT) · Deflected · (-82, -4) · 5 on 5",
+      "fields": [
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "Wrist",
+          "after": "Deflected"
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(-56, -39)",
+          "after": "(-82, -4)"
+        },
+        {
+          "field": "player:shooter",
+          "label": "Shooter",
+          "before": "#25 Soderblom (PIT)",
+          "after": "#84 Calvert (PIT)"
+        }
+      ],
+      "before": {
+        "eventId": 494,
+        "period": 2,
+        "periodType": "REG",
+        "time": "02:00",
+        "type": "missed-shot",
+        "team": "PIT",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8481725,
+            "name": "Soderblom",
+            "number": 25,
+            "team": "PIT"
+          },
+          {
+            "role": "goalie",
+            "id": 8483548,
+            "name": "Bussi",
+            "number": 32,
+            "team": "CAR"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -56,
+          "y": -39
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 494,
+        "period": 2,
+        "periodType": "REG",
+        "time": "02:00",
+        "type": "missed-shot",
+        "team": "PIT",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8483833,
+            "name": "Calvert",
+            "number": 84,
+            "team": "PIT"
+          },
+          {
+            "role": "goalie",
+            "id": 8483548,
+            "name": "Bussi",
+            "number": 32,
+            "team": "CAR"
+          }
+        ],
+        "shotType": "deflected",
+        "coords": {
+          "x": -82,
+          "y": -4
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    }
+  ]
+}

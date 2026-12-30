@@ -1,0 +1,305 @@
+{
+  "gameId": 2026020626,
+  "scheduleId": null,
+  "date": "2026-12-29",
+  "away": "CBJ",
+  "home": "MTL",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-30T07:48:40.699Z",
+  "baselineCapturedAtET": "Dec 30, 2:48 AM ET",
+  "morningCapturedAt": "2026-12-30T19:37:13.607Z",
+  "morningCapturedAtET": "Dec 30, 2:37 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 1,
+    "changed": 2
+  },
+  "roles": {
+    "SAH": 2,
+    "SAV": 1,
+    "EA": 0
+  },
+  "headline": "Removed · Missed shot · Type changed · Missed shot → Blocked shot",
+  "changes": [
+    {
+      "kind": "removed",
+      "importance": 336,
+      "eventId": 159,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "19:26",
+      "type": "missed-shot",
+      "title": "Removed · Missed shot",
+      "detail": "P3 19:26 · #13 Caufield (MTL) · Wrist · (-66, -13) · 5 on 6",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "Missed shot · #13 Caufield (MTL) · Wrist · Short",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 159,
+        "period": 3,
+        "periodType": "REG",
+        "time": "19:26",
+        "type": "missed-shot",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8481540,
+            "name": "Caufield",
+            "number": 13,
+            "team": "MTL"
+          },
+          {
+            "role": "goalie",
+            "id": 8482982,
+            "name": "Greaves",
+            "number": 73,
+            "team": "CBJ"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -66,
+          "y": -13
+        },
+        "zone": "O",
+        "reason": "short",
+        "strength": "5 on 6"
+      },
+      "after": null,
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 284,
+      "eventId": 974,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "19:37",
+      "type": "blocked-shot",
+      "title": "Type changed · Missed shot → Blocked shot",
+      "detail": "P3 19:37 → 19:39 · #53 Dobson (MTL) · (-83, 4) · 5 on 6",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Blocked shot"
+        },
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "19:37",
+          "after": "19:39"
+        },
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "Deflected",
+          "after": ""
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(-83, 5)",
+          "after": "(-83, 4)"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Left",
+          "after": "Teammate Blocked"
+        },
+        {
+          "field": "player:shooter",
+          "label": "Shooter",
+          "before": "#24 Danault (MTL)",
+          "after": "#53 Dobson (MTL)"
+        },
+        {
+          "field": "player:blocked",
+          "label": "Blocked",
+          "before": "",
+          "after": "#24 Danault (MTL)"
+        },
+        {
+          "field": "player:goalie",
+          "label": "Goalie",
+          "before": "#73 Greaves (CBJ)",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 974,
+        "period": 3,
+        "periodType": "REG",
+        "time": "19:37",
+        "type": "missed-shot",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8476479,
+            "name": "Danault",
+            "number": 24,
+            "team": "MTL"
+          },
+          {
+            "role": "goalie",
+            "id": 8482982,
+            "name": "Greaves",
+            "number": 73,
+            "team": "CBJ"
+          }
+        ],
+        "shotType": "deflected",
+        "coords": {
+          "x": -83,
+          "y": 5
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "strength": "5 on 6"
+      },
+      "after": {
+        "eventId": 974,
+        "period": 3,
+        "periodType": "REG",
+        "time": "19:39",
+        "type": "blocked-shot",
+        "team": "MTL",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8480865,
+            "name": "Dobson",
+            "number": 53,
+            "team": "MTL"
+          },
+          {
+            "role": "blocked",
+            "id": 8476479,
+            "name": "Danault",
+            "number": 24,
+            "team": "MTL"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -83,
+          "y": 4
+        },
+        "zone": "O",
+        "reason": "teammate-blocked",
+        "penalty": null,
+        "strength": "5 on 6"
+      },
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 190,
+      "eventId": 9,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "06:38",
+      "type": "missed-shot",
+      "title": "Type changed · Shot on goal → Missed shot",
+      "detail": "P1 06:38 · #92 Williams (CBJ) · Snap · (81, -2) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Shot on goal",
+          "after": "Missed shot"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "",
+          "after": "Wide Left"
+        }
+      ],
+      "before": {
+        "eventId": 9,
+        "period": 1,
+        "periodType": "REG",
+        "time": "06:38",
+        "type": "shot-on-goal",
+        "team": "CBJ",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8485469,
+            "name": "Williams",
+            "number": 92,
+            "team": "CBJ"
+          },
+          {
+            "role": "goalie",
+            "id": 8482487,
+            "name": "Dobes",
+            "number": 75,
+            "team": "MTL"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": 81,
+          "y": -2
+        },
+        "zone": "O",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 9,
+        "period": 1,
+        "periodType": "REG",
+        "time": "06:38",
+        "type": "missed-shot",
+        "team": "CBJ",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8485469,
+            "name": "Williams",
+            "number": 92,
+            "team": "CBJ"
+          },
+          {
+            "role": "goalie",
+            "id": 8482487,
+            "name": "Dobes",
+            "number": 75,
+            "team": "MTL"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": 81,
+          "y": -2
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    }
+  ]
+}

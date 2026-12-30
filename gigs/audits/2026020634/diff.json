@@ -1,0 +1,112 @@
+{
+  "gameId": 2026020634,
+  "scheduleId": null,
+  "date": "2026-12-29",
+  "away": "NJD",
+  "home": "UTA",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-30T07:48:41.521Z",
+  "baselineCapturedAtET": "Dec 30, 2:48 AM ET",
+  "morningCapturedAt": "2026-12-30T19:37:13.854Z",
+  "morningCapturedAtET": "Dec 30, 2:37 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Hit (Hittee)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 1102,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "18:20",
+      "type": "hit",
+      "title": "Changed · Hit (Hittee)",
+      "detail": "P3 18:20 · #71 Siegenthaler (NJD) · (14, 41) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hittee",
+          "label": "Hittee",
+          "before": "#22 McBain (UTA)",
+          "after": "#82 Stenlund (UTA)"
+        }
+      ],
+      "before": {
+        "eventId": 1102,
+        "period": 3,
+        "periodType": "REG",
+        "time": "18:20",
+        "type": "hit",
+        "team": "NJD",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478399,
+            "name": "Siegenthaler",
+            "number": 71,
+            "team": "NJD"
+          },
+          {
+            "role": "hittee",
+            "id": 8480855,
+            "name": "McBain",
+            "number": 22,
+            "team": "UTA"
+          }
+        ],
+        "coords": {
+          "x": 14,
+          "y": 41
+        },
+        "zone": "N",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 1102,
+        "period": 3,
+        "periodType": "REG",
+        "time": "18:20",
+        "type": "hit",
+        "team": "NJD",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8478399,
+            "name": "Siegenthaler",
+            "number": 71,
+            "team": "NJD"
+          },
+          {
+            "role": "hittee",
+            "id": 8478831,
+            "name": "Stenlund",
+            "number": 82,
+            "team": "UTA"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": 14,
+          "y": 41
+        },
+        "zone": "N",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

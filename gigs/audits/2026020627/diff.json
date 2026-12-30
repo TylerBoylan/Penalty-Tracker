@@ -1,0 +1,300 @@
+{
+  "gameId": 2026020627,
+  "scheduleId": null,
+  "date": "2026-12-29",
+  "away": "DAL",
+  "home": "OTT",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-30T07:48:40.809Z",
+  "baselineCapturedAtET": "Dec 30, 2:48 AM ET",
+  "morningCapturedAt": "2026-12-30T19:37:13.634Z",
+  "morningCapturedAtET": "Dec 30, 2:37 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 3
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 1,
+    "EA": 1
+  },
+  "headline": "Type changed · Missed shot → Shot on goal · Type changed · Missed shot → Shot on goal",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 190,
+      "eventId": 625,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "05:23",
+      "type": "shot-on-goal",
+      "title": "Type changed · Missed shot → Shot on goal",
+      "detail": "P2 05:23 · #18 Stützle (OTT) · Wrist · (-59, 32) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Right",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 625,
+        "period": 2,
+        "periodType": "REG",
+        "time": "05:23",
+        "type": "missed-shot",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8482116,
+            "name": "Stützle",
+            "number": 18,
+            "team": "OTT"
+          },
+          {
+            "role": "goalie",
+            "id": 8479979,
+            "name": "Oettinger",
+            "number": 29,
+            "team": "DAL"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -59,
+          "y": 32
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 625,
+        "period": 2,
+        "periodType": "REG",
+        "time": "05:23",
+        "type": "shot-on-goal",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8482116,
+            "name": "Stützle",
+            "number": 18,
+            "team": "OTT"
+          },
+          {
+            "role": "goalie",
+            "id": 8479979,
+            "name": "Oettinger",
+            "number": 29,
+            "team": "DAL"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -59,
+          "y": 32
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 190,
+      "eventId": 1023,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "15:05",
+      "type": "shot-on-goal",
+      "title": "Type changed · Missed shot → Shot on goal",
+      "detail": "P3 15:05 · #16 Perron (DAL) · Wrist · (-62, -22) · 6 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Left",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 1023,
+        "period": 3,
+        "periodType": "REG",
+        "time": "15:05",
+        "type": "missed-shot",
+        "team": "DAL",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8474102,
+            "name": "Perron",
+            "number": 16,
+            "team": "DAL"
+          },
+          {
+            "role": "goalie",
+            "id": 8476999,
+            "name": "Ullmark",
+            "number": 35,
+            "team": "OTT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -62,
+          "y": -22
+        },
+        "zone": "O",
+        "reason": "wide-left",
+        "strength": "6 on 5"
+      },
+      "after": {
+        "eventId": 1023,
+        "period": 3,
+        "periodType": "REG",
+        "time": "15:05",
+        "type": "shot-on-goal",
+        "team": "DAL",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8474102,
+            "name": "Perron",
+            "number": 16,
+            "team": "DAL"
+          },
+          {
+            "role": "goalie",
+            "id": 8476999,
+            "name": "Ullmark",
+            "number": 35,
+            "team": "OTT"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": -62,
+          "y": -22
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "6 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 133,
+      "eventId": 426,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "17:44",
+      "type": "hit",
+      "title": "Changed · Hit (Hitter)",
+      "detail": "P1 17:44 · #24 Cozens (OTT) · (-44, -41) · 5 on 5",
+      "fields": [
+        {
+          "field": "player:hitter",
+          "label": "Hitter",
+          "before": "#20 Zetterlund (OTT)",
+          "after": "#24 Cozens (OTT)"
+        }
+      ],
+      "before": {
+        "eventId": 426,
+        "period": 1,
+        "periodType": "REG",
+        "time": "17:44",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8480188,
+            "name": "Zetterlund",
+            "number": 20,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8478476,
+            "name": "Capobianco",
+            "number": 20,
+            "team": "DAL"
+          }
+        ],
+        "coords": {
+          "x": -44,
+          "y": -41
+        },
+        "zone": "D",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 426,
+        "period": 1,
+        "periodType": "REG",
+        "time": "17:44",
+        "type": "hit",
+        "team": "OTT",
+        "players": [
+          {
+            "role": "hitter",
+            "id": 8481528,
+            "name": "Cozens",
+            "number": 24,
+            "team": "OTT"
+          },
+          {
+            "role": "hittee",
+            "id": 8478476,
+            "name": "Capobianco",
+            "number": 20,
+            "team": "DAL"
+          }
+        ],
+        "shotType": null,
+        "coords": {
+          "x": -44,
+          "y": -41
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "gameId": 2026020635,
+  "scheduleId": null,
+  "date": "2026-12-29",
+  "away": "PHI",
+  "home": "SEA",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-30T07:48:41.617Z",
+  "baselineCapturedAtET": "Dec 30, 2:48 AM ET",
+  "morningCapturedAt": "2026-12-30T19:37:13.873Z",
+  "morningCapturedAtET": "Dec 30, 2:37 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 1
+  },
+  "headline": "Changed · Stoppage (Strength)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 102,
+      "eventId": 41,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "03:08",
+      "type": "stoppage",
+      "title": "Changed · Stoppage (Strength)",
+      "detail": "P3 03:08 · 5 on 5",
+      "fields": [
+        {
+          "field": "strength",
+          "label": "Strength",
+          "before": "5 on 4",
+          "after": "5 on 5"
+        }
+      ],
+      "before": {
+        "eventId": 41,
+        "period": 3,
+        "periodType": "REG",
+        "time": "03:08",
+        "type": "stoppage",
+        "reason": "goalie-stopped-after-sog",
+        "strength": "5 on 4"
+      },
+      "after": {
+        "eventId": 41,
+        "period": 3,
+        "periodType": "REG",
+        "time": "03:08",
+        "type": "stoppage",
+        "team": null,
+        "players": [],
+        "shotType": null,
+        "coords": null,
+        "zone": null,
+        "reason": "goalie-stopped-after-sog",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "EA"
+      ]
+    }
+  ]
+}
