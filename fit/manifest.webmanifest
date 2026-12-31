@@ -1,7 +1,7 @@
 {
   "name": "Repped · Training & Meals",
   "short_name": "Repped",
-  "description": "Tyler's workout, meal, and food tracker. Works offline in this browser.",
+  "description": "Workout, Meal, And Food Tracker. Works Offline In This Browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
