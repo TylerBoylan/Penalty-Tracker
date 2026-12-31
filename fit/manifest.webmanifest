@@ -1,7 +1,7 @@
 {
   "name": "Repped · Training & Meals",
   "short_name": "Repped",
-  "description": "Workout, Meal, And Food Tracker. Works Offline In This Browser.",
+  "description": "Workout, meal, and food tracker. Works offline in this browser.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

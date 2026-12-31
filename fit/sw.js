@@ -1,6 +1,6 @@
 /* Repped service worker: offline cache for the app shell only. Workout and food data stay in this browser.
    Scope is fit/ because this file lives there. Bump CACHE when the shell should replace what a phone is holding. */
-const CACHE = 'repped-v12';
+const CACHE = 'repped-v13';
 const ASSETS = ['./', './index.html', './app.css', './app.js', './data.js', './config.js', './sheets.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/splash-1170.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

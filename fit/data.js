@@ -86,9 +86,9 @@ window.REPPED_DATA = (() => {
     name: 'Partner Core Finisher',
     rounds: 3,
     moves: [
-      { id: 'plank', label: '30 Sec Plank Facing Each Other', target: '30 Sec' },
-      { id: 'russian', label: '15 Russian Twists, Pass One DB', target: '15' },
-      { id: 'leg-raise', label: '12 Leg Raises', target: '12' }
+      { id: 'plank', label: '30 sec plank facing each other', target: '30 sec' },
+      { id: 'russian', label: '15 Russian twists, pass one dumbbell', target: '15' },
+      { id: 'leg-raise', label: '12 leg raises', target: '12' }
     ]
   };
 
@@ -244,34 +244,34 @@ window.REPPED_DATA = (() => {
   ];
 
   const FOODS = [
-    { id: 'f-chicken', name: 'Chicken Breast, Cooked', kcal: 165, protein: 31, unit: '100 G' },
-    { id: 'f-rice', name: 'Rice, Cooked', kcal: 130, protein: 2.7, unit: '100 G' },
-    { id: 'f-egg', name: 'Egg, Large', kcal: 72, protein: 6.3, unit: '1 Egg' },
-    { id: 'f-potato', name: 'Potato, Baked', kcal: 93, protein: 2.5, unit: '100 G' },
-    { id: 'f-salmon', name: 'Salmon, Cooked', kcal: 208, protein: 22, unit: '100 G' },
-    { id: 'f-beef', name: 'Sirloin, Cooked', kcal: 206, protein: 29, unit: '100 G' },
-    { id: 'f-turkey', name: 'Ground Turkey, Cooked', kcal: 170, protein: 22, unit: '100 G' },
-    { id: 'f-beef-g', name: 'Ground Beef 90%, Cooked', kcal: 176, protein: 20, unit: '100 G' },
-    { id: 'f-pasta', name: 'Pasta, Cooked', kcal: 157, protein: 6, unit: '100 G' },
-    { id: 'f-squash', name: 'Spaghetti Squash, Cooked', kcal: 31, protein: 0.6, unit: '100 G' },
-    { id: 'f-kale', name: 'Kale Salad', kcal: 35, protein: 2.9, unit: '100 G' },
-    { id: 'f-cabbage', name: 'Cabbage', kcal: 25, protein: 1.3, unit: '100 G' },
-    { id: 'f-broccoli', name: 'Broccoli', kcal: 35, protein: 2.4, unit: '100 G' },
-    { id: 'f-asparagus', name: 'Asparagus', kcal: 20, protein: 2.2, unit: '100 G' },
-    { id: 'f-clams', name: 'Clams, Cooked', kcal: 148, protein: 26, unit: '100 G' },
-    { id: 'f-mussels', name: 'Mussels, Cooked', kcal: 172, protein: 24, unit: '100 G' },
-    { id: 'f-wrap', name: 'Chicken Caesar Wrap', kcal: 320, protein: 24, unit: '1 Wrap' },
-    { id: 'f-burger', name: 'Beef Burger, No Fries', kcal: 450, protein: 28, unit: '1 Burger' },
-    { id: 'f-fajita', name: 'Chicken Fajita Plate', kcal: 520, protein: 42, unit: '1 Plate' }
+    { id: 'f-chicken', name: 'Chicken Breast, Cooked', kcal: 165, protein: 31, unit: '100 g' },
+    { id: 'f-rice', name: 'Rice, Cooked', kcal: 130, protein: 2.7, unit: '100 g' },
+    { id: 'f-egg', name: 'Egg, Large', kcal: 72, protein: 6.3, unit: '1 egg' },
+    { id: 'f-potato', name: 'Potato, Baked', kcal: 93, protein: 2.5, unit: '100 g' },
+    { id: 'f-salmon', name: 'Salmon, Cooked', kcal: 208, protein: 22, unit: '100 g' },
+    { id: 'f-beef', name: 'Sirloin, Cooked', kcal: 206, protein: 29, unit: '100 g' },
+    { id: 'f-turkey', name: 'Ground Turkey, Cooked', kcal: 170, protein: 22, unit: '100 g' },
+    { id: 'f-beef-g', name: 'Ground Beef 90%, Cooked', kcal: 176, protein: 20, unit: '100 g' },
+    { id: 'f-pasta', name: 'Pasta, Cooked', kcal: 157, protein: 6, unit: '100 g' },
+    { id: 'f-squash', name: 'Spaghetti Squash, Cooked', kcal: 31, protein: 0.6, unit: '100 g' },
+    { id: 'f-kale', name: 'Kale Salad', kcal: 35, protein: 2.9, unit: '100 g' },
+    { id: 'f-cabbage', name: 'Cabbage', kcal: 25, protein: 1.3, unit: '100 g' },
+    { id: 'f-broccoli', name: 'Broccoli', kcal: 35, protein: 2.4, unit: '100 g' },
+    { id: 'f-asparagus', name: 'Asparagus', kcal: 20, protein: 2.2, unit: '100 g' },
+    { id: 'f-clams', name: 'Clams, Cooked', kcal: 148, protein: 26, unit: '100 g' },
+    { id: 'f-mussels', name: 'Mussels, Cooked', kcal: 172, protein: 24, unit: '100 g' },
+    { id: 'f-wrap', name: 'Chicken Caesar Wrap', kcal: 320, protein: 24, unit: '1 wrap' },
+    { id: 'f-burger', name: 'Beef Burger, No Fries', kcal: 450, protein: 28, unit: '1 burger' },
+    { id: 'f-fajita', name: 'Chicken Fajita Plate', kcal: 520, protein: 42, unit: '1 plate' }
   ];
 
   const BEERS = [
-    { id: 'beer-light', name: 'Light Beer, 12 Oz', kcal: 103, protein: 0.9 },
-    { id: 'beer-lager', name: 'Lager, 12 Oz', kcal: 153, protein: 1.6 },
-    { id: 'beer-ipa', name: 'IPA, 12 Oz', kcal: 200, protein: 2 },
-    { id: 'beer-stout', name: 'Stout, 12 Oz', kcal: 180, protein: 2 },
-    { id: 'beer-seltzer', name: 'Hard Seltzer, 12 Oz', kcal: 100, protein: 0 },
-    { id: 'beer-na', name: 'NA Beer, 12 Oz', kcal: 60, protein: 1 }
+    { id: 'beer-light', name: 'Light Beer, 12 oz', kcal: 103, protein: 0.9 },
+    { id: 'beer-lager', name: 'Lager, 12 oz', kcal: 153, protein: 1.6 },
+    { id: 'beer-ipa', name: 'IPA, 12 oz', kcal: 200, protein: 2 },
+    { id: 'beer-stout', name: 'Stout, 12 oz', kcal: 180, protein: 2 },
+    { id: 'beer-seltzer', name: 'Hard Seltzer, 12 oz', kcal: 100, protein: 0 },
+    { id: 'beer-na', name: 'NA Beer, 12 oz', kcal: 60, protein: 1 }
   ];
 
   return { EX, byId, PLAN, LAST, FINISHER, IDEAS, MEALS, FOODS, BEERS };

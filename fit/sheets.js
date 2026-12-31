@@ -56,10 +56,10 @@ const gisLoaded = () => !!(window.google && google.accounts && google.accounts.o
 let gisP = null, tokClient = null, tokWait = [];
 function loadGis() {
   if (gisLoaded()) return Promise.resolve();
-  if (!clientReady()) return Promise.reject(new Error('Google Sign-In Is Not Set Up Yet.'));
+  if (!clientReady()) return Promise.reject(new Error('Google sign-in is not set up yet.'));
   if (!gisP) gisP = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = GS_GIS; s.async = true;
-    s.onload = () => res(); s.onerror = () => { gisP = null; rej(new Error('Could Not Reach Google Sign-In. Are You Offline?')); };
+    s.onload = () => res(); s.onerror = () => { gisP = null; rej(new Error('Could not reach Google sign-in. Are you offline?')); };
     document.head.appendChild(s);
   });
   return gisP;
@@ -67,18 +67,18 @@ function loadGis() {
 function finishWait(err, val) { const w = tokWait; tokWait = []; w.forEach(x => err ? x.rej(err) : x.res(val)); }
 function signIn(forceConsent) {
   return new Promise((res, rej) => {
-    if (!clientReady()) return rej(new Error('Google Sign-In Is Not Set Up Yet.'));
+    if (!clientReady()) return rej(new Error('Google sign-in is not set up yet.'));
     const go = () => {
       if (!tokClient) tokClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId(), scope: GS_SCOPE,
         callback: r => {
-          if (!r || r.error) return finishWait(new Error('Google Sign-In Was Cancelled Or Failed' + (r && r.error ? ' (' + r.error + ')' : '')));
-          if (!google.accounts.oauth2.hasGrantedAllScopes(r, GS_SCOPE)) return finishWait(new Error('Repped Needs Permission To Edit The Repped Tab On Your Spreadsheet.'));
+          if (!r || r.error) return finishWait(new Error('Google sign-in was cancelled or failed' + (r && r.error ? ' (' + r.error + ')' : '')));
+          if (!google.accounts.oauth2.hasGrantedAllScopes(r, GS_SCOPE)) return finishWait(new Error('Repped needs permission to edit the Repped tab on your spreadsheet.'));
           SY.token = r.access_token; SY.exp = Date.now() + (+r.expires_in || 3599) * 1000;
           try { sessionStorage.setItem(K_TOK, JSON.stringify({ token: SY.token, exp: SY.exp })); localStorage.setItem(K_CONSENT, '1'); } catch (e) { }
           finishWait(null, SY.token);
         },
-        error_callback: e => finishWait(new Error(e && e.type === 'popup_failed_to_open' ? 'The Google Sign-In Popup Was Blocked. Allow Popups And Try Again.' : 'Google Sign-In Was Closed Before Finishing.'))
+        error_callback: e => finishWait(new Error(e && e.type === 'popup_failed_to_open' ? 'The Google sign-in popup was blocked. Allow popups and try again.' : 'Google sign-in was closed before finishing.'))
       });
       tokWait.push({ res, rej });
       let consented = false; try { consented = !!localStorage.getItem(K_CONSENT); } catch (e) { }
@@ -89,15 +89,15 @@ function signIn(forceConsent) {
 }
 
 async function gapi(path, opt = {}) {
-  if (!hasToken()) throw Object.assign(new Error('Sign In With Google To Sync.'), { auth: true });
+  if (!hasToken()) throw Object.assign(new Error('Sign in with Google to sync.'), { auth: true });
   let r;
   try {
     r = await fetch(GS_API + path, { method: opt.method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + SY.token }, opt.body ? { 'Content-Type': 'application/json' } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined, cache: 'no-store' });
-  } catch (e) { throw Object.assign(new Error('Offline. Your Training Log Is Still Saved On This Device.'), { offline: true }); }
-  if (r.status === 401) { clearToken(); throw Object.assign(new Error('Google Sign-In Expired. Tap To Sign In Again.'), { auth: true }); }
+  } catch (e) { throw Object.assign(new Error('Offline. Your training log is still saved on this device.'), { offline: true }); }
+  if (r.status === 401) { clearToken(); throw Object.assign(new Error('Google sign-in expired. Tap to sign in again.'), { auth: true }); }
   if (!r.ok) {
     let m = ''; try { m = (await r.json()).error.message; } catch (e) { }
-    throw Object.assign(new Error(r.status === 404 ? 'Spreadsheet Not Found. Check The Sheet Link.' : r.status === 403 ? 'This Google Account Cannot Edit That Spreadsheet.' : 'Google Sheets Error ' + r.status + (m ? ': ' + m : '')), { status: r.status });
+    throw Object.assign(new Error(r.status === 404 ? 'Spreadsheet not found. Check the sheet link.' : r.status === 403 ? 'This Google account cannot edit that spreadsheet.' : 'Google Sheets error ' + r.status + (m ? ': ' + m : '')), { status: r.status });
   }
   return r.json();
 }
@@ -181,7 +181,7 @@ async function syncRepped(localJson, localAt, applyRemote) {
     }
     SY.lastSync = Date.now(); persistCache(); SY.status = 'ok'; SY.msg = '';
   } catch (e) {
-    SY.msg = e.message || 'Sync Failed';
+    SY.msg = e.message || 'Sync failed';
     SY.status = e.auth ? 'signin' : e.offline ? 'offline' : 'error';
   } finally {
     SY.syncing = false;
@@ -192,7 +192,7 @@ async function syncRepped(localJson, localAt, applyRemote) {
 
 async function connectSheet(id) {
   const sid = sheetIdFrom(id) || SY.sheetId;
-  if (!sid) throw new Error('Paste A Google Sheet Link Or ID.');
+  if (!sid) throw new Error('Paste a Google Sheet link or ID.');
   setSheetId(sid);
   if (!hasToken()) await signIn();
 }
