@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Repped">
+<meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://images.openfoodfacts.org https://static.openfoodfacts.org; style-src 'self' 'unsafe-inline' https://accounts.google.com; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://sheets.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://world.openfoodfacts.org https://search.openfoodfacts.org; frame-src https://accounts.google.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Repped · Training</title>
+<meta name="description" content="Workout plans, gym logging, meals, and food tracking. Works offline, syncs with a private Google Sheet if you connect one.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head><body><div class="wrap">
+<header>
+  <h1 id="ttl">Today</h1>
+  <button class="syncpill" id="syncpill" type="button"><i></i><span id="synclab">Local</span></button>
+  <button class="icb" id="gear" type="button" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</header>
+<main>
+  <div id="v-today" class="view"></div>
+  <div id="v-plan" class="view hide"></div>
+  <div id="v-food" class="view hide"></div>
+  <div id="v-log" class="view hide"></div>
+  <div id="v-set" class="view hide"></div>
+</main></div>
+<div class="restbar hide" id="restbar" role="status">
+  <div><div class="tiny">Rest</div><b id="restlab">1:30</b></div>
+  <div class="row tight"><button type="button" id="restminus">−15</button><button type="button" id="restplus">+15</button><button type="button" class="pri" id="restskip">Skip</button></div>
+</div>
+<nav>
+  <button data-v="today" class="on" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
+  <button data-v="plan" aria-label="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Plan</button>
+  <button data-v="food" aria-label="Food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Food</button>
+  <button data-v="log" aria-label="Log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Log</button>
+</nav>
+<div class="scrim hide" id="scrim"></div>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast hide" id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" class="hide">
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="sheets.js"></script>
+<script src="app.js"></script>
+</body></html>
