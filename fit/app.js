@@ -16,6 +16,14 @@ const DAYSHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const clone = x => JSON.parse(JSON.stringify(x));
 const exById = id => D.byId[id] || (S.customEx || []).find(e => e.id === id) || { id, name: id, muscle: 'other', eq: 'db', unit: 'lb' };
 const mealById = id => D.MEALS.find(m => m.id === id);
+const uiName = s => String(s || '').replace(/\b([a-z])/g, c => c.toUpperCase());
+const exName = ex => uiName((ex && (D.byId[ex.id] ? D.byId[ex.id].name : ex.name)) || '');
+const titleSlot = s => uiName(String(s || '').replace(/-/g, ' '));
+function fmtElapsed(ms) {
+  const sec = Math.max(0, Math.floor((ms || 0) / 1000));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0');
+}
 
 function blankPlan() {
   const p = {};
@@ -48,6 +56,13 @@ function normalize(s) {
   out.healthDays = s.healthDays && typeof s.healthDays === 'object' ? s.healthDays : {};
   out.watchImports = Array.isArray(s.watchImports) ? s.watchImports : [];
   out.ui = Object.assign(b.ui, s.ui || {});
+  for (let i = 0; i < 7; i++) {
+    if (out.plan[i] && D.PLAN[i] && (!out.plan[i].name || out.plan[i].name === D.PLAN[i].name || /[a-z]/.test(out.plan[i].name) === false)) {
+      if (D.PLAN[i] && ['Push', 'Pull', 'Upper', 'Weekend', 'Couple Legs & Glutes', 'Couple Full Body'].includes(out.plan[i].name)) out.plan[i].name = D.PLAN[i].name;
+    }
+  }
+  (out.sessions || []).forEach(ses => (ses.exercises || []).forEach(ex => { if (D.byId[ex.id]) ex.name = D.byId[ex.id].name; }));
+  if (out.active) (out.active.exercises || []).forEach(ex => { if (D.byId[ex.id]) ex.name = D.byId[ex.id].name; });
   return out;
 }
 function load() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return blank(); } }
@@ -60,7 +75,7 @@ let syncTimer = 0;
 function persistLocal() {
   S.updatedAt = Date.now();
   S.ui.view = view;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save: storage full?'); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could Not Save. Storage May Be Full.'); }
   if (window.ReppedSync) window.ReppedSync.idbSet('state', JSON.stringify(S));
 }
 function save(syncSoon) {
@@ -82,7 +97,7 @@ async function doSync() {
       if (data && data.v) { S = normalize(data); S.updatedAt = at || Date.now(); persistLocal(); render(); }
     } catch (e) { }
   });
-  if (r && r.pulled) toast('Pulled the newer copy from your sheet');
+  if (r && r.pulled) toast('Pulled The Newer Copy From Your Sheet');
 }
 
 function toast(msg) {
@@ -92,11 +107,13 @@ function toast(msg) {
 function openSheet(html, bind) {
   $('#sheet').innerHTML = '<button class="sheetx" id="sheetx" type="button" aria-label="Close">Close</button>' + html;
   $('#sheet').classList.remove('hide'); $('#scrim').classList.remove('hide');
+  document.body.classList.add('sheetopen');
   $('#sheetx').onclick = closeSheet;
   if (bind) bind($('#sheet'));
 }
-function closeSheet() { $('#sheet').classList.add('hide'); $('#scrim').classList.add('hide'); $('#sheet').innerHTML = ''; }
+function closeSheet() { $('#sheet').classList.add('hide'); $('#scrim').classList.add('hide'); $('#sheet').innerHTML = ''; document.body.classList.remove('sheetopen'); }
 $('#scrim').onclick = closeSheet;
+$('#finish').onclick = () => openFinishSheet();
 
 function lastSessionFor(exId) {
   for (let i = S.sessions.length - 1; i >= 0; i--) {
@@ -134,17 +151,17 @@ function meganReps(item) {
 }
 function targetLabel(item) {
   const ex = exById(item.id);
-  if (ex.unit === 'min') return item.min === item.max ? item.min + ' min' : item.min + '–' + item.max + ' min';
-  if (ex.unit === 'sec') return item.min === item.max ? item.min + 's' : item.min + '–' + item.max + 's';
+  if (ex.unit === 'min') return item.min === item.max ? item.min + ' Min' : item.min + '–' + item.max + ' Min';
+  if (ex.unit === 'sec') return item.min === item.max ? item.min + ' Sec' : item.min + '–' + item.max + ' Sec';
   const reps = item.min === item.max ? String(item.min) : item.min + '–' + item.max;
-  return item.sets + '×' + reps + (ex.side ? '/side' : '');
+  return item.sets + ' × ' + reps + (ex.side ? ' / Side' : '');
 }
 function herLabel(item) {
   const ex = exById(item.id);
   if (ex.unit === 'min' || ex.unit === 'sec') return targetLabel(item);
   const h = meganReps(item);
   const reps = h.min === h.max ? String(h.min) : h.min + '–' + h.max;
-  return item.sets + '×' + reps + (ex.side ? '/side' : '');
+  return item.sets + ' × ' + reps + (ex.side ? ' / Side' : '');
 }
 
 function makeSets(item, couple) {
@@ -158,14 +175,17 @@ function makeSets(item, couple) {
   return { id: item.id, name: exById(item.id).name, sets, min: item.min, max: item.max, bump: sug.bump };
 }
 function startWorkout(day, custom) {
+  if (S.active && !confirm('A Workout Is Already In Progress. Replace It?')) return false;
   const src = custom || S.plan[day] || D.PLAN[day];
   const couple = !!(S.settings.couple || src.couple);
+  if (couple) S.settings.couple = true;
   const exercises = (src.items || []).map(it => makeSets(it, couple));
   S.active = {
     id: uid(), date: today(), weekday: day, name: src.name || 'Workout', couple, finisher: !!src.finisher,
     started: Date.now(), exercises, finisherDone: false, notes: ''
   };
-  save(); render();
+  save(); window.scrollTo(0, 0); render();
+  return true;
 }
 function finishWorkout() {
   const a = S.active; if (!a) return;
@@ -178,7 +198,7 @@ function finishWorkout() {
   S.sessions.push(a);
   S.active = null;
   stopRest();
-  save(); toast('Workout saved'); render();
+  save(); render();
 }
 function attachWatch(session) {
   const day = session.date;
@@ -191,21 +211,50 @@ function attachWatch(session) {
 
 function startRest() {
   rest.on = true; rest.end = Date.now() + (S.settings.restSec || 90) * 1000;
+  document.body.classList.add('resting');
   paintRest();
   clearInterval(rest.tick);
   rest.tick = setInterval(paintRest, 250);
 }
-function stopRest() { rest.on = false; clearInterval(rest.tick); $('#restbar').classList.add('hide'); }
+function stopRest() { rest.on = false; clearInterval(rest.tick); $('#restbar').classList.add('hide'); document.body.classList.remove('resting'); }
+function overlayTop() {
+  const nav = document.querySelector('nav');
+  let top = nav ? nav.getBoundingClientRect().top : window.innerHeight;
+  const dock = $('#finishdock');
+  const bar = $('#restbar');
+  if (dock && !dock.classList.contains('hide')) top = Math.min(top, dock.getBoundingClientRect().top);
+  if (bar && !bar.classList.contains('hide')) top = Math.min(top, bar.getBoundingClientRect().top);
+  return top;
+}
+function revealNextSet() {
+  if (!S.active || view !== 'today') return;
+  const next = document.querySelector('.setrow:not(.done)');
+  if (!next) return;
+  const target = next.querySelector('.check') || next;
+  const limit = overlayTop() - 18;
+  const gap = target.getBoundingClientRect().bottom - limit;
+  if (gap > 0) window.scrollBy(0, gap);
+}
 function paintRest() {
   if (!rest.on) return;
   const left = Math.max(0, Math.ceil((rest.end - Date.now()) / 1000));
   $('#restlab').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   $('#restbar').classList.remove('hide');
-  if (left <= 0) { stopRest(); toast('Rest done'); if (navigator.vibrate) navigator.vibrate(200); }
+  if (left <= 0) { endRest(); toast('Rest Complete'); if (navigator.vibrate) navigator.vibrate(200); }
 }
 $('#restminus').onclick = () => { rest.end -= 15000; paintRest(); };
 $('#restplus').onclick = () => { rest.end += 15000; paintRest(); };
-$('#restskip').onclick = stopRest;
+function endRest() {
+  stopRest();
+  const hero = document.querySelector('.hero');
+  const next = document.querySelector('.setrow:not(.done) .check');
+  const header = document.querySelector('header');
+  if (hero && next && header && next.getBoundingClientRect().bottom < overlayTop() - 18) {
+    const gap = header.getBoundingClientRect().bottom + 8 - hero.getBoundingClientRect().top;
+    if (gap > 0) window.scrollBy(0, -gap);
+  } else revealNextSet();
+}
+$('#restskip').onclick = endRest;
 
 function alternatives(exId) {
   const ex = exById(exId);
@@ -219,9 +268,9 @@ function renderSync() {
   if (!SY || !SY.sheetId) { lab.textContent = 'Local'; return; }
   if (SY.status === 'ok') { pill.classList.add('ok'); lab.textContent = 'Synced'; }
   else if (SY.status === 'syncing') { pill.classList.add('syncing'); lab.textContent = 'Syncing'; }
-  else if (SY.status === 'signin' || SY.status === 'cached') { pill.classList.add('signin'); lab.textContent = 'Sign in'; }
+  else if (SY.status === 'signin' || SY.status === 'cached') { pill.classList.add('signin'); lab.textContent = 'Sign In'; }
   else if (SY.status === 'offline') { pill.classList.add('err'); lab.textContent = 'Offline'; }
-  else if (SY.status === 'error') { pill.classList.add('err'); lab.textContent = 'Sync error'; }
+  else if (SY.status === 'error') { pill.classList.add('err'); lab.textContent = 'Sync Error'; }
   else lab.textContent = 'Sheet';
 }
 
@@ -229,7 +278,9 @@ function go(v) {
   view = v;
   $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   ['today', 'plan', 'food', 'log', 'set'].forEach(id => $('#v-' + id).classList.toggle('hide', id !== v));
-  const titles = { today: 'Today', plan: 'Plan', food: 'Food', log: 'Log', set: 'Settings' };
+  const titles = { today: S.active ? 'Workout' : 'Today', plan: 'Plan', food: 'Food', log: 'Log', set: 'Settings' };
+  document.body.classList.toggle('workout', !!(view === 'today' && S.active));
+  $('#finishdock').classList.toggle('hide', !(view === 'today' && S.active));
   $('#ttl').textContent = titles[v] || 'Repped';
   window.scrollTo(0, 0);
   render();
@@ -251,31 +302,127 @@ function render() {
   else renderSettings();
 }
 
+function setsDone(a) {
+  return (a.exercises || []).reduce((n, ex) => n + (ex.sets || []).filter(s => s.done).length + (a.couple ? (ex.sets || []).filter(s => s.mdone).length : 0), 0);
+}
+function setsTotal(a) {
+  return (a.exercises || []).reduce((n, ex) => n + (ex.sets || []).length * (a.couple ? 2 : 1), 0);
+}
+function eqLabel(eq) {
+  return ({ db: 'Dumbbell', machine: 'Machine', cable: 'Cable', bw: 'Bodyweight', cardio: 'Cardio' })[eq] || titleSlot(eq);
+}
+function servingLabel(s) {
+  if (!s) return 'Per 100 G';
+  return uiName(String(s).replace(/(\d(?:\.\d+)?)\s*kg\b/gi, '$1 Kg').replace(/(\d(?:\.\d+)?)kg\b/gi, '$1 Kg').replace(/(\d(?:\.\d+)?)\s*g\b/gi, '$1 G').replace(/(\d(?:\.\d+)?)\s*ml\b/gi, '$1 Ml').replace(/(\d(?:\.\d+)?)\s*oz\b/gi, '$1 Oz'));
+}
+function recipeLabel(s) {
+  return String(s || '')
+    .replace(/(\d+(?:\.\d+)?|[¼½¾⅓⅔]|\d+[¼½¾])\s*(oz|g|kg|ml|lb|min|sec|tsp|tbsp)\b/gi, (_, n, u) => n + ' ' + ({ oz: 'Oz', g: 'G', kg: 'Kg', ml: 'Ml', lb: 'Lb', min: 'Min', sec: 'Sec', tsp: 'Tsp', tbsp: 'Tbsp' })[u.toLowerCase()])
+    .replace(/\bcups\b/gi, 'Cups')
+    .replace(/\bcup\b/gi, 'Cup');
+}
+function cookLabel(s) {
+  return uiName(recipeLabel(s));
+}
+function foodSearchDetail(h, basis) {
+  const name = uiName(h.product_name || 'Food');
+  const brand = brandLabel(h.brands);
+  const bits = [];
+  if (brand && brand.toLowerCase() !== name.toLowerCase()) bits.push(brand);
+  if (h.quantity) bits.push(servingLabel(h.quantity));
+  else if (!bits.length && h.serving_size && basis === 'Per 100 G' && !/^100(\.0)?\s*g$/i.test(String(h.serving_size).trim())) bits.push('Serving ' + servingLabel(h.serving_size));
+  if (!bits.length && h.code) bits.push('Code ' + String(h.code).slice(-4));
+  return bits.join(' · ');
+}
+function fmtG(n) {
+  const x = Math.round((+n || 0) * 10) / 10;
+  return (Number.isInteger(x) ? String(x) : x.toFixed(1)) + ' G';
+}
+function brandLabel(brands) {
+  const raw = Array.isArray(brands) ? brands[0] : String(brands || '');
+  const clean = raw.replace(/^[a-z]{2}:/i, '').replace(/-/g, ' ').trim();
+  return clean ? uiName(clean) : '';
+}
+function readTarget(sel, fallback) {
+  const n = +$(sel).value;
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+function localDay(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function effortCols(exId) {
+  const unit = exById(exId).unit;
+  if (unit === 'min') return { load: '—', effort: 'Min' };
+  if (unit === 'sec') return { load: '—', effort: 'Sec' };
+  if (unit === 'bw') return { load: 'BW', effort: 'Reps' };
+  return { load: 'Lb', effort: 'Reps' };
+}
+function setSummary(exId, s, megan) {
+  const unit = exById(exId).unit;
+  const r = megan ? s.mr : s.r;
+  const w = megan ? s.mw : s.w;
+  if (unit === 'min') return (r == null ? '—' : r) + ' Min';
+  if (unit === 'sec') return (r == null ? '—' : r) + ' Sec';
+  if (unit === 'bw') return (r == null ? '—' : r) + ' Reps';
+  return (w == null ? '—' : w) + ' × ' + (r == null ? '—' : r);
+}
+function previousLabel(exId, si) {
+  const last = lastSessionFor(exId);
+  if (!last) return '—';
+  const done = (last.ex.sets || []).filter(s => s.done);
+  const s = done[si] || done[done.length - 1];
+  if (!s) return '—';
+  return setSummary(exId, s, false);
+}
+function needsLoad(exId) { return exById(exId).unit === 'lb'; }
+function setReady(ex, s, megan) {
+  const reps = megan ? s.mr : s.r;
+  const load = megan ? s.mw : s.w;
+  if (reps == null || reps === '') return false;
+  if (needsLoad(ex.id) && (load == null || load === '')) return false;
+  return true;
+}
+function volumeLabel(session) {
+  const vol = Math.round(volumeOf(session));
+  if (vol) return vol + ' Lb';
+  const weighted = (session.exercises || []).some(ex => exById(ex.id).unit === 'lb');
+  return weighted ? '0 Lb' : '—';
+}
+function lastTimeLabel(exId) {
+  const last = lastSessionFor(exId);
+  if (!last) return 'No Previous Session';
+  const done = (last.ex.sets || []).filter(s => s.done);
+  const top = done.reduce((m, s) => Math.max(m, +s.w || 0), 0);
+  return fmtDay(last.session.date) + (top ? ' · ' + top + ' Lb' : '');
+}
 function renderToday() {
   const root = $('#v-today');
   const a = S.active;
-  if (a) { root.innerHTML = liveWorkout(a); bindLive(root); return; }
+  document.body.classList.toggle('workout', !!(view === 'today' && a));
+  $('#finishdock').classList.toggle('hide', !(view === 'today' && a));
+  if (a) { $('#ttl').textContent = 'Workout'; root.innerHTML = liveWorkout(a); bindLive(root); startElapsed(); return; }
+  stopElapsed();
   const day = weekday();
   const plan = S.plan[day];
   const done = S.sessions.find(s => s.date === today());
   const health = S.healthDays[today()];
   const food = dayFood(today());
   let html = `<div class="card hero"><div class="eyebrow">${esc(DAYS[day])}</div><div class="xl">${esc(plan.name)}</div>
-    <div class="why">${plan.rest ? 'Rest or an easy walk/bike together.' : (plan.couple ? 'Couple day. Megan’s reps sit next to yours when Couple mode is on.' : 'Built from this week’s plan.')}</div>
-    <div class="stats"><div class="stat"><span>Food</span><b>${Math.round(food.kcal)} / ${S.settings.kcal}</b></div>
-    <div class="stat"><span>Protein</span><b>${Math.round(food.protein)} / ${S.settings.protein}g</b></div>
-    <div class="stat"><span>Watch</span><b>${health && health.steps ? health.steps.toLocaleString() + ' steps' : '—'}</b></div></div></div>`;
+    <div class="why">${plan.rest ? 'Rest, or an easy walk or bike together.' : (plan.couple ? 'Couple day. Megan’s reps sit next to yours when Couple Mode is on.' : 'Built from this week’s plan.')}</div>
+    <div class="stats"><div class="stat"><span>Calories</span><b>${Math.round(food.kcal)} / ${S.settings.kcal}</b></div>
+    <div class="stat"><span>Protein</span><b>${Math.round(food.protein)} / ${S.settings.protein} G</b></div>
+    <div class="stat"><span>Steps</span><b>${health && health.steps ? health.steps.toLocaleString() : '—'}</b></div></div></div>`;
   html += coupleToggle();
   if (done) {
-    html += `<div class="banner">Logged ${esc(done.name)} today · ${done.exercises.length} exercises${done.watch ? ' · Watch attached' : ''}.</div>`;
+    html += `<div class="banner">Logged ${esc(done.name)} Today. ${done.exercises.length} Exercise${done.exercises.length === 1 ? '' : 's'}${done.watch ? '. Watch Attached' : ''}.</div>`;
   }
-  html += `<div class="card">${(plan.items || []).map(it => previewItem(it)).join('') || '<div class="sub">No exercises planned.</div>'}</div>`;
+  html += `<div class="row" style="margin-bottom:12px"><button class="pri" id="start">${done ? 'Train Again' : (plan.rest ? 'Log A Walk' : 'Start Workout')}</button>
+    <button id="otherday">Different Day</button></div>`;
+  html += `<div class="card">${(plan.items || []).map(it => previewItem(it)).join('') || '<div class="sub">No Exercises Planned.</div>'}</div>`;
   if (plan.finisher) html += finisherCard(false);
-  html += `<div class="row"><button class="pri" id="start">${done ? 'Train again' : (plan.rest ? 'Log a walk' : 'Start workout')}</button>
-    <button id="otherday">Different day</button></div>
-    <button class="ghost" id="watchimp" style="width:100%;margin-top:8px">Import Apple Watch data</button>`;
+  html += `<button class="ghost" id="watchimp" style="width:100%;margin-top:8px">Import Apple Watch Data</button>`;
   if (S.watchImports.filter(w => w.date === today()).length) {
-    html += `<h2>Watch today</h2>` + S.watchImports.filter(w => w.date === today()).map(watchCard).join('');
+    html += `<h2>Watch Today</h2>` + S.watchImports.filter(w => w.date === today()).map(watchCard).join('');
   }
   root.innerHTML = html;
   const tog = $('#couple'); if (tog) tog.onclick = () => { S.settings.couple = !S.settings.couple; save(); render(); };
@@ -284,50 +431,78 @@ function renderToday() {
   $('#watchimp').onclick = () => { go('set'); setTimeout(() => { const el = $('#watchbox'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 50); };
 }
 function coupleToggle() {
-  return `<button class="tog ${S.settings.couple ? 'on' : ''}" id="couple" type="button"><span>Couple mode · Megan logs with you</span><span class="sw"><i></i></span></button>`;
+  const on = S.active ? !!S.active.couple : !!S.settings.couple;
+  return `<button class="tog ${on ? 'on' : ''}" id="couple" type="button"><span>Couple Mode</span><span class="sw"><i></i></span></button>`;
 }
 function previewItem(it) {
   const sug = suggest(it);
-  const w = sug.weight != null ? sug.weight + ' lb' : 'log first time';
+  const w = sug.weight != null ? sug.weight + ' Lb' : 'Log First Time';
   return `<div class="kv"><span><b>${esc(exById(it.id).name)}</b><div class="tiny">${esc(targetLabel(it))}${S.settings.couple ? ' · Megan ' + esc(herLabel(it)) : ''}</div></span>
-    <span>${esc(w)}${sug.bump ? ' <span class="badge up">Go up</span>' : ''}</span></div>`;
+    <span class="side">${esc(w)}${sug.bump ? ' <span class="badge up">Go Up</span>' : ''}</span></div>`;
 }
 function finisherCard(live) {
   const f = D.FINISHER;
-  return `<div class="card"><b>${esc(f.name)}</b><div class="sub">${f.rounds} rounds · ${f.moves.map(m => m.label).join(' · ')}</div>
-    ${live ? `<button class="pri" id="fin-done" style="width:100%;margin-top:8px">${S.active && S.active.finisherDone ? 'Finisher logged' : 'Mark finisher done'}</button>` : ''}</div>`;
+  return `<div class="card"><b>${esc(f.name)}</b><div class="sub">${f.rounds} Rounds · ${f.moves.map(m => m.label).join(' · ')}</div>
+    ${live ? `<button class="pri" id="fin-done" style="width:100%;margin-top:10px">${S.active && S.active.finisherDone ? 'Finisher Logged' : 'Mark Finisher Done'}</button>` : ''}</div>`;
 }
 function liveWorkout(a) {
-  let html = `<div class="card hero"><div class="eyebrow">In progress</div><div class="xl">${esc(a.name)}</div>
-    <div class="why">${a.couple ? 'Couple mode on. Log Megan’s sets under each exercise.' : 'What you actually do is what gets logged.'}</div></div>`;
+  const sugBits = a.exercises.map(ex => {
+    const sug = suggest({ id: ex.id, min: ex.min, max: ex.max });
+    return sug;
+  });
+  let html = `<div class="card hero"><div class="eyebrow">In Progress</div><div class="xl">${esc(a.name)}</div>
+    <div class="why">${a.couple ? 'Couple Mode is on. Log Megan’s sets under each exercise.' : 'What you actually do is what gets logged.'}</div>
+    <div class="livehead">
+      <div class="stat"><span>Elapsed</span><b id="elapsed">${fmtElapsed(Date.now() - a.started)}</b></div>
+      <div class="stat"><span>Sets Done</span><b>${setsDone(a)} / ${setsTotal(a)}</b></div>
+      <div class="stat"><span>Volume</span><b>${volumeLabel(a)}</b></div>
+    </div></div>`;
   html += coupleToggle();
   a.exercises.forEach((ex, i) => { html += liveEx(ex, i, a.couple); });
   if (a.finisher) html += finisherCard(true);
-  html += `<div class="row" style="margin-top:8px"><button id="addex">Add exercise</button><button class="pri" id="finish">Finish workout</button></div>
-    <button class="dng" id="discard" style="width:100%;margin-top:8px">Discard workout</button>`;
+  html += `<button id="addex" style="width:100%">Add Exercise</button>
+    <button class="dng" id="discard" style="width:100%;margin-top:8px">Discard Workout</button>`;
   return html;
 }
 function liveEx(ex, i, couple) {
-  const meta = exById(ex.id);
   const item = { id: ex.id, sets: ex.sets.length, min: ex.min, max: ex.max };
-  let html = `<div class="card ex" data-i="${i}"><div class="exhead"><div><b>${esc(ex.name)}</b>
-    <div class="tiny">${esc(targetLabel(item))}${ex.bump ? ' · ready to go up' : ''}${couple ? ' · Megan ' + esc(herLabel(item)) : ''}</div></div>
-    <div class="row tight"><button data-swap="${i}">Swap</button></div></div>`;
+  const sug = suggest(item);
+  const cols = effortCols(ex.id);
+  const timed = ['min', 'sec'].includes(exById(ex.id).unit);
+  let html = `<div class="card ex" data-i="${i}"><div class="exhead"><div><b>${esc(exName(ex))}</b>
+    <div class="tiny">Target ${esc(targetLabel(item))}${couple ? ' · Megan ' + esc(herLabel(item)) : ''}</div>
+    <div class="tiny">Last Time · ${esc(lastTimeLabel(ex.id))}</div>
+    <div class="tiny">Suggested · ${timed ? esc(targetLabel(item)) : (sug.weight != null ? sug.weight + ' Lb' : 'Log First Time')}${sug.bump ? ' · Go Up' : ''}</div></div>
+    <button class="more" data-menu="${i}" aria-label="Exercise Menu">···</button></div>
+    <div class="sethead"><span>Set</span><span>Previous</span><span>${cols.load}</span><span>${cols.effort}</span><span></span></div>`;
   ex.sets.forEach((s, si) => {
-    html += `<div class="set"><div class="setlab">${si + 1}</div>
-      <button class="num" data-edit="${i}:${si}:w">${s.w == null ? '—' : s.w}${meta.unit === 'lb' ? '' : ''}</button>
+    html += `<div class="setrow ${s.done ? 'done' : ''}"><div class="setlab">${si + 1}</div>
+      <div class="prev">${esc(previousLabel(ex.id, si))}</div>
+      <button class="num" data-edit="${i}:${si}:w">${s.w == null ? '—' : s.w}</button>
       <button class="num" data-edit="${i}:${si}:r">${s.r == null ? '—' : s.r}</button>
-      <button class="done ${s.done ? 'on' : ''}" data-done="${i}:${si}">${s.done ? 'Done' : 'Log'}</button></div>`;
+      <button class="check ${s.done ? 'on' : ''}" data-done="${i}:${si}" aria-label="Complete Set">${s.done ? '✓' : ''}</button></div>`;
     if (couple) {
-      html += `<div class="set meganrow"><div class="setlab">M</div>
+      const herPrev = timed ? herLabel(item).replace(/^\d+ × /, '') : ('Target ' + (s.mr == null ? '—' : s.mr));
+      html += `<div class="meganlab">Megan</div><div class="setrow ${s.mdone ? 'done' : ''}"><div class="setlab">M</div>
+        <div class="prev">${esc(herPrev)}</div>
         <button class="num" data-edit="${i}:${si}:mw">${s.mw == null ? '—' : s.mw}</button>
         <button class="num" data-edit="${i}:${si}:mr">${s.mr == null ? '—' : s.mr}</button>
-        <button class="done ${s.mdone ? 'on' : ''}" data-mdone="${i}:${si}">${s.mdone ? 'Done' : 'Log'}</button></div>`;
+        <button class="check ${s.mdone ? 'on' : ''}" data-mdone="${i}:${si}" aria-label="Complete Megan Set">${s.mdone ? '✓' : ''}</button></div>`;
     }
   });
-  html += `<div class="row" style="margin-top:8px"><button data-addset="${i}">Add set</button><button data-rmset="${i}">Remove set</button><button class="dng" data-rmex="${i}">Remove</button></div></div>`;
+  html += `<button class="addset" data-addset="${i}">Add Set</button></div>`;
   return html;
 }
+let elapsedTimer = 0;
+function startElapsed() {
+  clearInterval(elapsedTimer);
+  elapsedTimer = setInterval(() => {
+    const el = $('#elapsed');
+    if (!el || !S.active) return;
+    el.textContent = fmtElapsed(Date.now() - S.active.started);
+  }, 1000);
+}
+function stopElapsed() { clearInterval(elapsedTimer); }
 function bindLive(root) {
   const tog = $('#couple'); if (tog) tog.onclick = () => {
     S.settings.couple = !S.settings.couple;
@@ -340,13 +515,29 @@ function bindLive(root) {
   $$('[data-edit]', root).forEach(b => b.onclick = () => editNum(b.dataset.edit));
   $$('[data-done]', root).forEach(b => b.onclick = () => {
     const [i, si] = b.dataset.done.split(':').map(Number);
-    const s = S.active.exercises[i].sets[si]; s.done = !s.done; save(); if (s.done) startRest(); render();
+    const ex = S.active.exercises[i];
+    const s = ex.sets[si];
+    if (!s.done && !setReady(ex, s, false)) {
+      toast(needsLoad(ex.id) ? 'Enter Weight And Reps First' : 'Enter The Target First');
+      editNum(i + ':' + si + ':' + (needsLoad(ex.id) && s.w == null ? 'w' : 'r'));
+      return;
+    }
+    s.done = !s.done; save(); if (s.done) startRest(); render();
+    if (s.done) requestAnimationFrame(revealNextSet);
   });
   $$('[data-mdone]', root).forEach(b => b.onclick = () => {
     const [i, si] = b.dataset.mdone.split(':').map(Number);
-    const s = S.active.exercises[i].sets[si]; s.mdone = !s.mdone; save(); if (s.mdone) startRest(); render();
+    const ex = S.active.exercises[i];
+    const s = ex.sets[si];
+    if (!s.mdone && !setReady(ex, s, true)) {
+      toast(needsLoad(ex.id) ? 'Enter Megan’s Weight And Reps First' : 'Enter Megan’s Target First');
+      editNum(i + ':' + si + ':' + (needsLoad(ex.id) && s.mw == null ? 'mw' : 'mr'));
+      return;
+    }
+    s.mdone = !s.mdone; save(); if (s.mdone) startRest(); render();
+    if (s.mdone) requestAnimationFrame(revealNextSet);
   });
-  $$('[data-swap]', root).forEach(b => b.onclick = () => swapEx(+b.dataset.swap));
+  $$('[data-menu]', root).forEach(b => b.onclick = () => exerciseMenu(+b.dataset.menu));
   $$('[data-addset]', root).forEach(b => b.onclick = () => {
     const ex = S.active.exercises[+b.dataset.addset];
     const last = ex.sets[ex.sets.length - 1] || { w: null, r: ex.max };
@@ -354,14 +545,70 @@ function bindLive(root) {
     if (S.active.couple) { row.mw = last.mw; row.mr = last.mr; row.mdone = false; }
     ex.sets.push(row); save(); render();
   });
-  $$('[data-rmset]', root).forEach(b => b.onclick = () => {
-    const ex = S.active.exercises[+b.dataset.rmset]; if (ex.sets.length > 1) ex.sets.pop(); save(); render();
-  });
-  $$('[data-rmex]', root).forEach(b => b.onclick = () => { S.active.exercises.splice(+b.dataset.rmex, 1); save(); render(); });
   $('#addex').onclick = addExercise;
-  $('#finish').onclick = () => { if (confirm('Save this workout?')) finishWorkout(); };
-  $('#discard').onclick = () => { if (confirm('Discard this workout?')) { S.active = null; stopRest(); save(); render(); } };
+  $('#discard').onclick = () => { if (confirm('Discard This Workout?')) { S.active = null; stopRest(); stopElapsed(); save(); render(); } };
   const fd = $('#fin-done'); if (fd) fd.onclick = () => { S.active.finisherDone = true; save(); render(); };
+}
+function exerciseMenu(i) {
+  const ex = S.active.exercises[i];
+  openSheet(`<h3>${esc(exName(ex))}</h3><div class="menu">
+    <button id="m-swap">Swap Exercise</button>
+    <button id="m-rmset">Remove Last Set</button>
+    <button class="dng" id="m-rmex">Remove Exercise</button>
+  </div>`, sh => {
+    $('#m-swap', sh).onclick = () => {
+      const logged = (ex.sets || []).some(s => s.done || s.mdone);
+      if (logged && !confirm('Swap This Exercise? Logged Sets For It Will Be Cleared.')) return;
+      closeSheet(); swapEx(i);
+    };
+    $('#m-rmset', sh).onclick = () => {
+      const last = ex.sets[ex.sets.length - 1];
+      if (ex.sets.length <= 1) { toast('Keep At Least One Set'); return; }
+      if (last && (last.done || last.mdone) && !confirm('Remove The Last Set? Logged Work On That Set Will Be Cleared.')) return;
+      ex.sets.pop();
+      save(); closeSheet(); render();
+    };
+    $('#m-rmex', sh).onclick = () => {
+      if (!confirm('Remove This Exercise From The Workout?')) return;
+      S.active.exercises.splice(i, 1); save(); closeSheet(); render();
+    };
+  });
+}
+function prsHit(session) {
+  const before = {};
+  S.sessions.forEach(ses => (ses.exercises || []).forEach(ex => (ex.sets || []).forEach(s => {
+    if (!s.done || s.w == null || +s.w <= 0) return;
+    if (!before[ex.id] || +s.w > before[ex.id]) before[ex.id] = +s.w;
+  })));
+  const hits = [];
+  (session.exercises || []).forEach(ex => {
+    const top = (ex.sets || []).filter(s => s.done && s.w != null && +s.w > 0).reduce((m, s) => Math.max(m, +s.w), 0);
+    if (top && top > (before[ex.id] || 0)) hits.push({ name: exName(ex), w: top });
+  });
+  return hits;
+}
+function openFinishSheet() {
+  const a = S.active; if (!a) return;
+  const dur = fmtElapsed(Date.now() - a.started);
+  const hits = prsHit(a);
+  openSheet(`<h3>Finish Workout</h3>
+    <div class="sumgrid">
+      <div class="stat"><span>Duration</span><b>${dur}</b></div>
+      <div class="stat"><span>Volume</span><b>${volumeLabel(a)}</b></div>
+      <div class="stat"><span>Sets Done</span><b>${setsDone(a)} / ${setsTotal(a)}</b></div>
+      <div class="stat"><span>Exercises</span><b>${a.exercises.length}</b></div>
+    </div>
+    <button class="pri" id="savewo" style="width:100%;margin-top:4px">Save Workout</button>
+    <button id="keepwo" style="width:100%;margin-top:8px">Keep Training</button>
+    <div class="card" style="margin-top:12px">${a.exercises.map(ex => {
+      const mine = (ex.sets || []).filter(s => s.done).length;
+      const hers = a.couple ? (ex.sets || []).filter(s => s.mdone).length : 0;
+      return `<div class="kv"><span>${esc(exName(ex))}</span><span class="side">${mine} Set${mine === 1 ? '' : 's'}${a.couple ? ' · Megan ' + hers + ' Set' + (hers === 1 ? '' : 's') : ''}</span></div>`;
+    }).join('')}</div>
+    <div class="card">${hits.length ? hits.map(h => `<div class="kv"><span>PR · ${esc(h.name)}</span><b>${h.w} Lb</b></div>`).join('') : '<div class="sub">No New PRs This Session.</div>'}</div>`, sh => {
+    $('#savewo', sh).onclick = () => { closeSheet(); finishWorkout(); toast('Workout Saved'); };
+    $('#keepwo', sh).onclick = closeSheet;
+  });
 }
 function editNum(key) {
   const [i, si, field] = key.split(':');
@@ -375,14 +622,18 @@ function editNum(key) {
     $$('[data-k]', sh).forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (k === '.' && v.includes('.')) return; else v += k; show(); });
     $('#pad-minus', sh).onclick = () => { v = String(Math.max(0, (+v || 0) - (field.includes('r') ? 1 : 5))); show(); };
     $('#pad-plus', sh).onclick = () => { v = String((+v || 0) + (field.includes('r') ? 1 : 5)); show(); };
-    $('#pad-ok', sh).onclick = () => { s[field] = v === '' ? null : +v; save(); closeSheet(); render(); };
+    $('#pad-ok', sh).onclick = () => {
+      const n = v === '' || v === '.' ? null : +v;
+      s[field] = n == null || !Number.isFinite(n) ? null : n;
+      save(); closeSheet(); render();
+    };
   });
 }
 function swapEx(i) {
   const cur = S.active.exercises[i];
   const alts = alternatives(cur.id);
-  openSheet(`<h3>Swap ${esc(cur.name)}</h3><div class="sub">Same muscle, equipment you actually have.</div>` +
-    (alts.map(e => `<button class="miss" data-id="${e.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(e.name)}</b><div class="tiny">${esc(e.eq)}</div></span></button>`).join('') || '<div class="sub">No alternatives.</div>'), sh => {
+  openSheet(`<h3>Swap ${esc(exName(cur))}</h3><div class="sub">Same muscle, using equipment you actually have.</div>` +
+    (alts.map(e => `<button class="miss" data-id="${e.id}"><span><b>${esc(e.name)}</b><div class="tiny">${esc(eqLabel(e.eq))}</div></span></button>`).join('') || '<div class="sub">No Matching Exercises In This Gym.</div>'), sh => {
     $$('[data-id]', sh).forEach(b => b.onclick = () => {
       const item = { id: b.dataset.id, sets: cur.sets.length, min: cur.min, max: cur.max };
       S.active.exercises[i] = makeSets(item, S.active.couple);
@@ -391,11 +642,11 @@ function swapEx(i) {
   });
 }
 function addExercise() {
-  openSheet(`<h3>Add exercise</h3><input id="q" placeholder="Search"><div id="exlist"></div>`, sh => {
+  openSheet(`<h3>Add Exercise</h3><input id="q" placeholder="Search Exercises"><div id="exlist"></div>`, sh => {
     const paint = () => {
       const q = ($('#q', sh).value || '').toLowerCase();
       $('#exlist', sh).innerHTML = D.EX.filter(e => !q || e.name.toLowerCase().includes(q)).map(e =>
-        `<button class="miss" data-id="${e.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(e.name)}</b><div class="tiny">${esc(e.muscle)} · ${esc(e.eq)}</div></span></button>`).join('');
+        `<button class="miss" data-id="${e.id}"><span><b>${esc(e.name)}</b><div class="tiny">${esc(titleSlot(e.muscle))} · ${esc(eqLabel(e.eq))}</div></span></button>`).join('');
       $$('[data-id]', sh).forEach(b => b.onclick = () => {
         S.active.exercises.push(makeSets({ id: b.dataset.id, sets: 3, min: 8, max: 12 }, S.active.couple));
         save(); closeSheet(); render();
@@ -405,9 +656,9 @@ function addExercise() {
   });
 }
 function pickDay() {
-  openSheet(`<h3>Train a different day</h3>` + [1, 2, 3, 4, 5, 6, 0].map(d =>
-    `<button class="miss" data-d="${d}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(DAYS[d])}</b><div class="tiny">${esc(S.plan[d].name)}</div></span></button>`).join('') +
-    (S.customWorkouts.map(w => `<button class="miss" data-c="${w.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(w.name)}</b><div class="tiny">Saved workout</div></span></button>`).join('')), sh => {
+  openSheet(`<h3>Train A Different Day</h3>` + [1, 2, 3, 4, 5, 6, 0].map(d =>
+    `<button class="miss" data-d="${d}"><span><b>${esc(DAYS[d])}</b><div class="tiny">${esc(S.plan[d].name)}</div></span></button>`).join('') +
+    (S.customWorkouts.map(w => `<button class="miss" data-c="${w.id}"><span><b>${esc(uiName(w.name))}</b><div class="tiny">Saved Workout</div></span></button>`).join('')), sh => {
     $$('[data-d]', sh).forEach(b => b.onclick = () => { closeSheet(); startWorkout(+b.dataset.d); });
     $$('[data-c]', sh).forEach(b => b.onclick = () => { const w = S.customWorkouts.find(x => x.id === b.dataset.c); closeSheet(); startWorkout(weekday(), w); });
   });
@@ -420,63 +671,65 @@ function renderPlan() {
   if (tab === 'week') {
     html += [1, 2, 3, 4, 5, 6, 0].map(d => {
       const p = S.plan[d];
-      return `<div class="card"><div class="exhead"><div><b>${esc(DAYS[d])}</b><div class="tiny">${esc(p.name)}${p.couple ? ' · couple' : ''}</div></div><button data-editday="${d}">Edit</button></div>
+      return `<div class="card"><div class="exhead"><div><b>${esc(DAYS[d])}</b><div class="tiny">${esc(p.name)}${p.couple && !/couple/i.test(p.name) ? ' · Couple' : ''}</div></div><button data-editday="${d}">Edit</button></div>
         ${(p.items || []).map(it => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${esc(targetLabel(it))}</span></div>`).join('')}</div>`;
     }).join('');
   } else if (tab === 'ideas') {
-    html += `<div class="chips">${['all', 'push', 'pull', 'legs', 'upper', 'lower', 'glutes', 'core', 'cardio', 'couple', 'quick'].map(t => `<button class="chip ${(!S.ui.ideaTag || S.ui.ideaTag === t) ? (t === (S.ui.ideaTag || 'all') ? 'on' : '') : ''}" data-tag="${t}">${t}</button>`).join('')}</div>`;
+    html += `<div class="chips">${['all', 'push', 'pull', 'legs', 'upper', 'lower', 'glutes', 'core', 'cardio', 'couple', 'quick'].map(t => `<button class="chip ${(!S.ui.ideaTag || S.ui.ideaTag === t) ? (t === (S.ui.ideaTag || 'all') ? 'on' : '') : ''}" data-tag="${t}">${titleSlot(t)}</button>`).join('')}</div>`;
     const tag = S.ui.ideaTag || 'all';
-    html += D.IDEAS.filter(x => tag === 'all' || x.tag === tag).map(idea => `<div class="card"><div class="exhead"><div><b>${esc(idea.name)}</b><div class="tiny">${idea.mins} min · ${esc(idea.tag)}</div></div><button data-use="${idea.id}">Use today</button></div>
+    html += D.IDEAS.filter(x => tag === 'all' || x.tag === tag).map(idea => `<div class="card"><div class="exhead"><div><b>${esc(idea.name)}</b><div class="tiny">${idea.mins} Min · ${esc(titleSlot(idea.tag))}</div></div><button data-use="${idea.id}">Use Today</button></div>
       ${idea.items.map(it => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${esc(targetLabel(it))}</span></div>`).join('')}</div>`).join('');
   } else {
-    const draft = S.ui.draft || (S.ui.draft = { name: 'Custom workout', couple: false, items: [] });
+    const draft = S.ui.draft || (S.ui.draft = { name: 'Custom Workout', couple: false, items: [] });
     html += `<div class="card"><label>Name</label><input id="cname" value="${esc(draft.name)}">
-      <button class="tog ${draft.couple ? 'on' : ''}" id="ccouple" type="button"><span>Couple workout</span><span class="sw"><i></i></span></button>
-      ${(draft.items || []).map((it, i) => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${esc(targetLabel(it))} <button data-rmd="${i}">✕</button></span></div>`).join('') || '<div class="sub">Add exercises from your gym.</div>'}
-      <div class="row" style="margin-top:8px"><button id="adddraft">Add exercise</button><button class="pri" id="savedraft">Save workout</button></div></div>`;
-    html += `<h2>Saved</h2>` + (S.customWorkouts.map(w => `<div class="card"><div class="exhead"><b>${esc(w.name)}</b><button data-startc="${w.id}">Start</button></div>
-      <div class="tiny">${w.items.length} exercises</div><button class="dng" data-delc="${w.id}" style="margin-top:8px">Delete</button></div>`).join('') || '<div class="sub">No saved workouts yet.</div>');
+      <button class="tog ${draft.couple ? 'on' : ''}" id="ccouple" type="button"><span>Couple Workout</span><span class="sw"><i></i></span></button>
+      ${(draft.items || []).map((it, i) => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${esc(targetLabel(it))} <button class="iconbtn" data-rmd="${i}" aria-label="Remove Exercise">✕</button></span></div>`).join('') || '<div class="sub">Add Exercises From Your Gym.</div>'}
+      <div class="row" style="margin-top:8px"><button id="adddraft">Add Exercise</button><button class="pri" id="savedraft">Save Workout</button></div></div>`;
+    html += `<h2>Saved</h2>` + (S.customWorkouts.map(w => `<div class="card"><div class="exhead"><b>${esc(uiName(w.name))}</b><button data-startc="${w.id}">Start</button></div>
+      <div class="tiny">${w.items.length} Exercise${w.items.length === 1 ? '' : 's'}</div><button class="dng" data-delc="${w.id}" style="margin-top:8px">Delete</button></div>`).join('') || '<div class="sub">No Saved Workouts Yet.</div>');
   }
   root.innerHTML = html;
-  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.planTab = b.dataset.t; save(false); render(); });
+  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.planTab = b.dataset.t; save(false); render(); window.scrollTo(0, 0); });
   $$('[data-editday]', root).forEach(b => b.onclick = () => editDay(+b.dataset.editday));
   $$('[data-tag]', root).forEach(b => b.onclick = () => { S.ui.ideaTag = b.dataset.tag; save(false); render(); });
   $$('[data-use]', root).forEach(b => b.onclick = () => {
     const idea = D.IDEAS.find(x => x.id === b.dataset.use);
-    startWorkout(weekday(), { name: idea.name, couple: !!idea.couple, items: idea.items, finisher: !!idea.couple });
-    go('today');
+    if (startWorkout(weekday(), { name: idea.name, couple: !!idea.couple, items: idea.items, finisher: !!idea.couple })) go('today');
   });
   const cname = $('#cname'); if (cname) cname.onchange = () => { S.ui.draft.name = cname.value; save(false); };
   const cc = $('#ccouple'); if (cc) cc.onclick = () => { S.ui.draft.couple = !S.ui.draft.couple; save(false); render(); };
   const ad = $('#adddraft'); if (ad) ad.onclick = () => addDraftEx();
   $$('[data-rmd]', root).forEach(b => b.onclick = () => { S.ui.draft.items.splice(+b.dataset.rmd, 1); save(false); render(); });
   const sd = $('#savedraft'); if (sd) sd.onclick = () => {
-    const d = S.ui.draft; if (!d.items.length) return toast('Add at least one exercise');
-    S.customWorkouts.push({ id: uid(), name: d.name || 'Custom workout', couple: !!d.couple, items: clone(d.items) });
-    S.ui.draft = { name: 'Custom workout', couple: false, items: [] }; save(); toast('Workout saved'); render();
+    const d = S.ui.draft; if (!d.items.length) return toast('Add At Least One Exercise');
+    S.customWorkouts.push({ id: uid(), name: uiName(d.name || 'Custom Workout'), couple: !!d.couple, items: clone(d.items) });
+    S.ui.draft = { name: 'Custom Workout', couple: false, items: [] }; save(); toast('Workout Saved'); render();
   };
-  $$('[data-startc]', root).forEach(b => b.onclick = () => { const w = S.customWorkouts.find(x => x.id === b.dataset.startc); startWorkout(weekday(), w); go('today'); });
-  $$('[data-delc]', root).forEach(b => b.onclick = () => { S.customWorkouts = S.customWorkouts.filter(x => x.id !== b.dataset.delc); save(); render(); });
+  $$('[data-startc]', root).forEach(b => b.onclick = () => { const w = S.customWorkouts.find(x => x.id === b.dataset.startc); if (startWorkout(weekday(), w)) go('today'); });
+  $$('[data-delc]', root).forEach(b => b.onclick = () => {
+    if (!confirm('Delete This Saved Workout?')) return;
+    S.customWorkouts = S.customWorkouts.filter(x => x.id !== b.dataset.delc); save(); render();
+  });
 }
 function addDraftEx() {
-  openSheet(`<h3>Add exercise</h3><div id="exlist">${D.EX.map(e => `<button class="miss" data-id="${e.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(e.name)}</b></span></button>`).join('')}</div>`, sh => {
+  openSheet(`<h3>Add Exercise</h3><div id="exlist">${D.EX.map(e => `<button class="miss" data-id="${e.id}"><span><b>${esc(e.name)}</b></span></button>`).join('')}</div>`, sh => {
     $$('[data-id]', sh).forEach(b => b.onclick = () => { S.ui.draft.items.push({ id: b.dataset.id, sets: 3, min: 8, max: 12 }); save(false); closeSheet(); render(); });
   });
 }
 function editDay(d) {
   const p = S.plan[d];
   openSheet(`<h3>${esc(DAYS[d])}</h3><label>Name</label><input id="dn" value="${esc(p.name)}">
-    <div id="dlist">${(p.items || []).map((it, i) => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${it.sets}×${it.min}-${it.max} <button data-rm="${i}">✕</button></span></div>`).join('')}</div>
-    <button id="dadd" style="width:100%;margin-top:8px">Add exercise</button>
-    <button class="pri" id="dsave" style="width:100%;margin-top:8px">Save day</button>`, sh => {
-    $$('[data-rm]', sh).forEach(b => b.onclick = () => { p.items.splice(+b.dataset.rm, 1); save(); editDay(d); });
+    <div id="dlist">${(p.items || []).map((it, i) => `<div class="kv"><span>${esc(exById(it.id).name)}</span><span>${esc(targetLabel(it))} <button class="iconbtn" data-rm="${i}" aria-label="Remove Exercise">✕</button></span></div>`).join('')}</div>
+    <button id="dadd" style="width:100%;margin-top:8px">Add Exercise</button>
+    <button class="pri" id="dsave" style="width:100%;margin-top:8px">Save Day</button>`, sh => {
+    $$('[data-rm]', sh).forEach(b => b.onclick = () => { if (!confirm('Remove This Exercise From The Day?')) return; p.items.splice(+b.dataset.rm, 1); save(); editDay(d); });
     $('#dadd', sh).onclick = () => {
       closeSheet();
-      openSheet(`<h3>Add to ${esc(DAYS[d])}</h3>` + D.EX.map(e => `<button class="miss" data-id="${e.id}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><b>${esc(e.name)}</b></button>`).join(''), s2 => {
+      openSheet(`<h3>Add To ${esc(DAYS[d])}</h3>` + D.EX.map(e => `<button class="miss" data-id="${e.id}"><b>${esc(e.name)}</b></button>`).join(''), s2 => {
         $$('[data-id]', s2).forEach(b => b.onclick = () => { p.items.push({ id: b.dataset.id, sets: 3, min: 8, max: 12 }); save(); closeSheet(); editDay(d); });
       });
     };
-    $('#dsave', sh).onclick = () => { p.name = $('#dn', sh).value || p.name; save(); closeSheet(); render(); };
+    $('#dsave', sh).onclick = () => { p.name = uiName($('#dn', sh).value || p.name); save(); closeSheet(); render(); };
   });
 }
 
@@ -491,7 +744,7 @@ function renderFood() {
   else if (tab === 'meals') html += mealsHtml();
   else html += weekMealsHtml();
   root.innerHTML = html;
-  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.foodTab = b.dataset.t; save(false); render(); });
+  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.foodTab = b.dataset.t; save(false); render(); window.scrollTo(0, 0); });
   bindFood(root);
 }
 function foodLogHtml() {
@@ -499,48 +752,49 @@ function foodLogHtml() {
   const kcalPct = clamp(t.kcal / S.settings.kcal * 100, 0, 100);
   const pPct = clamp(t.protein / S.settings.protein * 100, 0, 100);
   const recent = [...S.foods].reverse().filter((f, i, a) => a.findIndex(x => x.name === f.name) === i).slice(0, 8);
-  return `<div class="card hero"><div class="eyebrow">Today</div><div class="xl">${Math.round(t.kcal)} kcal</div>
-    <div class="why">${Math.round(t.protein)} g protein · target ${S.settings.kcalMin}–${S.settings.kcalMax} kcal and ${S.settings.proteinMin}–${S.settings.proteinMax} g</div>
-    <div class="bar"><i class="${t.kcal > S.settings.kcalMax ? 'amb' : 'grn'}" style="width:${kcalPct}%"></i></div>
-    <div class="tiny" style="margin-top:8px">Protein</div><div class="bar"><i class="${t.protein >= S.settings.proteinMin ? 'grn' : ''}" style="width:${pPct}%"></i></div></div>
-    <div class="row"><button class="pri" id="addfood">Add food</button><button id="searchoff">Search foods</button></div>
-    <h2>Quick add</h2><div class="quick">${D.BEERS.map(b => `<button data-quick="${esc(b.id)}">${esc(b.name)}</button>`).join('')}
-      ${S.savedFoods.map(b => `<button data-saved="${esc(b.id)}">${esc(b.name)}</button>`).join('')}</div>
-    <h2>Saved / recent</h2><div class="card">${recent.map(f => `<div class="kv"><span>${esc(f.name)}<div class="tiny">${Math.round(f.kcal)} kcal · ${Math.round(f.protein)} g</div></span><button data-readd="${esc(f.id)}">Add</button></div>`).join('') || '<div class="sub">Logged foods show up here for one-tap re-add.</div>'}</div>
-    <h2>Today’s log</h2><div class="card">${S.foods.filter(f => f.date === today()).map(f => `<div class="kv"><span>${esc(f.name)}<div class="tiny">${Math.round(f.kcal)} kcal · ${Math.round(f.protein)} g protein</div></span><button data-delf="${esc(f.id)}">✕</button></div>`).join('') || '<div class="sub">Nothing logged yet.</div>'}</div>`;
+  return `<div class="card hero"><div class="eyebrow">Today</div><div class="xl">${Math.round(t.kcal)} Calories</div>
+    <div class="why">${Math.round(t.protein)} G Protein. Target ${S.settings.kcalMin}–${S.settings.kcalMax} Calories And ${S.settings.proteinMin}–${S.settings.proteinMax} G Protein.</div>
+    <div class="bar"><i class="${t.kcal > S.settings.kcalMax ? 'amb' : ''}" style="width:${kcalPct}%;${t.kcal > 0 ? 'min-width:8px' : ''}"></i></div>
+    <div class="tiny" style="margin-top:8px">Protein</div><div class="bar"><i style="width:${pPct}%;${t.protein > 0 ? 'min-width:8px' : ''}"></i></div></div>
+    <div class="row"><button class="pri" id="addfood">Add Food</button><button id="searchoff">Search Foods</button></div>
+    <h2>Quick Add</h2><div class="quick">${D.BEERS.map(b => `<button data-quick="${esc(b.id)}">${esc(b.name)}</button>`).join('')}
+      ${S.savedFoods.map(b => `<button data-saved="${esc(b.id)}">${esc(uiName(b.name))}</button>`).join('')}</div>
+    <h2>Staples</h2><div class="quick">${D.FOODS.map(f => `<button data-staple="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>
+    <h2>Saved And Recent</h2><div class="card">${recent.map(f => `<div class="kv"><span>${esc(uiName(f.name))}<div class="tiny">${Math.round(f.kcal)} Calories · ${fmtG(f.protein)}</div></span><button data-readd="${esc(f.id)}">Add</button></div>`).join('') || '<div class="sub">Logged Foods Show Up Here For One-Tap Re-Add.</div>'}</div>
+    <h2>Today’s Log</h2><div class="card">${S.foods.filter(f => f.date === today()).map(f => `<div class="kv"><span>${esc(uiName(f.name))}<div class="tiny">${Math.round(f.kcal)} Calories · ${fmtG(f.protein)} Protein</div></span><button class="iconbtn" data-delf="${esc(f.id)}" aria-label="Remove Food">✕</button></div>`).join('') || '<div class="sub">Nothing Logged Yet.</div>'}</div>`;
 }
 function mealsHtml() {
   const set = S.ui.mealSet || 'yours';
   const slot = S.ui.mealSlot || 'all';
-  let html = `<div class="seg"><button data-ms="yours" class="${set === 'yours' ? 'on' : ''}">Your meals</button><button data-ms="new" class="${set === 'new' ? 'on' : ''}">Try something new</button><button data-ms="fav" class="${set === 'fav' ? 'on' : ''}">Favorites</button></div>
-    <div class="chips">${['all', 'breakfast', 'lunch', 'dinner', 'snack'].map(s => `<button class="chip ${slot === s ? 'on' : ''}" data-slot="${s}">${s}</button>`).join('')}</div>`;
+  let html = `<div class="chips">${[['yours', 'Your Meals'], ['new', 'Try Something New'], ['fav', 'Favorites']].map(([id, label]) => `<button class="chip ${set === id ? 'on' : ''}" data-ms="${id}">${label}</button>`).join('')}</div>
+    <div class="chips">${['all', 'breakfast', 'lunch', 'dinner', 'snack'].map(s => `<button class="chip ${slot === s ? 'on' : ''}" data-slot="${s}">${titleSlot(s)}</button>`).join('')}</div>`;
   let list = D.MEALS.filter(m => set === 'new' ? m.tryNew : set === 'fav' ? S.favMeals.includes(m.id) : !m.tryNew);
   if (slot !== 'all') list = list.filter(m => m.slot === slot);
-  if (set === 'yours') html += `<div class="sub" style="margin:0 2px 8px">Built from what you actually cook: chicken, rice, steak, potatoes, salmon, fajitas, pasta, kale, cabbage, and the rest. Eggs show up only sometimes.</div>`;
-  if (set === 'new') html += `<div class="sub" style="margin:0 2px 8px">New cuisines and combos on proteins you already like. The weekly plan mixes in one or two of these.</div>`;
-  html += list.map(m => mealCard(m)).join('') || '<div class="card sub">No meals in this filter.</div>';
+  if (set === 'yours') html += `<div class="sub" style="margin:0 2px 10px">Built from what you actually cook: chicken, rice, steak, potatoes, salmon, fajitas, pasta, kale, cabbage, and the rest. Eggs show up only sometimes.</div>`;
+  if (set === 'new') html += `<div class="sub" style="margin:0 2px 10px">New cuisines and combos on proteins you already like. The weekly plan mixes in one or two of these.</div>`;
+  html += list.map(m => mealCard(m)).join('') || `<div class="card sub">${set === 'fav' ? 'No Favorite Meals Yet. Tap The Star On A Meal To Save It Here.' : 'No Meals In This Filter.'}</div>`;
   return html;
 }
 function mealCard(m) {
   const fav = S.favMeals.includes(m.id);
-  return `<div class="card"><div class="exhead"><div><b>${esc(m.name)}</b><div class="tiny">${esc(m.slot)} · ${esc(m.cook)} · ${esc(m.cuisine)}</div></div>
-    <button data-fav="${m.id}">${fav ? '★' : '☆'}</button></div>
-    <div class="mealmeta"><span class="badge">${m.kcal} kcal</span><span class="badge">${m.protein} g protein</span><span class="badge">${m.carbs} C</span><span class="badge">${m.fat} F</span>${m.tryNew ? '<span class="badge try">Try new</span>' : ''}${m.eggs ? '<span class="badge">Eggs sometimes</span>' : ''}</div>
-    <div class="sub" style="margin-top:8px">${esc(m.her)}</div>
-    <div class="tiny" style="margin-top:6px">${esc(m.steps)}</div>
-    <button data-logmeal="${m.id}" style="width:100%;margin-top:8px">Log my serving</button></div>`;
+  return `<div class="card"><div class="exhead"><div><b>${esc(m.name)}</b><div class="tiny">${esc(titleSlot(m.slot))} · ${esc(titleSlot(m.cuisine))}</div><div class="tiny">${esc(cookLabel(m.cook))}</div></div>
+    <button class="more" data-fav="${m.id}" aria-label="Favorite">${fav ? '★' : '☆'}</button></div>
+    <div class="mealmeta"><span class="badge">${m.kcal} Calories</span><span class="badge">${m.protein} G Protein</span><span class="badge">${m.carbs} G Carbs</span><span class="badge">${m.fat} G Fat</span>${m.tryNew ? '<span class="badge try">Try New</span>' : ''}${m.eggs ? '<span class="badge">Eggs Sometimes</span>' : ''}</div>
+    <div class="sub" style="margin-top:8px">${esc(cookLabel(m.her))}</div>
+    <div class="tiny" style="margin-top:6px">${esc(cookLabel(m.steps))}</div>
+    <button data-logmeal="${m.id}" style="width:100%;margin-top:10px">Log My Serving</button></div>`;
 }
 function weekMealsHtml() {
   if (!S.weekPlan) S.weekPlan = buildWeekPlan();
   const wp = S.weekPlan;
-  let html = `<div class="row"><button class="pri" id="rebuild">Rebuild week</button><button id="groc">Grocery list</button></div>
-    <div class="sub" style="margin:8px 2px">Mostly your usual meals, plus one or two new recipes to cook together. Eggs at most once.</div>`;
+  let html = `<div class="row"><button class="pri" id="rebuild">Rebuild Week</button><button id="groc">Grocery List</button></div>
+    <div class="sub" style="margin:10px 2px">Mostly your usual meals, plus one or two new recipes to cook together. Eggs at most once.</div>`;
   wp.days.forEach(d => {
     const meals = d.ids.map(mealById).filter(Boolean);
     const kcal = meals.reduce((a, m) => a + m.kcal, 0);
     const p = meals.reduce((a, m) => a + m.protein, 0);
-    html += `<div class="card"><b>${esc(d.label)}</b><div class="tiny">${kcal} kcal · ${p} g protein</div>
-      ${meals.map(m => `<div class="kv"><span>${esc(m.name)}${m.tryNew ? ' <span class="badge try">New</span>' : ''}<div class="tiny">${esc(m.slot)} · ${m.kcal} kcal · ${m.protein} g · ${esc(m.her)}</div></span></div>`).join('')}</div>`;
+    html += `<div class="card"><b>${esc(d.label)}</b><div class="tiny">${kcal} Calories · ${p} G Protein</div>
+      ${meals.map(m => `<div class="kv"><span>${esc(m.name)}${m.tryNew ? ' <span class="badge try">New</span>' : ''}<div class="tiny">${esc(titleSlot(m.slot))} · ${m.kcal} Calories · ${m.protein} G Protein · ${esc(cookLabel(m.her))}</div></span></div>`).join('')}</div>`;
   });
   return html;
 }
@@ -568,6 +822,26 @@ function buildWeekPlan() {
   const n1 = news[0], n2 = news[3] || news[1];
   if (n1) days[1].ids[n1.slot === 'lunch' ? 1 : n1.slot === 'breakfast' ? 0 : 2] = n1.id;
   if (n2) days[4].ids[n2.slot === 'lunch' ? 1 : n2.slot === 'breakfast' ? 0 : 2] = n2.id;
+  const extras = ['s-turkey', 's-chicken', 's-salmon', 's-potato'].map(mealById).filter(Boolean);
+  const kcalMin = S.settings.kcalMin || 2300;
+  const kcalMax = S.settings.kcalMax || 2500;
+  const mid = Math.round((kcalMin + kcalMax) / 2);
+  const dayKcal = ids => ids.map(mealById).filter(Boolean).reduce((a, m) => a + m.kcal, 0);
+  days.forEach(d => {
+    const base = d.ids.slice();
+    let best = null;
+    const consider = ids => {
+      const kcal = dayKcal(ids);
+      if (kcal < kcalMin || kcal > kcalMax) return;
+      const score = Math.abs(kcal - mid) + (ids.length - base.length) * 8;
+      if (!best || score < best.score) best = { ids, score };
+    };
+    consider(base);
+    extras.forEach(a => consider(base.concat(a.id)));
+    extras.forEach(a => extras.forEach(b => consider(base.concat(a.id, b.id))));
+    extras.forEach(a => extras.forEach(b => extras.forEach(c => consider(base.concat(a.id, b.id, c.id)))));
+    if (best) d.ids = best.ids;
+  });
   return { built: today(), days };
 }
 function groceryFrom(plan) {
@@ -592,26 +866,28 @@ function bindFood(root) {
   const so = $('#searchoff'); if (so) so.onclick = searchOff;
   $$('[data-quick]', root).forEach(b => b.onclick = () => { const x = D.BEERS.find(f => f.id === b.dataset.quick); if (x) addFood({ name: x.name, kcal: x.kcal, protein: x.protein, src: 'beer' }); });
   $$('[data-saved]', root).forEach(b => b.onclick = () => { const x = S.savedFoods.find(f => f.id === b.dataset.saved); if (x) addFood({ name: x.name, kcal: x.kcal, protein: x.protein, src: 'saved' }); });
+  $$('[data-staple]', root).forEach(b => b.onclick = () => { const x = D.FOODS.find(f => f.id === b.dataset.staple); if (x) addFood({ name: x.name + ' · ' + x.unit, kcal: x.kcal, protein: x.protein, src: 'staple' }); });
   $$('[data-readd]', root).forEach(b => b.onclick = () => { const x = S.foods.find(f => f.id === b.dataset.readd); if (x) addFood({ name: x.name, kcal: x.kcal, protein: x.protein, src: 'readd' }); });
-  $$('[data-delf]', root).forEach(b => b.onclick = () => { S.foods = S.foods.filter(f => f.id !== b.dataset.delf); save(); render(); });
+  $$('[data-delf]', root).forEach(b => b.onclick = () => { if (!confirm('Remove This Food From Today’s Log?')) return; S.foods = S.foods.filter(f => f.id !== b.dataset.delf); save(); render(); });
   const rb = $('#rebuild'); if (rb) rb.onclick = () => { S.weekPlan = buildWeekPlan(); save(); render(); };
   const gr = $('#groc'); if (gr) gr.onclick = () => {
     if (!S.weekPlan) S.weekPlan = buildWeekPlan();
     const list = groceryFrom(S.weekPlan);
-    openSheet(`<h3>Grocery list</h3><div class="sub">For both of you, from this week’s plan. Counts are how many meals use the item.</div>` +
-      list.map(x => `<div class="kv"><span>${esc(x.name)}</span><b>${x.n}</b></div>`).join(''));
+    openSheet(`<h3>Grocery List</h3><div class="sub">For both of you, from this week’s plan. Counts are how many meals use the item.</div>` +
+      list.map(x => `<div class="kv"><span>${esc(uiName(x.name))}</span><b>${x.n}</b></div>`).join(''));
   };
 }
 function addFood(f) {
-  S.foods.push({ id: uid(), date: today(), name: f.name, kcal: +f.kcal || 0, protein: +f.protein || 0, src: f.src || 'manual' });
-  save(); toast('Logged ' + f.name); render();
+  S.foods.push({ id: uid(), date: today(), name: f.name, kcal: Math.round(+f.kcal || 0), protein: Math.round((+f.protein || 0) * 10) / 10, src: f.src || 'manual' });
+  save(); toast('Logged ' + uiName(f.name)); render();
 }
 function manualFood() {
-  openSheet(`<h3>Add food</h3><label>Name</label><input id="fn"><label>Calories</label><input id="fk" inputmode="decimal"><label>Protein (g)</label><input id="fp" inputmode="decimal">
-    <label>Barcode (optional)</label><input id="fb" inputmode="numeric" placeholder="Scan is unreliable in a web app, so type it">
-    <button id="look" style="width:100%;margin-top:8px">Look up barcode</button>
-    <button class="pri" id="fsave" style="width:100%;margin-top:8px">Log it</button>
-    <button id="fsaved" style="width:100%;margin-top:8px">Save as favorite food</button>`, sh => {
+  openSheet(`<h3>Add Food</h3><label>Name</label><input id="fn" placeholder="Food Name"><label>Calories</label><input id="fk" inputmode="decimal"><label>Protein (G)</label><input id="fp" inputmode="decimal">
+    <label>Barcode (Optional)</label><input id="fb" inputmode="numeric" placeholder="Type The Barcode">
+    <div class="tiny" id="fbasis" style="margin-top:6px"></div>
+    <button id="look" style="width:100%;margin-top:8px">Look Up Barcode</button>
+    <button class="pri" id="fsave" style="width:100%;margin-top:8px">Log It</button>
+    <button id="fsaved" style="width:100%;margin-top:8px">Save As Favorite Food</button>`, sh => {
     $('#look', sh).onclick = () => lookupBarcode($('#fb', sh).value, sh);
     $('#fsave', sh).onclick = () => { addFood({ name: $('#fn', sh).value || 'Food', kcal: $('#fk', sh).value, protein: $('#fp', sh).value }); closeSheet(); };
     $('#fsaved', sh).onclick = () => {
@@ -622,7 +898,7 @@ function manualFood() {
 }
 async function lookupBarcode(code, sh) {
   code = String(code || '').replace(/\D/g, '');
-  if (!code) return toast('Enter a barcode');
+  if (!code) return toast('Enter A Barcode');
   try {
     const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,nutriments,serving_size');
     const j = await r.json();
@@ -630,33 +906,40 @@ async function lookupBarcode(code, sh) {
     const n = p.nutriments || {};
     const kcal = n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0;
     const protein = n.proteins_serving || n.proteins_100g || 0;
-    if (sh) { $('#fn', sh).value = p.product_name || code; $('#fk', sh).value = Math.round(kcal); $('#fp', sh).value = Math.round(protein * 10) / 10; }
-    toast('Found ' + (p.product_name || code));
-  } catch (e) { toast('Barcode lookup failed. Enter macros by hand.'); }
+    const basis = n['energy-kcal_serving'] || n.proteins_serving ? servingLabel(p.serving_size || 'Serving') : 'Per 100 G';
+    if (sh) { $('#fn', sh).value = p.product_name || code; $('#fk', sh).value = Math.round(kcal); $('#fp', sh).value = Math.round(protein * 10) / 10; const basisEl = $('#fbasis', sh); if (basisEl) basisEl.textContent = 'Macros · ' + basis; }
+    toast('Found ' + uiName(p.product_name || code) + ' · ' + basis);
+  } catch (e) { toast('Barcode Lookup Failed. Enter Macros By Hand.'); }
 }
 function searchOff() {
-  openSheet(`<h3>Search foods</h3><input id="oq" placeholder="chicken, yogurt, beer…"><button class="pri" id="ogo" style="width:100%;margin-top:8px">Search</button><div id="ores" class="sub" style="margin-top:8px">Uses Open Food Facts. If search is down, log by hand.</div>`, sh => {
+  openSheet(`<h3>Search Foods</h3><input id="oq" placeholder="Chicken, Yogurt, Beer"><button class="pri" id="ogo" style="width:100%;margin-top:8px">Search</button><div id="ores" class="sub" style="margin-top:8px">Uses Open Food Facts. If search is down, log by hand.</div>`, sh => {
     const run = async () => {
       const q = $('#oq', sh).value.trim(); if (!q) return;
       $('#ores', sh).textContent = 'Searching…';
       try {
-        const r = await fetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&page_size=12&fields=code,product_name,brands,nutriments,serving_size');
+        const r = await fetch('https://search.openfoodfacts.org/search?q=' + encodeURIComponent(q) + '&page_size=12&fields=code,product_name,brands,quantity,nutriments,serving_size');
         if (!r.ok) throw new Error('bad');
         const j = await r.json();
-        const hits = j.hits || [];
+        const hits = (j.hits || []).filter(h => {
+          const n = h.nutriments || {};
+          return (n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0) > 0;
+        });
         $('#ores', sh).innerHTML = hits.map((h, i) => {
           const n = h.nutriments || {};
           const kcal = Math.round(n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0);
           const protein = Math.round((n.proteins_serving || n.proteins_100g || 0) * 10) / 10;
-          return `<button class="miss" data-i="${i}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left"><span><b>${esc(h.product_name || 'Food')}</b><div class="tiny">${kcal} kcal · ${protein} g · ${esc(h.serving_size || 'per 100 g if no serving')}</div></span></button>`;
-        }).join('') || 'No matches.';
+          const hasServing = !!(n['energy-kcal_serving'] || n.proteins_serving);
+          const basis = hasServing ? servingLabel(h.serving_size || 'Serving') : 'Per 100 G';
+          const detail = foodSearchDetail(h, basis);
+          return `<button class="miss" data-i="${i}"><span><b>${esc(uiName(h.product_name || 'Food'))}</b><div class="tiny">${kcal} Calories · ${protein} G Protein · ${esc(basis)}${detail ? ' · ' + esc(detail) : ''}</div></span></button>`;
+        }).join('') || 'No Matches.';
         $$('[data-i]', sh).forEach(b => b.onclick = () => {
           const h = hits[+b.dataset.i]; const n = h.nutriments || {};
-          addFood({ name: h.product_name || 'Food', kcal: n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0, protein: n.proteins_serving || n.proteins_100g || 0, src: 'off' });
+          addFood({ name: h.product_name || 'Food', kcal: Math.round(n['energy-kcal_serving'] || n['energy-kcal_100g'] || 0), protein: Math.round((n.proteins_serving || n.proteins_100g || 0) * 10) / 10, src: 'off' });
           closeSheet();
         });
       } catch (e) {
-        $('#ores', sh).textContent = 'Search is unavailable right now. Add the food by hand.';
+        $('#ores', sh).textContent = 'Search Is Unavailable Right Now. Add The Food By Hand.';
       }
     };
     $('#ogo', sh).onclick = run;
@@ -671,7 +954,7 @@ function prs() {
   S.sessions.forEach(ses => (ses.exercises || []).forEach(ex => (ex.sets || []).forEach(s => {
     if (!s.done || s.w == null || +s.w <= 0) return;
     const w = +s.w;
-    if (!map[ex.id] || w > map[ex.id].w) map[ex.id] = { id: ex.id, name: ex.name, w, r: s.r, date: ses.date };
+    if (!map[ex.id] || w > map[ex.id].w) map[ex.id] = { id: ex.id, name: exName(ex), w, r: s.r, date: ses.date };
   })));
   return Object.values(map).sort((a, b) => b.w - a.w);
 }
@@ -681,7 +964,7 @@ function weekStreak() {
     const d = new Date(s.date + 'T12:00:00');
     const day = (d.getDay() + 6) % 7;
     d.setDate(d.getDate() - day);
-    const key = d.toISOString().slice(0, 10);
+    const key = localDay(d);
     weeks[key] = (weeks[key] || 0) + 1;
   });
   const keys = Object.keys(weeks).sort();
@@ -689,7 +972,7 @@ function weekStreak() {
   for (let i = keys.length - 1; i >= 0; i--) { if (weeks[keys[i]] >= 3) streak++; else break; }
   const thisWeek = (() => {
     const d = new Date(today() + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day);
-    const start = d.toISOString().slice(0, 10);
+    const start = localDay(d);
     return S.sessions.filter(s => s.date >= start).length;
   })();
   return { streak, thisWeek, planned: 5 };
@@ -699,23 +982,23 @@ function renderLog() {
   const tab = S.ui.logTab || 'sessions';
   let html = `<div class="seg"><button data-t="sessions" class="${tab === 'sessions' ? 'on' : ''}">Sessions</button><button data-t="progress" class="${tab === 'progress' ? 'on' : ''}">Progress</button><button data-t="prs" class="${tab === 'prs' ? 'on' : ''}">PRs</button></div>`;
   const st = weekStreak();
-  html += `<div class="card hero"><div class="eyebrow">This week</div><div class="xl">${st.thisWeek} / ${st.planned}</div>
+  html += `<div class="card hero"><div class="eyebrow">This Week</div><div class="xl">${st.thisWeek} / ${st.planned}</div>
     <div class="why">Weekday sessions logged. Streak: ${st.streak} week${st.streak === 1 ? '' : 's'} with 3+ sessions.</div></div>`;
   if (tab === 'sessions') {
-    html += [...S.sessions].reverse().map(s => `<div class="card"><div class="exhead"><div><b>${esc(s.name)}</b><div class="tiny">${esc(fmtDay(s.date))} · ${Math.round(volumeOf(s))} lb volume${s.watch ? ' · Watch' : ''}</div></div></div>
-      ${(s.exercises || []).map(ex => `<div class="kv"><span>${esc(ex.name)}</span><span>${(ex.sets || []).filter(x => x.done).map(x => (x.w == null ? '—' : x.w) + '×' + x.r).join(', ') || '—'}</span></div>`).join('')}
-      ${s.watch ? `<div class="tiny" style="margin-top:6px">${esc(s.watch.type || 'Workout')} · ${Math.round((s.watch.duration || 0) / 60)} min · ${s.watch.activeCalories || '—'} kcal · HR ${s.watch.avgHeartRate || '—'}/${s.watch.maxHeartRate || '—'}</div>` : ''}
-      </div>`).join('') || '<div class="card sub">No sessions yet. Finish a workout on Today.</div>';
+    html += [...S.sessions].reverse().map(s => `<div class="card"><div class="exhead"><div><b>${esc(s.name)}</b><div class="tiny">${esc(fmtDay(s.date))} · ${volumeLabel(s)} Volume${s.watch ? ' · Watch' : ''}</div></div></div>
+      ${(s.exercises || []).map(ex => `<div class="kv stack"><span>${esc(exName(ex))}</span><div class="sets">${(ex.sets || []).filter(x => x.done).map(x => setSummary(ex.id, x, false)).join(' · ') || '—'}</div>${s.couple ? `<div class="sets">Megan · ${(ex.sets || []).filter(x => x.mdone).map(x => setSummary(ex.id, x, true)).join(' · ') || '—'}</div>` : ''}</div>`).join('')}
+      ${s.watch ? `<div class="tiny" style="margin-top:6px">${esc(s.watch.type || 'Workout')} · ${Math.round((s.watch.duration || 0) / 60)} Min · ${s.watch.activeCalories || '—'} Calories · HR ${s.watch.avgHeartRate || '—'}/${s.watch.maxHeartRate || '—'}</div>` : ''}
+      </div>`).join('') || '<div class="card sub">No Sessions Yet. Finish A Workout On Today.</div>';
   } else if (tab === 'progress') {
     const ids = [...new Set(S.sessions.flatMap(s => (s.exercises || []).map(e => e.id)))];
     const cur = S.ui.logEx && ids.includes(S.ui.logEx) ? S.ui.logEx : (ids[0] || 'db-bench');
     html += `<label>Exercise</label><select id="logex">${(ids.length ? ids : D.EX.map(e => e.id)).map(id => `<option value="${id}" ${id === cur ? 'selected' : ''}>${esc(exById(id).name)}</option>`).join('')}</select>
       <div class="card"><canvas class="chart" id="chart" width="640" height="280"></canvas><div class="tiny" id="chartlab"></div></div>`;
   } else {
-    html += `<div class="card">${prs().map(p => `<div class="kv"><span>${esc(p.name)}<div class="tiny">${esc(fmtDay(p.date))}</div></span><b>${p.w} lb × ${p.r}</b></div>`).join('') || '<div class="sub">PRs appear after you log weighted sets.</div>'}</div>`;
+    html += `<div class="card">${prs().map(p => `<div class="kv"><span>${esc(uiName(p.name))}<div class="tiny">${esc(fmtDay(p.date))}</div></span><b>${p.w} Lb × ${p.r}</b></div>`).join('') || '<div class="sub">PRs Appear After You Log Weighted Sets.</div>'}</div>`;
   }
   root.innerHTML = html;
-  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.logTab = b.dataset.t; save(false); render(); });
+  $$('[data-t]', root).forEach(b => b.onclick = () => { S.ui.logTab = b.dataset.t; save(false); render(); window.scrollTo(0, 0); });
   const sel = $('#logex'); if (sel) { sel.onchange = () => { S.ui.logEx = sel.value; save(false); drawChart(sel.value); }; drawChart(sel.value); }
 }
 function drawChart(exId) {
@@ -732,35 +1015,38 @@ function drawChart(exId) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.fillStyle = '#8e8e93'; ctx.font = '20px sans-serif';
-  if (!pts.length) { ctx.fillText('Log this exercise to see the chart.', 20, 40); return; }
+  if (!pts.length) { ctx.fillText('Log This Exercise To See The Chart.', 20, 40); return; }
   const max = Math.max(...pts.map(p => p.top), 1);
-  const pad = 30;
-  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(pad, 10); ctx.lineTo(pad, c.height - pad); ctx.lineTo(c.width - 10, c.height - pad); ctx.stroke();
+  const pad = 28;
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(pad, 36); ctx.lineTo(pad, c.height - pad); ctx.lineTo(c.width - 16, c.height - pad); ctx.stroke();
   ctx.strokeStyle = '#30d158'; ctx.lineWidth = 3; ctx.beginPath();
   pts.forEach((p, i) => {
-    const x = pad + (pts.length === 1 ? (c.width - pad - 20) / 2 : i * (c.width - pad - 20) / (pts.length - 1));
-    const y = (c.height - pad) - (p.top / max) * (c.height - pad - 20);
+    const x = pad + (pts.length === 1 ? (c.width - pad - 28) / 2 : i * (c.width - pad - 28) / (pts.length - 1));
+    const y = (c.height - pad) - (p.top / max) * (c.height - pad - 28);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.stroke();
   ctx.fillStyle = '#fff';
   pts.forEach((p, i) => {
-    const x = pad + (pts.length === 1 ? (c.width - pad - 20) / 2 : i * (c.width - pad - 20) / (pts.length - 1));
-    const y = (c.height - pad) - (p.top / max) * (c.height - pad - 20);
-    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    const x = pad + (pts.length === 1 ? (c.width - pad - 28) / 2 : i * (c.width - pad - 28) / (pts.length - 1));
+    const y = (c.height - pad) - (p.top / max) * (c.height - pad - 28);
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
   });
-  const lab = $('#chartlab'); if (lab) lab.textContent = pts.map(p => fmtDay(p.date) + ' · ' + p.top + ' lb · vol ' + Math.round(p.vol)).join('  ·  ');
+  ctx.fillStyle = '#8e8e93'; ctx.font = '20px sans-serif';
+  ctx.fillText(String(max) + ' Lb', pad + 8, 26);
+  ctx.fillText('0', pad + 8, c.height - pad - 8);
+  const lab = $('#chartlab'); if (lab) lab.textContent = pts.map(p => fmtDay(p.date) + ' · ' + p.top + ' Lb · Volume ' + Math.round(p.vol) + ' Lb').join('  ·  ');
 }
 
 function watchCard(w) {
-  return `<div class="card"><b>${esc(w.type || 'Workout')}</b><div class="tiny">${esc(fmtDay(w.date))} · ${Math.round((w.duration || 0) / 60)} min · ${w.activeCalories || '—'} kcal · HR ${w.avgHeartRate || '—'}/${w.maxHeartRate || '—'}${w.sessionId ? ' · attached' : ''}</div></div>`;
+  return `<div class="card"><b>${esc(w.type || 'Workout')}</b><div class="tiny">${esc(fmtDay(w.date))} · ${Math.round((w.duration || 0) / 60)} Min · ${w.activeCalories || '—'} Calories · HR ${w.avgHeartRate || '—'}/${w.maxHeartRate || '—'}${w.sessionId ? ' · Attached' : ''}</div></div>`;
 }
 function parseImport(raw) {
   let j = raw;
   if (typeof raw === 'string') {
     const s = raw.trim();
     try { j = JSON.parse(s); } catch (e) {
-      try { j = JSON.parse(decodeURIComponent(s)); } catch (e2) { throw new Error('That is not valid JSON.'); }
+      try { j = JSON.parse(decodeURIComponent(s)); } catch (e2) { throw new Error('That Is Not Valid JSON.'); }
     }
   }
   const workouts = [];
@@ -817,7 +1103,7 @@ function consumeUrlImport() {
   if (!raw) return;
   try {
     const n = applyImport(raw);
-    toast('Imported ' + n + ' Watch item' + (n === 1 ? '' : 's'));
+    toast('Imported ' + n + ' Watch Item' + (n === 1 ? '' : 's'));
   } catch (e) { toast(e.message); }
   u.searchParams.delete('import');
   history.replaceState({}, '', u.pathname + u.search);
@@ -828,81 +1114,85 @@ function renderSettings() {
   const SY = window.ReppedSync && window.ReppedSync.SY;
   root.innerHTML = `
     <div class="card"><h2 style="margin-top:0">Targets</h2>
-      <label>Daily calories</label><input id="sk" type="number" value="${S.settings.kcal}">
-      <label>Calorie range min / max</label><div class="row"><input id="skmin" type="number" value="${S.settings.kcalMin}"><input id="skmax" type="number" value="${S.settings.kcalMax}"></div>
-      <label>Protein (g)</label><input id="sp" type="number" value="${S.settings.protein}">
-      <label>Protein range min / max</label><div class="row"><input id="spmin" type="number" value="${S.settings.proteinMin}"><input id="spmax" type="number" value="${S.settings.proteinMax}"></div>
-      <label>Rest timer (seconds)</label><input id="sr" type="number" value="${S.settings.restSec}">
-      <label>Units</label><select id="su"><option value="lb" selected>Pounds (lb)</option></select>
-      <button class="pri" id="ssave" style="width:100%;margin-top:10px">Save targets</button></div>
+      <label>Daily Calories</label><input id="sk" type="number" value="${S.settings.kcal}">
+      <label>Calorie Range Min / Max</label><div class="row"><input id="skmin" type="number" value="${S.settings.kcalMin}"><input id="skmax" type="number" value="${S.settings.kcalMax}"></div>
+      <label>Protein (G)</label><input id="sp" type="number" value="${S.settings.protein}">
+      <label>Protein Range Min / Max</label><div class="row"><input id="spmin" type="number" value="${S.settings.proteinMin}"><input id="spmax" type="number" value="${S.settings.proteinMax}"></div>
+      <label>Rest Timer (Seconds)</label><input id="sr" type="number" value="${S.settings.restSec}">
+      <div class="kv"><span>Units</span><b>Pounds (Lb)</b></div>
+      <button class="pri" id="ssave" style="width:100%;margin-top:10px">Save Targets</button></div>
     <div class="card" id="watchbox"><h2 style="margin-top:0">Apple Watch Ultra</h2>
-      <div class="sub">A Home Screen web app cannot read HealthKit. The honest path is an iOS Shortcut that reads Health and hands Repped a JSON payload.</div>
+      <div class="sub">A Home Screen web app cannot read HealthKit. Use an iOS Shortcut that reads Health and hands Repped a JSON payload.</div>
       <ol class="steps">
         <li>Open the Shortcuts app and tap + to make a new shortcut named <b>Repped Watch Import</b>.</li>
         <li>Add <b>Find Health Samples</b>. Type: Steps. Start Date: today. Then add another for Active Energy, and another for Weight if you want it.</li>
         <li>Add <b>Find Workouts</b>. Start Date: today. Sort by Start Date, latest first.</li>
         <li>Add <b>Repeat with Each</b> on the workouts. Inside the loop, get Workout Type, Start Date, Duration, Active Energy, Average Heart Rate, and Max Heart Rate.</li>
         <li>Build a Dictionary (or Text) that looks like the sample below. Duration should be seconds.</li>
-        <li>Add <b>Copy to Clipboard</b> and <b>Open URLs</b> with <code>https://tylerboylan.github.io/Penalty-Tracker/fit/</code>. If the JSON is short, you can Open URL with <code>?import=</code> plus the encoded JSON. Paste is more reliable for a full day.</li>
+        <li>Add <b>Copy To Clipboard</b> and <b>Open URLs</b> with this address:<div class="url">https://tylerboylan.github.io/Penalty-Tracker/fit/</div>If the JSON is short, you can Open URL with <code>?import=</code> plus the encoded JSON. Paste is more reliable for a full day.</li>
         <li>In Repped, paste the JSON below and tap Import.</li>
         <li>To run it automatically: Shortcuts › Automation › + › Workout › When I end a workout › Run Repped Watch Import. Turn off Ask Before Running if you want it hands-free.</li>
       </ol>
       <label>Sample JSON</label>
       <textarea id="sample" readonly>{"workouts":[{"type":"Traditional Strength Training","start":"${today()}T17:30:00","duration":3120,"activeCalories":420,"avgHeartRate":128,"maxHeartRate":162}],"days":[{"date":"${today()}","steps":8400,"activeEnergy":620,"weight":152}]}</textarea>
-      <label>Paste JSON from the Shortcut</label>
-      <textarea id="paste" placeholder="Paste Watch JSON here"></textarea>
+      <label>Paste JSON From The Shortcut</label>
+      <textarea id="paste" placeholder="Paste Watch JSON Here"></textarea>
       <button class="pri" id="doimp" style="width:100%;margin-top:8px">Import</button>
-      <button id="usesample" style="width:100%;margin-top:8px">Import sample</button>
+      <button id="usesample" style="width:100%;margin-top:8px">Import Sample</button>
     </div>
     <div class="card"><h2 style="margin-top:0">Sync</h2>
       <div class="sub">Optional. Paste a Google Sheet link. The ID stays on this device. Repped writes only a ReppedState tab.</div>
-      <label>Sheet link or ID</label><input id="sheet-sid" placeholder="https://docs.google.com/spreadsheets/d/…" value="">
-      <button class="pri" id="connect" style="width:100%;margin-top:8px">${SY && SY.sheetId ? 'Reconnect sheet' : 'Connect sheet'}</button>
-      <div class="tiny" style="margin-top:6px">${SY && SY.sheetId ? 'Sheet saved on this device.' : 'Works fully offline without a sheet.'}</div>
+      <label>Sheet Link Or ID</label><input id="sheet-sid" placeholder="Paste Your Google Sheet Link" value="">
+      <button class="pri" id="connect" style="width:100%;margin-top:8px">${SY && SY.sheetId ? 'Reconnect Sheet' : 'Connect Sheet'}</button>
+      <div class="tiny" style="margin-top:6px">${SY && SY.sheetId ? 'Sheet Saved On This Device.' : 'Works Fully Offline Without A Sheet.'}</div>
     </div>
     <div class="card"><h2 style="margin-top:0">Backup</h2>
-      <div class="row"><button id="exp">Export JSON</button><button id="imp">Import backup</button></div>
-      <button class="dng" id="wipe" style="width:100%;margin-top:8px">Erase this device</button>
+      <div class="row"><button id="exp">Export JSON</button><button id="imp">Import Backup</button></div>
+      <button class="dng" id="wipe" style="width:100%;margin-top:8px">Erase This Device</button>
     </div>`;
   $('#ssave').onclick = () => {
-    S.settings.kcal = +$('#sk').value || 2400;
-    S.settings.kcalMin = +$('#skmin').value || 2300;
-    S.settings.kcalMax = +$('#skmax').value || 2500;
-    S.settings.protein = +$('#sp').value || 140;
-    S.settings.proteinMin = +$('#spmin').value || 130;
-    S.settings.proteinMax = +$('#spmax').value || 150;
-    S.settings.restSec = +$('#sr').value || 90;
+    const prevMin = S.settings.kcalMin, prevMax = S.settings.kcalMax;
+    S.settings.kcal = readTarget('#sk', 2400);
+    S.settings.kcalMin = readTarget('#skmin', 2300);
+    S.settings.kcalMax = readTarget('#skmax', 2500);
+    if (S.settings.kcalMin > S.settings.kcalMax) { const swap = S.settings.kcalMin; S.settings.kcalMin = S.settings.kcalMax; S.settings.kcalMax = swap; }
+    S.settings.protein = readTarget('#sp', 140);
+    S.settings.proteinMin = readTarget('#spmin', 130);
+    S.settings.proteinMax = readTarget('#spmax', 150);
+    if (S.settings.proteinMin > S.settings.proteinMax) { const swap = S.settings.proteinMin; S.settings.proteinMin = S.settings.proteinMax; S.settings.proteinMax = swap; }
+    S.settings.restSec = readTarget('#sr', 90);
     S.settings.units = 'lb';
-    save(); toast('Targets saved');
+    if (S.weekPlan && (prevMin !== S.settings.kcalMin || prevMax !== S.settings.kcalMax)) S.weekPlan = buildWeekPlan();
+    save(); toast('Targets Saved'); render();
   };
-  $('#doimp').onclick = () => { try { const n = applyImport($('#paste').value); toast('Imported ' + n); render(); } catch (e) { toast(e.message); } };
+  $('#doimp').onclick = () => { try { const n = applyImport($('#paste').value); toast('Imported ' + n + ' Watch Item' + (n === 1 ? '' : 's')); render(); } catch (e) { toast(e.message); } };
   $('#usesample').onclick = () => { $('#paste').value = $('#sample').value; $('#doimp').click(); };
   $('#connect').onclick = async () => {
     try {
       await window.ReppedSync.loadGis();
       await window.ReppedSync.connectSheet($('#sheet-sid').value);
       await doSync();
-      toast(window.ReppedSync.SY.status === 'ok' ? 'Sheet connected' : (window.ReppedSync.SY.msg || 'Signed in'));
+      toast(window.ReppedSync.SY.status === 'ok' ? 'Sheet Connected' : (window.ReppedSync.SY.msg || 'Signed In'));
       render();
     } catch (e) { toast(e.message); }
   };
   $('#exp').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'repped', version: 1, exported: new Date().toISOString(), data: S }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'repped-backup-' + today() + '.json'; a.click();
-    toast('Backup downloaded');
+    toast('Backup Downloaded');
   };
   $('#imp').onclick = () => $('#file').click();
-  $('#wipe').onclick = () => { if (confirm('Erase all Repped data in this browser?')) { S = blank(); save(); render(); } };
+  $('#wipe').onclick = () => { if (confirm('Erase All Repped Data In This Browser?')) { S = blank(); save(); render(); } };
 }
 $('#file').onchange = async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try {
     const j = JSON.parse(await f.text());
     const data = j.data || j;
-    if (!data || !data.v) throw new Error('Not a Repped backup');
-    if (!confirm('Replace this device’s Repped data with the backup?')) return;
-    S = normalize(data); save(); toast('Backup restored'); render();
-  } catch (err) { toast(err.message || 'Could not read that file'); }
+    if (!data || !data.v) throw new Error('Not A Repped Backup');
+    if (!confirm('Replace This Device’s Repped Data With The Backup?')) return;
+    S = normalize(data); save(); toast('Backup Restored'); render();
+  } catch (err) { toast(err.message || 'Could Not Read That File'); }
   e.target.value = '';
 };
 
@@ -919,7 +1209,13 @@ function boot() {
   go(view === 'set' ? 'today' : view);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || window.__reppedReloaded) return;
+      window.__reppedReloaded = true;
+      location.reload();
+    });
   }
 }
 boot();

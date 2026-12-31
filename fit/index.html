@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#000000"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://images.openfoodfacts.org https://static.openfoodfacts.org; style-src 'self' 'unsafe-inline' https://accounts.google.com; script-src 'self' https://accounts.google.com/gsi/client; connect-src 'self' https://sheets.googleapis.com https://accounts.google.com https://oauth2.googleapis.com https://world.openfoodfacts.org https://search.openfoodfacts.org; frame-src https://accounts.google.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>Repped · Training</title>
-<meta name="description" content="Workout plans, gym logging, meals, and food tracking. Works offline, syncs with a private Google Sheet if you connect one.">
+<meta name="description" content="Workout Plans, Gym Logging, Meals, And Food Tracking. Works Offline, And Syncs With A Private Google Sheet If You Connect One.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-startup-image" href="icons/splash-1170.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1170.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="app.css">
 </head><body><div class="wrap">
@@ -28,6 +30,7 @@
   <div><div class="tiny">Rest</div><b id="restlab">1:30</b></div>
   <div class="row tight"><button type="button" id="restminus">−15</button><button type="button" id="restplus">+15</button><button type="button" class="pri" id="restskip">Skip</button></div>
 </div>
+<div class="finishdock hide" id="finishdock"><button class="pri" id="finish" type="button">Finish Workout</button></div>
 <nav>
   <button data-v="today" class="on" aria-label="Today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Today</button>
   <button data-v="plan" aria-label="Plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Plan</button>
