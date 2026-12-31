@@ -1,0 +1,177 @@
+{
+  "gameId": 2026020639,
+  "scheduleId": null,
+  "date": "2026-12-30",
+  "away": "EDM",
+  "home": "BOS",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-31T07:51:05.143Z",
+  "baselineCapturedAtET": "Dec 31, 2:51 AM ET",
+  "morningCapturedAt": "2026-12-31T19:54:14.613Z",
+  "morningCapturedAtET": "Dec 31, 2:54 PM ET",
+  "counts": {
+    "added": 1,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 1,
+    "EA": 0
+  },
+  "headline": "Added · Shot on goal · Type changed · Missed shot → Shot on goal",
+  "changes": [
+    {
+      "kind": "added",
+      "importance": 290,
+      "eventId": 1291,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "15:06",
+      "type": "shot-on-goal",
+      "title": "Added · Shot on goal",
+      "detail": "P2 15:06 · #29 Draisaitl (EDM) · Backhand · (-70, -5) · 4 on 5",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "",
+          "after": "Shot on goal · #29 Draisaitl (EDM) · Backhand"
+        }
+      ],
+      "before": null,
+      "after": {
+        "eventId": 1291,
+        "period": 2,
+        "periodType": "REG",
+        "time": "15:06",
+        "type": "shot-on-goal",
+        "team": "EDM",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8477934,
+            "name": "Draisaitl",
+            "number": 29,
+            "team": "EDM"
+          },
+          {
+            "role": "goalie",
+            "id": 8480022,
+            "name": "DiPietro",
+            "number": 30,
+            "team": "BOS"
+          }
+        ],
+        "shotType": "backhand",
+        "coords": {
+          "x": -70,
+          "y": -5
+        },
+        "zone": "D",
+        "reason": null,
+        "penalty": null,
+        "strength": "4 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 190,
+      "eventId": 1093,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "12:08",
+      "type": "shot-on-goal",
+      "title": "Type changed · Missed shot → Shot on goal",
+      "detail": "P3 12:08 · #75 Clifton (BOS) · Wrist · (44, -40) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Missed shot",
+          "after": "Shot on goal"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Wide Right",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 1093,
+        "period": 3,
+        "periodType": "REG",
+        "time": "12:08",
+        "type": "missed-shot",
+        "team": "BOS",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8477365,
+            "name": "Clifton",
+            "number": 75,
+            "team": "BOS"
+          },
+          {
+            "role": "goalie",
+            "id": 8482221,
+            "name": "Levi",
+            "number": 27,
+            "team": "EDM"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": 44,
+          "y": -40
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 1093,
+        "period": 3,
+        "periodType": "REG",
+        "time": "12:08",
+        "type": "shot-on-goal",
+        "team": "BOS",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8477365,
+            "name": "Clifton",
+            "number": 75,
+            "team": "BOS"
+          },
+          {
+            "role": "goalie",
+            "id": 8482221,
+            "name": "Levi",
+            "number": 27,
+            "team": "EDM"
+          }
+        ],
+        "shotType": "wrist",
+        "coords": {
+          "x": 44,
+          "y": -40
+        },
+        "zone": "O",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    }
+  ]
+}

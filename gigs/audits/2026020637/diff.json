@@ -1,0 +1,204 @@
+{
+  "gameId": 2026020637,
+  "scheduleId": null,
+  "date": "2026-12-30",
+  "away": "WSH",
+  "home": "NYI",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-31T07:51:05.102Z",
+  "baselineCapturedAtET": "Dec 31, 2:51 AM ET",
+  "morningCapturedAt": "2026-12-31T19:54:14.563Z",
+  "morningCapturedAtET": "Dec 31, 2:54 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 1,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 2,
+    "EA": 0
+  },
+  "headline": "Removed · Blocked shot · Type changed · Blocked shot → Missed shot",
+  "changes": [
+    {
+      "kind": "removed",
+      "importance": 336,
+      "eventId": 849,
+      "period": 3,
+      "periodType": "REG",
+      "periodLabel": "P3",
+      "time": "01:38",
+      "type": "blocked-shot",
+      "title": "Removed · Blocked shot",
+      "detail": "P3 01:38 · #80 Dubois (WSH) · (-82, 2) · 5 on 5",
+      "fields": [
+        {
+          "field": "event",
+          "label": "Event",
+          "before": "Blocked shot · #80 Dubois (WSH) · Blocked",
+          "after": ""
+        }
+      ],
+      "before": {
+        "eventId": 849,
+        "period": 3,
+        "periodType": "REG",
+        "time": "01:38",
+        "type": "blocked-shot",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8479400,
+            "name": "Dubois",
+            "number": 80,
+            "team": "WSH"
+          },
+          {
+            "role": "blocked",
+            "id": 8485366,
+            "name": "Schaefer",
+            "number": 48,
+            "team": "NYI"
+          }
+        ],
+        "coords": {
+          "x": -82,
+          "y": 2
+        },
+        "zone": "D",
+        "reason": "blocked",
+        "strength": "5 on 5"
+      },
+      "after": null,
+      "roles": [
+        "SAV"
+      ]
+    },
+    {
+      "kind": "changed",
+      "importance": 252,
+      "eventId": 253,
+      "period": 2,
+      "periodType": "REG",
+      "periodLabel": "P2",
+      "time": "16:11",
+      "type": "missed-shot",
+      "title": "Type changed · Blocked shot → Missed shot",
+      "detail": "P2 16:11 · #72 Beauvillier (WSH) · Snap · (78, -4) · 5 on 5",
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type",
+          "before": "Blocked shot",
+          "after": "Missed shot"
+        },
+        {
+          "field": "shotType",
+          "label": "Shot type",
+          "before": "",
+          "after": "Snap"
+        },
+        {
+          "field": "coords",
+          "label": "Coordinates",
+          "before": "(81, -2)",
+          "after": "(78, -4)"
+        },
+        {
+          "field": "zone",
+          "label": "Zone",
+          "before": "D",
+          "after": "O"
+        },
+        {
+          "field": "reason",
+          "label": "Reason",
+          "before": "Blocked",
+          "after": "Wide Right"
+        },
+        {
+          "field": "player:blocked",
+          "label": "Blocked",
+          "before": "#48 Schaefer (NYI)",
+          "after": ""
+        },
+        {
+          "field": "player:goalie",
+          "label": "Goalie",
+          "before": "",
+          "after": "#30 Sorokin (NYI)"
+        }
+      ],
+      "before": {
+        "eventId": 253,
+        "period": 2,
+        "periodType": "REG",
+        "time": "16:11",
+        "type": "blocked-shot",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8478463,
+            "name": "Beauvillier",
+            "number": 72,
+            "team": "WSH"
+          },
+          {
+            "role": "blocked",
+            "id": 8485366,
+            "name": "Schaefer",
+            "number": 48,
+            "team": "NYI"
+          }
+        ],
+        "coords": {
+          "x": 81,
+          "y": -2
+        },
+        "zone": "D",
+        "reason": "blocked",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 253,
+        "period": 2,
+        "periodType": "REG",
+        "time": "16:11",
+        "type": "missed-shot",
+        "team": "WSH",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8478463,
+            "name": "Beauvillier",
+            "number": 72,
+            "team": "WSH"
+          },
+          {
+            "role": "goalie",
+            "id": 8478009,
+            "name": "Sorokin",
+            "number": 30,
+            "team": "NYI"
+          }
+        ],
+        "shotType": "snap",
+        "coords": {
+          "x": 78,
+          "y": -4
+        },
+        "zone": "O",
+        "reason": "wide-right",
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAV"
+      ]
+    }
+  ]
+}

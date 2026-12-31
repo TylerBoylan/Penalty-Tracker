@@ -1,0 +1,113 @@
+{
+  "gameId": 2026020638,
+  "scheduleId": null,
+  "date": "2026-12-30",
+  "away": "BUF",
+  "home": "FLA",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2026-12-31T07:51:05.125Z",
+  "baselineCapturedAtET": "Dec 31, 2:51 AM ET",
+  "morningCapturedAt": "2026-12-31T19:54:14.591Z",
+  "morningCapturedAtET": "Dec 31, 2:54 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 1
+  },
+  "roles": {
+    "SAH": 1,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "Changed · Shot on goal (Time)",
+  "changes": [
+    {
+      "kind": "changed",
+      "importance": 162,
+      "eventId": 210,
+      "period": 1,
+      "periodType": "REG",
+      "periodLabel": "P1",
+      "time": "04:24",
+      "type": "shot-on-goal",
+      "title": "Changed · Shot on goal (Time)",
+      "detail": "P1 04:24 → 04:27 · #13 Reinhart (FLA) · Bat · (-2, 6) · 5 on 5",
+      "fields": [
+        {
+          "field": "time",
+          "label": "Time",
+          "before": "04:24",
+          "after": "04:27"
+        }
+      ],
+      "before": {
+        "eventId": 210,
+        "period": 1,
+        "periodType": "REG",
+        "time": "04:24",
+        "type": "shot-on-goal",
+        "team": "FLA",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8477933,
+            "name": "Reinhart",
+            "number": 13,
+            "team": "FLA"
+          },
+          {
+            "role": "goalie",
+            "id": 8480045,
+            "name": "Luukkonen",
+            "number": 1,
+            "team": "BUF"
+          }
+        ],
+        "shotType": "bat",
+        "coords": {
+          "x": -2,
+          "y": 6
+        },
+        "zone": "N",
+        "strength": "5 on 5"
+      },
+      "after": {
+        "eventId": 210,
+        "period": 1,
+        "periodType": "REG",
+        "time": "04:27",
+        "type": "shot-on-goal",
+        "team": "FLA",
+        "players": [
+          {
+            "role": "shooter",
+            "id": 8477933,
+            "name": "Reinhart",
+            "number": 13,
+            "team": "FLA"
+          },
+          {
+            "role": "goalie",
+            "id": 8480045,
+            "name": "Luukkonen",
+            "number": 1,
+            "team": "BUF"
+          }
+        ],
+        "shotType": "bat",
+        "coords": {
+          "x": -2,
+          "y": 6
+        },
+        "zone": "N",
+        "reason": null,
+        "penalty": null,
+        "strength": "5 on 5"
+      },
+      "roles": [
+        "SAH"
+      ]
+    }
+  ]
+}
