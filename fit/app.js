@@ -162,14 +162,14 @@ function targetLabel(item) {
   if (ex.unit === 'min') return item.min === item.max ? item.min + ' min' : item.min + '–' + item.max + ' min';
   if (ex.unit === 'sec') return item.min === item.max ? item.min + ' sec' : item.min + '–' + item.max + ' sec';
   const reps = item.min === item.max ? String(item.min) : item.min + '–' + item.max;
-  return item.sets + ' × ' + reps + (ex.side ? ' / Side' : '');
+  return item.sets + ' × ' + reps + (ex.side ? ' / side' : '');
 }
 function herLabel(item) {
   const ex = exById(item.id);
   if (ex.unit === 'min' || ex.unit === 'sec') return targetLabel(item);
   const h = meganReps(item);
   const reps = h.min === h.max ? String(h.min) : h.min + '–' + h.max;
-  return item.sets + ' × ' + reps + (ex.side ? ' / Side' : '');
+  return item.sets + ' × ' + reps + (ex.side ? ' / side' : '');
 }
 
 function makeSets(item, couple) {
@@ -389,7 +389,7 @@ function volumeLabel(session) {
 }
 function lastTimeLabel(exId) {
   const last = lastSessionFor(exId);
-  if (!last) return 'No Previous Session';
+  if (!last) return 'No previous session';
   const done = (last.ex.sets || []).filter(s => s.done);
   const top = done.reduce((m, s) => Math.max(m, +s.w || 0), 0);
   return fmtDay(last.session.date) + (top ? ' · ' + top + ' lb' : '');
@@ -435,7 +435,7 @@ function coupleToggle() {
 }
 function previewItem(it) {
   const sug = suggest(it);
-  const w = sug.weight != null ? sug.weight + ' lb' : 'Log First Time';
+  const w = sug.weight != null ? sug.weight + ' lb' : 'Log first time';
   return `<div class="kv"><span><b>${esc(exById(it.id).name)}</b><div class="tiny">${esc(targetLabel(it))}${S.settings.couple ? ' · Megan ' + esc(herLabel(it)) : ''}</div></span>
     <span class="side">${esc(w)}${sug.bump ? ' <span class="badge up">Go Up</span>' : ''}</span></div>`;
 }
@@ -470,8 +470,8 @@ function liveEx(ex, i, couple) {
   const timed = ['min', 'sec'].includes(exById(ex.id).unit);
   let html = `<div class="card ex" data-i="${i}"><div class="exhead"><div><b>${esc(exName(ex))}</b>
     <div class="tiny">Target ${esc(targetLabel(item))}${couple ? ' · Megan ' + esc(herLabel(item)) : ''}</div>
-    <div class="tiny">Last Time · ${esc(lastTimeLabel(ex.id))}</div>
-    <div class="tiny">Suggested · ${timed ? esc(targetLabel(item)) : (sug.weight != null ? sug.weight + ' lb' : 'Log First Time')}${sug.bump ? ' · Go Up' : ''}</div></div>
+    <div class="tiny">Last time · ${esc(lastTimeLabel(ex.id))}</div>
+    <div class="tiny">Suggested · ${timed ? esc(targetLabel(item)) : (sug.weight != null ? sug.weight + ' lb' : 'Log first time')}${sug.bump ? ' · Go up' : ''}</div></div>
     <button class="more" data-menu="${i}" aria-label="Exercise Menu">···</button></div>
     <div class="sethead"><span>Set</span><span>Previous</span><span>${cols.load}</span><span>${cols.effort}</span><span></span></div>`;
   ex.sets.forEach((s, si) => {
@@ -995,7 +995,7 @@ function renderLog() {
   html += `<div class="card hero"><div class="eyebrow">This Week</div><div class="xl">${st.thisWeek} / ${st.planned}</div>
     <div class="why">Weekday sessions logged. Streak: ${st.streak} week${st.streak === 1 ? '' : 's'} with 3+ sessions.</div></div>`;
   if (tab === 'sessions') {
-    html += [...S.sessions].reverse().map(s => `<div class="card"><div class="exhead"><div><b>${esc(s.name)}</b><div class="tiny">${esc(fmtDay(s.date))} · ${volumeLabel(s)} Volume${s.watch ? ' · Watch' : ''}</div></div></div>
+    html += [...S.sessions].reverse().map(s => `<div class="card"><div class="exhead"><div><b>${esc(s.name)}</b><div class="tiny">${esc(fmtDay(s.date))} · ${volumeLabel(s)} volume${s.watch ? ' · Watch' : ''}</div></div></div>
       ${(s.exercises || []).map(ex => `<div class="kv stack"><span>${esc(exName(ex))}</span><div class="sets">${(ex.sets || []).filter(x => x.done).map(x => setSummary(ex.id, x, false)).join(' · ') || '—'}</div>${s.couple ? `<div class="sets">Megan · ${(ex.sets || []).filter(x => x.mdone).map(x => setSummary(ex.id, x, true)).join(' · ') || '—'}</div>` : ''}</div>`).join('')}
       ${s.watch ? `<div class="tiny" style="margin-top:6px">${esc(s.watch.type || 'Workout')} · ${Math.round((s.watch.duration || 0) / 60)} min · ${s.watch.activeCalories || '—'} cal · HR ${s.watch.avgHeartRate || '—'}/${s.watch.maxHeartRate || '—'}</div>` : ''}
       </div>`).join('') || '<div class="card sub">No sessions yet. Finish a workout on Today.</div>';
