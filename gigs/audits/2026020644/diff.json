@@ -1,0 +1,25 @@
+{
+  "gameId": 2026020644,
+  "scheduleId": null,
+  "date": "2026-12-31",
+  "away": "MTL",
+  "home": "TBL",
+  "role": null,
+  "sample": false,
+  "baselineCapturedAt": "2027-01-01T08:01:49.149Z",
+  "baselineCapturedAtET": "Jan 1, 3:01 AM ET",
+  "morningCapturedAt": "2027-01-01T19:55:06.154Z",
+  "morningCapturedAtET": "Jan 1, 2:55 PM ET",
+  "counts": {
+    "added": 0,
+    "removed": 0,
+    "changed": 0
+  },
+  "roles": {
+    "SAH": 0,
+    "SAV": 0,
+    "EA": 0
+  },
+  "headline": "",
+  "changes": []
+}

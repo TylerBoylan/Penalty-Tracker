@@ -1,0 +1,20 @@
+{
+  "gameId": 2026020650,
+  "date": "2027-01-01",
+  "away": "FLA",
+  "home": "NSH",
+  "status": "pending",
+  "sample": false,
+  "baselineLate": false,
+  "startTimeUTC": "2027-01-01T19:00:00Z",
+  "startET": "2:00 PM ET",
+  "counts": null,
+  "roles": null,
+  "headline": "",
+  "message": "Waiting for the final horn",
+  "scheduleId": null,
+  "role": null,
+  "position": null,
+  "mine": false,
+  "inPerson": false
+}
