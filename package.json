@@ -1,0 +1,13 @@
+{
+  "name": "penalty-tracker-ui-checks",
+  "private": true,
+  "description": "Playwright UI capitalization and iPhone screenshot checks for the GitHub Pages apps.",
+  "scripts": {
+    "check:caps": "node scripts/check-capitalization.js",
+    "check:iphone": "node scripts/iphone-screenshots.js",
+    "check:ui": "node scripts/check-capitalization.js && node scripts/iphone-screenshots.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
