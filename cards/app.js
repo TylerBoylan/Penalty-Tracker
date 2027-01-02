@@ -198,7 +198,7 @@ function renderSwipe() {
     <div class="search"><input id="q" type="search" placeholder="Search a store or card" value="${esc(S.q)}"></div>
     <div class="seg" id="qseg">${QUARTERS.map(q => `<button data-q="${q.id}" class="${q.id === Q.id ? 'on' : ''}">${q.short}</button>`).join('')}</div>
     <div class="cgrid">${CATS.map(c => `<button class="cbtn ${c.id === S.cat ? 'on' : ''}" data-cat="${c.id}"><span class="ico">${c.ico}</span>${esc(c.name)}</button>`).join('')}</div>
-    <h2>Best card</h2>
+    <h2>Best Card</h2>
     <div class="card hero">
       ${mini(r.cardId)}
       <div>
@@ -241,7 +241,7 @@ function renderScore() {
         <div class="xl">Connect Live Sync</div>
         <div class="sub" style="margin:8px 0 12px">Reads SwipedCards and SwipedInsights from the same private Google Sheet as Stacked. 1-tap Google Sign-In. Nothing personal is stored in this public app.</div>
         <button class="pri" id="connect" style="width:100%">Connect Live Sync</button>
-        <button class="tog" id="prev" style="margin-top:10px"><span>Preview example</span><span class="badge ex">Example Data</span></button>
+        <button class="tog" id="prev" style="margin-top:10px"><span>Preview Example</span><span class="badge ex">Example Data</span></button>
       </div>`;
     $('#connect').onclick = openConnect;
     $('#prev').onclick = () => { S.preview = true; save(); renderScore(); };
@@ -268,15 +268,15 @@ function renderScore() {
       <div class="bar"><i class="${used >= 1500 ? 'amb' : ''}" style="width:${clamp(used / 15, 0, 100)}%"></i></div>
       <div class="tiny" style="margin-top:6px">${money(left)} left this quarter</div>
     </div>
-    <div class="sechead"><h2>Missed-points coach</h2><div class="sortpills"><button class="chip ${S.insightSort !== 'biggest' ? 'on' : ''}" data-sort="newest">Newest</button><button class="chip ${S.insightSort === 'biggest' ? 'on' : ''}" data-sort="biggest">Biggest</button></div></div>
+    <div class="sechead"><h2>Missed-Points Coach</h2><div class="sortpills"><button class="chip ${S.insightSort !== 'biggest' ? 'on' : ''}" data-sort="newest">Newest</button><button class="chip ${S.insightSort === 'biggest' ? 'on' : ''}" data-sort="biggest">Biggest</button></div></div>
     <div class="card">${M.insights.length ? M.insights.map(x => `<div class="miss"><div><b>${esc(x.merchant)}</b><div class="tiny">${esc(fmtDay(x.date))} · ${money2(x.amount)}</div><div class="pill">${esc(x.used)} → ${esc(x.best)}</div><div class="tiny" style="margin-top:4px">${esc(x.note)}</div></div><span class="badge pts">+${pts(x.extra_pts)} pts</span></div>`).join('') : '<div class="sub">No missed swipes in the sheet yet.</div>'}</div>
-    <h2>Live balances</h2>
+    <h2>Live Balances</h2>
     <div class="card">
       <div class="kv"><span>Chase cards owed</span><b>${money(chaseOwed)}</b></div>
       ${CARDS.map(c => {
         const row = cards.find(x => x.id === c.id) || {};
         const due = daysUntil(row.due_date);
-        return `<div class="rowc">${mini(c.id)}<div class="mid"><b>${esc(c.short)}</b><div class="tiny">${money(row.balance || 0)} owed · ${money(row.month_spend || 0)} this month${row.available_credit ? ' · ' + money(row.available_credit) + ' open' : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}${(c.id === 'bilt' || c.id === 'apple') ? `<button class="chip" data-upd="${c.id}">Update spend</button>` : ''}</div>`;
+        return `<div class="rowc">${mini(c.id)}<div class="mid"><b>${esc(c.short)}</b><div class="tiny">${money(row.balance || 0)} owed · ${money(row.month_spend || 0)} this month${row.available_credit ? ' · ' + money(row.available_credit) + ' open' : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due Soon</span>' : ''}${(c.id === 'bilt' || c.id === 'apple') ? `<button class="chip" data-upd="${c.id}">Update Spend</button>` : ''}</div>`;
       }).join('')}
     </div>
     ${!connected ? `<button class="pri" id="connect" style="width:100%">Connect Live Sync</button>` : ''}`;
@@ -305,7 +305,7 @@ function renderCards() {
       const row = liveRow(c.id) || {};
       const due = daysUntil(row.due_date);
       return `<div class="wcard ${S.openCard === c.id ? 'open' : ''}" data-card="${c.id}">
-        <div class="whead">${mini(c.id)}<div class="mid"><b>${esc(c.name)}</b><div class="tiny">${c.fee ? money(c.fee) + '/yr' : '$0 fee'} · ${feeLabel(c)}${row.balance != null && (Sync.data || S.preview) ? ' · ' + money(row.balance) : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due soon</span>' : ''}</div>
+        <div class="whead">${mini(c.id)}<div class="mid"><b>${esc(c.name)}</b><div class="tiny">${c.fee ? money(c.fee) + '/yr' : '$0 fee'} · ${feeLabel(c)}${row.balance != null && (Sync.data || S.preview) ? ' · ' + money(row.balance) : ''}</div></div>${due <= 5 && due >= 0 ? '<span class="badge due">Due Soon</span>' : ''}</div>
         ${S.openCard === c.id ? `<div class="wbody">
           ${c.id === 'cff' ? `<div class="rot"><b>${esc(Q.span)} 5X</b><div>${esc(Q.cats)}</div><div class="tiny">${esc(Q.next)}</div></div>` : ''}
           ${row.due_date ? `<div class="tiny">Due ${esc(fmtDay(row.due_date))}</div>` : ''}

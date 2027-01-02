@@ -1,0 +1,56 @@
+# Capitalization and iPhone layout checks for the four GitHub Pages apps.
+# This workflow only reads the repo. GitHub Pages keeps deploying from main
+# through the existing pages-build-deployment workflow.
+name: UI quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capitalization:
+    name: Capitalization
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Check Title Case labels
+        run: npm run check:caps
+
+  iphone:
+    name: iPhone screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture iPhone screens and check layout
+        run: npm run check:iphone
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-screenshots
+          path: ui-screenshots/
+          if-no-files-found: error

@@ -89,7 +89,7 @@
       body: opt && opt.body ? JSON.stringify(opt.body) : undefined,
       cache: 'no-store'
     }).then(function (r) {
-      if (r.status === 401) { clearTok(); throw new Error('Google sign-in expired. Tap Connect Stacked sheet again.'); }
+      if (r.status === 401) { clearTok(); throw new Error('Google sign-in expired. Tap Connect Stacked Sheet again.'); }
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) {
         var m = j && j.error && j.error.message;
         throw new Error('Google Sheets error ' + r.status + (m ? ': ' + m : ''));
@@ -200,7 +200,7 @@
   function clockedStackedStatus() {
     if (lastErr) return lastErr;
     if (!readSid()) return 'Not connected. Paste your Stacked sheet link and sign in once. Clocked keeps working without this.';
-    if (!readTok()) return 'Sheet link saved on this phone. Tap Connect Stacked sheet to sign in.';
+    if (!readTok()) return 'Sheet link saved on this phone. Tap Connect Stacked Sheet to sign in.';
     if (lastSent) return 'Connected. Last sent ' + new Date(lastSent).toLocaleString() + '.';
     return 'Signed in. Job 2 paydays are sent when shifts change and when Clocked opens.';
   }
